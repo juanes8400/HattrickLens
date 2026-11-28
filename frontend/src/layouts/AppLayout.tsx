@@ -248,7 +248,7 @@ export function AppLayout() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--border)] bg-[var(--bg)]/90 px-3 py-3 backdrop-blur sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] px-3 py-3 backdrop-blur sm:gap-3 sm:px-6">
           <button
             className="rounded-md border border-[var(--border)] px-2 py-1.5 text-sm text-[var(--muted)] lg:hidden"
             onClick={() => setMobileOpen(true)}

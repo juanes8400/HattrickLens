@@ -1138,6 +1138,8 @@ function buildWaterfallOption(
       axisLabel: {
         rotate: 0,
         interval: forceAllLabels ? 0 : "auto",
+        // Que «16» y «Subtotal» no se monten una encima de la otra.
+        hideOverlap: !forceAllLabels,
         fontSize: 11,
       },
     },
@@ -1179,6 +1181,10 @@ function buildWaterfallOption(
         // las barras (justo el bug reportado: "los colores están
         // diferentes a los de los labels").
         itemStyle: { color: colors.positive },
+        // El eje tiene que ver las DOS puntas de cada barra (de dónde sale y
+        // a dónde llega): sin esto sólo miraba la salida y la última barra
+        // --o un subtotal negativo-- se salía por debajo de la gráfica.
+        encode: { x: 0, y: [1, 2] },
         renderItem: waterfallBarRenderer(colors.positive, apagada),
         data: gains,
       },
@@ -1186,6 +1192,7 @@ function buildWaterfallOption(
         name: tx("Pérdida"),
         type: "custom",
         itemStyle: { color: colors.danger },
+        encode: { x: 0, y: [1, 2] },
         renderItem: waterfallBarRenderer(colors.danger, apagada),
         data: losses,
       },
@@ -1193,6 +1200,7 @@ function buildWaterfallOption(
         name: tx("Subtotal"),
         type: "custom",
         itemStyle: { color: colors.muted },
+        encode: { x: 0, y: [1, 2] },
         renderItem: waterfallBarRenderer(colors.muted, apagada),
         data: subtotals,
       },
@@ -1297,7 +1305,10 @@ function buildHorizontalBarOption(
       axisLabel: { formatter: (value: number) => compactNumber(value) },
     },
     yAxis: { type: "category", data: labels, axisLabel: { fontSize: 11 } },
-    grid: { left: 140, right: 24, top: 12, bottom: 24 },
+    // Arriba, sitio para los iconos (descargar, zoom) sin que pisen la barra
+    // más larga; a la derecha, para el nombre de la moneda; y las etiquetas
+    // de la izquierda, enteras.
+    grid: { left: 8, right: 44, top: 36, bottom: 8, containLabel: true },
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
@@ -3176,7 +3187,10 @@ function RoiPanel({
     techo == null ? {} : { max: techo, min: hayNegativos ? -techo : 0 };
 
   const option: EChartsOption = {
-    grid: { left: horizontal ? 180 : 48, right: 24, top: 16, bottom: 48 },
+    grid: horizontal
+      ? { left: 8, right: 24, top: 36, bottom: 8, containLabel: true }
+      : // Las etiquetas giradas («Temporada 49») se cortaban por abajo.
+        { left: 8, right: 24, top: 36, bottom: 8, containLabel: true },
     tooltip: {
       trigger: "axis",
       axisPointer: { type: "shadow" },
