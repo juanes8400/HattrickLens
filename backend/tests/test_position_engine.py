@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 
 from app.domain.engines.position_engine import (
-    best_for_role,
     best_position,
     model_info,
     positions,
@@ -116,9 +115,9 @@ def test_captain_recommendation_uses_manual_selection_formula() -> None:
         {**ROSTER["Florin Tilvar"], "leadership": 1, "experience": 1, "name": "Novato"},
         {**ROSTER["Florin Tilvar"], "leadership": 9, "experience": 12, "name": "Veterano"},
     ]
-    best = best_for_role(squad, "captain")
-    assert best is not None and best[0]["name"] == "Veterano"
-    assert best[1].rating == 51  # 3 × 9 + 2 × 12
+    novato, veterano = (rate(p, "captain") for p in squad)
+    assert veterano.rating > novato.rating
+    assert veterano.rating == 51  # 3 × 9 + 2 × 12
 
 
 def test_set_piece_taker_uses_set_pieces_and_experience_only() -> None:

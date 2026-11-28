@@ -14,7 +14,6 @@ from app.api.v1.endpoints import (
     precio_comparable,
     rivals,
     skills,
-    sync,
     teams,
     uso,
 )
@@ -22,7 +21,6 @@ from app.api.v1.endpoints import (
 api_router = APIRouter()
 api_router.include_router(auth_chpp.router, prefix="/auth/chpp", tags=["auth"])
 api_router.include_router(teams.router, prefix="/teams", tags=["teams"])
-api_router.include_router(sync.router, prefix="/syncs", tags=["sync"])
 api_router.include_router(analysis.router, tags=["análisis"])
 api_router.include_router(economy.router, tags=["economía"])
 api_router.include_router(arena.router, tags=["estadio"])

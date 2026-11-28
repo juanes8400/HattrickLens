@@ -205,6 +205,46 @@ def test_la_poda_borra_lo_viejo_y_respeta_lo_reciente(cliente) -> None:
     assert quedan == ["nuevo"]
 
 
+def test_recoger_eventos_poda_el_uso_viejo_una_vez_al_dia(cliente, monkeypatch) -> None:
+    """La poda existía pero nada la llamaba (2026-11-28): el detalle se
+    guardaba para siempre. Ahora la dispara la recogida, a lo sumo una vez al
+    día por proceso."""
+    client, factory = cliente
+    from app.api.v1.endpoints import uso as modulo
+
+    monkeypatch.setattr(modulo, "_ultima_poda", None)
+    ahora = datetime.now(UTC).replace(tzinfo=None)
+
+    async def siembra() -> None:
+        async with factory() as s:
+            s.add(
+                m.UiEvent(
+                    user_id=1,
+                    session_id="viejo",
+                    kind="page",
+                    module="Liga",
+                    at=ahora - timedelta(days=modulo.DIAS_QUE_SE_GUARDA + 1),
+                    visible_ms=0,
+                )
+            )
+            await s.commit()
+
+    async def sesiones() -> list[str]:
+        from sqlalchemy import select
+
+        async with factory() as s:
+            return list((await s.execute(select(m.UiEvent.session_id))).scalars().all())
+
+    asyncio.run(siembra())
+    assert client.post("/api/v1/usage/events", json={"events": [_evento()]}).status_code == 204
+    assert "viejo" not in asyncio.run(sesiones())
+
+    # El mismo día no vuelve a podar: lo viejo que entre ahora se queda.
+    asyncio.run(siembra())
+    assert client.post("/api/v1/usage/events", json={"events": [_evento()]}).status_code == 204
+    assert "viejo" in asyncio.run(sesiones())
+
+
 # ── El candado de administrador ─────────────────────────────────────────────
 
 

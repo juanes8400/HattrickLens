@@ -51,9 +51,6 @@ EFFECTS: dict[int, dict[str, int]] = {
     PARTLY_CLOUDY: {},
 }
 
-# Las tres que reaccionan al clima, en el orden en que se enseñan.
-WEATHER_SENSITIVE: tuple[str, ...] = ("Técnico", "Rápido", "Potente")
-
 
 @dataclass(frozen=True)
 class WeatherReading:

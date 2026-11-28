@@ -601,38 +601,6 @@ export function withoutBandInTooltip(): EChartsOption["tooltip"] {
   };
 }
 
-/** Serie(s) de tiempo con el eje X REALMENTE proporcional al tiempo, a
- * diferencia de `timelineOption` (categoría, espaciado siempre igual entre
- * puntos aunque uno esté a 3 días del anterior y otro a 3 semanas), este
- * usa `type: "time"` con timestamps ISO reales, así que la distancia visual
- * entre dos puntos refleja cuánto tiempo pasó de verdad entre ellos.
- * 2026-08-12, pedido explícito para Espíritu/Confianza y Socios: esas
- * lecturas llegan un punto por CAMBIO real de valor (ver `changes_only` en
- * el backend), no una por semana, así que el espaciado desigual es el
- * dato, apiñar todo en un eje de categoría lo escondería. */
-export function proportionalTimelineOption(
-  timestamps: string[],
-  series: { name: string; values: (number | null)[] }[],
-): EChartsOption {
-  return {
-    legend: { bottom: 0, type: "scroll" },
-    grid: { left: 48, right: 16, top: 24, bottom: 40, containLabel: true },
-    xAxis: { type: "time" },
-    yAxis: { type: "value", splitLine: { lineStyle: { opacity: 0.15 } } },
-    dataZoom: [{ type: "inside" }],
-    tooltip: { trigger: "axis" },
-    series: series.map((s) => ({
-      name: s.name,
-      type: "line",
-      data: timestamps.map((t, i) => [t, s.values[i]]),
-      smooth: false,
-      symbol: "circle",
-      symbolSize: 6,
-      lineStyle: { width: 2 },
-    })),
-  };
-}
-
 // Marca invisible para desambiguar un nodo del lado de gastos que se llama
 // igual que uno del lado de ingresos (p.ej. "Otros" existe en ambos, tal como
 // lo llama Hattrick). El sankey necesita nombres de nodo únicos; el

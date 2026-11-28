@@ -12,8 +12,6 @@
 
 export const ANCHO_DEL_MUNDO = 1000;
 export const ALTO_DEL_MUNDO = 389;
-export const LATITUD_MAXIMA = 84;
-export const LATITUD_MINIMA = -56;
 
 export interface PaisDelMundo {
   /** ISO 3166-1 alfa-2 en minúsculas, el mismo que guarda el mundo de Hattrick. */

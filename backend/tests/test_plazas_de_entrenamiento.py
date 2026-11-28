@@ -28,7 +28,6 @@ def test_anotacion_descarta_el_442_que_es_lo_que_se_reporto() -> None:
     """
     assert P.plazas("scoring", "4-4-2") == 2
     assert P.plazas("scoring", "4-3-3") == 3
-    assert P.desperdicio("scoring", "4-4-2") == 1
 
     aprovechan = P.formaciones_que_lo_aprovechan("scoring")
     assert "4-4-2" not in aprovechan
@@ -208,11 +207,3 @@ def test_sin_pedir_entrenamiento_gana_la_mejor_de_todas() -> None:
 
     ganadora, ranking = best_formation(_once_de_prueba())
     assert ganadora.formation == next(iter(ranking))
-
-
-def test_el_desperdicio_es_cero_en_las_recomendadas_y_mas_en_las_demas() -> None:
-    # Es el numero que convierte la lista en una explicacion.
-    for formacion in P.formaciones_que_lo_aprovechan("scoring"):
-        assert P.desperdicio("scoring", formacion) == 0
-    assert P.desperdicio("scoring", "4-4-2") == 1
-    assert P.desperdicio("scoring", "5-5-0") == 3  # sin delanteros, ni una plaza

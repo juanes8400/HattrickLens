@@ -26,7 +26,11 @@ import type { Dashboard } from "../services/api";
 import { date, money, percent } from "../hooks/useFormat";
 import { skillLevelLabel } from "../utils/skillLevels";
 import { FlorDeFuerza } from "../components/FlorDeFuerza";
-import { AlertsBand, BestElevenPitch, TrainingPanel } from "./DashboardPage";
+import {
+  AlertsBand,
+  BestElevenPitch,
+  TrainingPanel,
+} from "../components/PiezasDelDashboard";
 import { nivelOficial } from "../i18n/glosario";
 import { tx } from "../i18n/tx";
 
@@ -35,9 +39,8 @@ import { tx } from "../i18n/tx";
  * próximo partido; la flor con las alertas; forma, moral y caja; liga y copa;
  * y el mejor once con el entrenamiento al final.
  *
- * Vive aparte de `DashboardPage` a propósito, para poder volver al de antes
- * cambiando una línea en `App.tsx`. Los paneles que no cambian (alertas, radar,
- * mejor once, entrenamiento) se importan de allí y no se copian.
+ * Los paneles que compartía con el panel anterior (alertas, mejor once,
+ * entrenamiento) viven en `components/PiezasDelDashboard.tsx`.
  */
 export function DashboardNuevo() {
   const { t } = useTranslation();
@@ -71,8 +74,8 @@ export function DashboardNuevo() {
       {/* 2026-09-15, opción A elegida por el usuario: la flor y las alertas en
           la primera pantalla. La mitad de las visitas duraba menos de 25
           segundos y la flor iba en el quinto bloque, donde casi nadie llegaba.
-          La flor sustituyó al radar el 2026-09-13; el radar sigue en
-          components/RadarConPorque.tsx por si se quiere volver. */}
+          La flor sustituyó al radar el 2026-09-13 (el radar se borró el
+          2026-11-28). */}
       {/* En dos columnas sólo desde xl: a 1024 px la de las alertas quedaba en
           ~250 px y cada alerta salía con una palabra por renglón, y la ficha
           de la flor se montaba encima de ellas. */}

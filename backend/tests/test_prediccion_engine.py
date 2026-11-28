@@ -23,13 +23,11 @@ from app.domain.engines.prediccion import (
     TIPOS_DE_COPA,
     TIPOS_DE_LIGA,
     TIPOS_OFICIALES,
-    TIPOS_POR_COMPETICION,
     UMBRALES,
     ModeloOrdinal,
     Probabilidades,
     modelo_ajustado,
     probabilidades_de_partido,
-    promedios,
     proporcion,
     ratings_de,
     resultado,
@@ -152,51 +150,13 @@ def test_el_orden_es_derrota_empate_victoria():
 # ── Promedios ────────────────────────────────────────────────────────────
 
 
-def test_promedios_callan_si_no_hay_nada():
-    assert promedios([], 1, competicion="liga") is None
+def test_el_resumen_calla_si_no_hay_nada():
     assert resumen_de_lecturas([]) is None
 
 
 def test_con_un_solo_partido_ya_se_puede():
     """MINIMO_HISTORIA bajó de 3 a 1 tras medir que tres no era mejor."""
     assert MINIMO_HISTORIA == 1
-    assert promedios([P(1)], 1, competicion="liga") is not None
-
-
-def test_promedios_solo_miran_partidos_anteriores():
-    """Sin el corte, comprobar el modelo usaría el partido que predice."""
-    partidos = [P(i) for i in range(1, 6)]
-    for p in partidos:
-        p.home_midfield = float(p.ht_match_id * 10)
-    m = promedios(partidos, 1, competicion="liga", hasta=4)
-    assert m is not None
-    assert m["_partidos"] == 3  # los identificadores 1, 2 y 3
-    assert m["midfield"] == 20.0
-
-
-def test_el_promedio_no_mezcla_liga_con_copa():
-    """Arreglado el 2026-09-08: `promedios()` mezclaba las dos competiciones
-    mientras la pantalla de Liga usaba sólo liga. Un equipo no juega igual en
-    las dos --medido en el equipo del usuario, el mediocampo de sus partidos
-    de copa dobla al de los de liga-- así que un promedio que las mezcle no
-    describe ninguna."""
-    de_liga = [P(1), P(2)]
-    de_copa = [P(3), P(4)]
-    for p in de_liga:
-        p.match_type = 1
-        p.home_midfield = 10.0
-    for p in de_copa:
-        p.match_type = 3
-        p.home_midfield = 30.0
-    todos = de_liga + de_copa
-
-    assert promedios(todos, 1, competicion="liga")["midfield"] == 10.0
-    assert promedios(todos, 1, competicion="copa")["midfield"] == 30.0
-    # Y cada una cuenta sólo los suyos, no los cuatro.
-    assert promedios(todos, 1, competicion="liga")["_partidos"] == 2
-    assert promedios(todos, 1, competicion="copa")["_partidos"] == 2
-    # Sin partidos de esa competición, calla en vez de caer en la otra.
-    assert promedios(de_liga, 1, competicion="copa") is None
 
 
 def test_promocion_y_masters_cuentan_como_liga():
@@ -238,33 +198,7 @@ def test_los_amistosos_son_una_muestra_aparte_y_no_son_oficiales():
 
     assert set(TIPOS_DE_AMISTOSOS) == set(FRIENDLY_MATCH_TYPES)
     assert not set(TIPOS_DE_AMISTOSOS) & set(TIPOS_OFICIALES)
-    assert set(TIPOS_POR_COMPETICION) == {"liga", "copa", "amistosos"}
 
-    liga, copa, amistoso = P(1), P(2), P(3)
-    liga.match_type, liga.home_midfield = 1, 10.0
-    copa.match_type, copa.home_midfield = 3, 30.0
-    amistoso.match_type, amistoso.home_midfield = 4, 90.0
-    todos = [liga, copa, amistoso]
-
-    assert promedios(todos, 1, competicion="liga")["midfield"] == 10.0
-    assert promedios(todos, 1, competicion="copa")["midfield"] == 30.0
-    assert promedios(todos, 1, competicion="amistosos")["midfield"] == 90.0
-    for cual in ("liga", "copa", "amistosos"):
-        assert promedios(todos, 1, competicion=cual)["_partidos"] == 1
-
-
-def test_un_masters_entra_en_el_promedio_de_liga():
-    """La regla, ejercida: un Masters cuenta con la liga, no con la copa."""
-    liga, masters, copa = P(1), P(2), P(3)
-    liga.match_type, liga.home_midfield = 1, 10.0
-    masters.match_type, masters.home_midfield = 7, 20.0
-    copa.match_type, copa.home_midfield = 3, 90.0
-    todos = [liga, masters, copa]
-
-    assert promedios(todos, 1, competicion="liga")["_partidos"] == 2
-    assert promedios(todos, 1, competicion="liga")["midfield"] == 15.0
-    assert promedios(todos, 1, competicion="copa")["_partidos"] == 1
-    assert promedios(todos, 1, competicion="copa")["midfield"] == 90.0
 
 
 def test_resumen_de_lecturas_tolera_lo_que_falta():

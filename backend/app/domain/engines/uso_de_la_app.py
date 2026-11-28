@@ -25,9 +25,6 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
-#: Silencio a partir del cual se considera que empezó otra sesión.
-CORTE_POR_SILENCIO = timedelta(minutes=30)
-
 
 @dataclass(frozen=True)
 class Evento:

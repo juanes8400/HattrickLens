@@ -32,8 +32,6 @@ from app.domain.engines import training_engine as te
 ASSISTANT_INJURY_RISK_PP_PER_LEVEL = 2.5  # puntos porcentuales por nivel combinado
 ASSISTANT_BACKGROUND_FORM_PER_LEVEL = 0.05  # niveles de forma de fondo por nivel combinado
 
-BASE_INJURY_RISK_PCT = 40.0  # % lesiones/partido sin asistentes ni doctor
-
 # ── Doctor ──────────────────────────────────────────────────────────────────
 DOCTOR_RECOVERY_SPEED_PCT_PER_LEVEL = 20.0
 DOCTOR_INJURY_RISK_REDUCTION_PP_PER_LEVEL = 7.5
@@ -120,15 +118,6 @@ def financial_director_effect(level: int) -> dict[str, Any]:
 def tactical_assistant_effect(level: int) -> dict[str, Any]:
     extra_orders, flex_pp = TACTICAL_ASSISTANT[_clamp5(level)]
     return {"extraOrders": extra_orders, "styleFlexibilityPp": flex_pp}
-
-
-def current_injury_risk_pct(assistant_combined_level: int, doctor_level: int) -> float:
-    """Riesgo de lesión real del equipo, combinando ambos efectos
-    verificado contra el ejemplo oficial: 2 asistentes nivel 5 (10
-    combinado) + doctor nivel 5 = 0.275 lesiones/partido (27.5%)."""
-    assistant = assistant_trainer_effect(assistant_combined_level)["injuryRiskPp"]
-    doctor = doctor_effect(doctor_level)["injuryRiskReductionPp"]
-    return float(round(BASE_INJURY_RISK_PCT + assistant - doctor, 2))
 
 
 # HL-2xx: qué función de efecto corresponde a cada columna de StaffSnapshot

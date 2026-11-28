@@ -28,7 +28,6 @@ from typing import Any, cast
 import yaml
 
 CONFIG_PATH = Path(__file__).resolve().parents[2] / "config" / "positions.yaml"
-SOURCE_URL = "https://wiki.hattrick.org/wiki/Manual_no_Escrito"
 
 # SPECIALTIES[1] en ht_constants.py ("Tecnico"), usado solo por
 # penalty_taker (ver positions.yaml). No se importa ht_constants aquí para
@@ -40,11 +39,6 @@ TECHNICAL_SPECIALTY_CODE = 1
 def _config() -> dict[str, Any]:
     with CONFIG_PATH.open(encoding="utf-8") as fh:
         return cast(dict[str, Any], yaml.safe_load(fh))
-
-
-def reload_config() -> None:
-    """Drop the cache so an edited YAML takes effect without a restart."""
-    _config.cache_clear()
 
 
 @dataclass(frozen=True)
@@ -188,15 +182,6 @@ def rate_all(player: dict[str, Any], include_special: bool = False) -> list[Posi
 def best_position(player: dict[str, Any]) -> PositionRating:
     """Role with the player's largest normalised Manual contribution."""
     return rate_all(player)[0]
-
-
-def best_for_role(
-    players: list[dict[str, Any]], role: str
-) -> tuple[dict[str, Any], PositionRating] | None:
-    """Manual-based captain and direct-free-kick recommendations."""
-    if not players:
-        return None
-    return max(((p, rate(p, role)) for p in players), key=lambda t: t[1].rating)
 
 
 def positions() -> dict[str, str]:

@@ -28,7 +28,6 @@ TICKET_PRICES: dict[str, float] = {
     "tribunas": 19.0,  # verificado exactamente contra un partido real
     "palcos": 35.0,
 }
-TICKET_PRICES_VERIFIED = {"general", "preferentes", "tribunas", "palcos"}
 
 
 @dataclass(frozen=True)

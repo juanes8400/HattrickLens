@@ -5,7 +5,6 @@ un ejemplo LITERAL del texto oficial, no un número inventado.
 from app.domain.engines.staff_effects import (
     STAFF_FIELD_TO_EFFECT_FN,
     assistant_trainer_effect,
-    current_injury_risk_pct,
     doctor_effect,
     financial_director_effect,
     form_coach_effect,
@@ -45,22 +44,6 @@ def test_doctor_matches_the_table() -> None:
     level_one = doctor_effect(1)
     assert level_one["recoverySpeedPct"] == 20.0
     assert level_one["injuryRiskReductionPp"] == 7.5
-
-
-def test_combined_injury_risk_matches_the_two_official_worked_examples() -> None:
-    """"2 entrenadores asistentes de nivel 5 dejan tu riesgo de lesiones en
-    0.65 lesiones por partido... que sería 0.275 con un doctor de nivel 5"."""
-    without_doctor = current_injury_risk_pct(assistant_combined_level=10, doctor_level=0)
-    with_doctor = current_injury_risk_pct(assistant_combined_level=10, doctor_level=5)
-    assert without_doctor == 65.0
-    assert with_doctor == 27.5
-
-    # "un entrenador asistente de nivel 5 incrementa tu riesgo base hasta
-    # 0.525... (que sería 0.15 si, además, tienes un doctor de nivel 5)"
-    single_assistant = current_injury_risk_pct(assistant_combined_level=5, doctor_level=0)
-    single_assistant_with_doctor = current_injury_risk_pct(assistant_combined_level=5, doctor_level=5)
-    assert single_assistant == 52.5
-    assert single_assistant_with_doctor == 15.0
 
 
 def test_sport_psychologist_matches_the_table() -> None:

@@ -107,6 +107,32 @@ async def recoger(
     except Exception as exc:  # noqa: BLE001
         _log.warning("no se pudo guardar la tanda de %s eventos: %r", len(tanda.events), exc)
         await session.rollback()
+    await _podar_si_toca(session)
+
+
+#: Cuándo podó este proceso por última vez. La poda existía desde el principio
+#: pero nada la llamaba, y el detalle se guardaba para siempre (2026-11-28,
+#: visto al buscar código muerto; el usuario eligió conectarla). Se engancha a
+#: la recogida porque es lo único que corre seguro todos los días, y a lo sumo
+#: una vez al día por proceso: borrar es caro y no corre prisa.
+_ultima_poda: datetime | None = None
+
+
+async def _podar_si_toca(session: AsyncSession) -> None:
+    global _ultima_poda
+    ahora = datetime.now(UTC).replace(tzinfo=None)
+    if _ultima_poda is not None and ahora - _ultima_poda < timedelta(days=1):
+        return
+    _ultima_poda = ahora
+    # Igual que el apunte: si la poda falla (base ocupada), se intenta mañana y
+    # la petición del navegador no se entera.
+    try:
+        borrados = await podar_eventos_viejos(session)
+        if borrados:
+            _log.info("podados %s eventos de uso de más de %s días", borrados, DIAS_QUE_SE_GUARDA)
+    except Exception as exc:  # noqa: BLE001
+        _log.warning("no se pudo podar el uso viejo: %r", exc)
+        await session.rollback()
 
 
 #: Los nombres de pantalla que el frontend puede mandar. Sirve para saber cuáles

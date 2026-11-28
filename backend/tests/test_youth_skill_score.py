@@ -201,7 +201,7 @@ def test_trainable_defaults_to_zero_and_never_to_a_guess() -> None:
     assert sin_dato.trainable_count == 0
     assert con_dato.score > sin_dato.score
     assert con_dato.score - sin_dato.score == pytest.approx(
-        ys.TRAINABLE_WEIGHT * 9 / ys.SQUAD_NORMALISER
+        ys.trainable_weight_for() * 9 / ys.SQUAD_NORMALISER
     )
 
 
@@ -376,7 +376,7 @@ def test_the_bonus_weight_can_be_moved_away_from_the_suggested_one() -> None:
         )
     }["passing"]
     assert doble > sugerido
-    assert doble - sugerido == pytest.approx(ys.TRAINABLE_WEIGHT * 8 / ys.SQUAD_NORMALISER)
+    assert doble - sugerido == pytest.approx(ys.trainable_weight_for() * 8 / ys.SQUAD_NORMALISER)
 
 
 def test_the_slot_method_uses_the_real_training_shares() -> None:

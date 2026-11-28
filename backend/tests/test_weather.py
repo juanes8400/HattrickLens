@@ -73,7 +73,7 @@ def test_quick_never_wins_with_the_weather() -> None:
 def test_the_unaffected_specialties_appear_nowhere() -> None:
     for clima in wx.WEATHER_NAMES:
         movidas = set(wx.favoured(clima)) | set(wx.hindered(clima))
-        assert movidas <= set(wx.WEATHER_SENSITIVE)
+        assert movidas <= {"Técnico", "Rápido", "Potente"}
 
 
 def test_the_effect_is_five_percent() -> None:

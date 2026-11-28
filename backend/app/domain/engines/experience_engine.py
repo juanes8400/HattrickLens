@@ -49,10 +49,6 @@ def _config() -> dict[str, Any]:
         return cast(dict[str, Any], yaml.safe_load(fh))
 
 
-def reload_config() -> None:
-    _config.cache_clear()
-
-
 @dataclass(frozen=True)
 class MatchCount:
     """Matches played since the last experience increase."""
@@ -245,18 +241,6 @@ def weeks_to_next_level(
     if league_matches_per_week <= 0:
         return float("inf")
     return round(matches_to_next_level(matches, "league") / league_matches_per_week, 1)
-
-
-def recommend_captain(players: list[dict[str, Any]]) -> dict[str, Any] | None:
-    """Captain suitability leans on leadership and experience. The position
-    engine owns the weights; this is the convenience entry point."""
-    from app.domain.engines.position_engine import best_for_role
-
-    result = best_for_role(players, "captain")
-    if result is None:
-        return None
-    player, rating = result
-    return {"player": player.get("name", ""), "rating": rating.rating, "role": rating.label}
 
 
 def model_info(measurement: Measurement | None = None) -> dict[str, Any]:

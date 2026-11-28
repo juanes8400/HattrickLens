@@ -32,10 +32,6 @@ def _config() -> dict[str, Any]:
         return cast(dict[str, Any], yaml.safe_load(fh))
 
 
-def reload_config() -> None:
-    _config.cache_clear()
-
-
 def parametros() -> dict[str, Any]:
     """Los coeficientes publicados, tal cual los usa la fórmula.
 
@@ -380,37 +376,6 @@ def forecast_level_chain(
             )
         )
     return out
-
-
-def compare_training_types(
-    players: list[dict[str, Any]],
-    setup: TrainingSetup,
-    candidate_skills: list[str] | None = None,
-) -> dict[str, float]:
-    skills = candidate_skills or list(_config()["default_training_mode_by_skill"])
-    out: dict[str, float] = {}
-    for skill in skills:
-        candidate = TrainingSetup(
-            skill=skill,
-            training_type=None,
-            intensity=setup.intensity,
-            stamina_share=setup.stamina_share,
-            coach_level=setup.coach_level,
-            coach_is_excellent=setup.coach_is_excellent,
-            assistant_level_sum=setup.assistant_level_sum,
-        )
-        weeks = [
-            weeks_to_next_level(
-                skill,
-                int(player.get("skills", {}).get(skill, 0)),
-                player.get("age_years", 17),
-                player.get("age_days", 0),
-                candidate,
-            ).weeks_to_next_level
-            for player in players
-        ]
-        out[skill] = round(sum(weeks) / len(weeks), 2) if weeks else 0.0
-    return dict(sorted(out.items(), key=lambda item: item[1]))
 
 
 def model_info() -> dict[str, Any]:

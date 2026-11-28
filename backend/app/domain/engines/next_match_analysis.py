@@ -9,7 +9,6 @@ alineaciones públicas de partidos ya terminados.
 from __future__ import annotations
 
 from collections import defaultdict
-from statistics import median
 from typing import Any
 
 FIELD_POSITION_CODES = frozenset(range(1, 15))
@@ -104,72 +103,3 @@ def probable_starters(
             }
         )
     return rows
-
-
-def direct_condition_summary(players: list[dict[str, Any]]) -> dict[str, Any]:
-    """Resume lecturas actuales; no estima una resistencia futura.
-
-    En Hattrick, 0 también es un nivel válido. Por eso no se interpreta un
-    cero individual como "dato ausente" ni se reemplaza por un supuesto.
-    """
-    if not players:
-        return {
-            "players": 0,
-            "stamina_available": False,
-            "form_available": False,
-            "experience_available": False,
-            "stamina_avg": None,
-            "stamina_median": None,
-            "form_avg": None,
-            "experience_avg": None,
-            "low_stamina_count": 0,
-            "by_line": [],
-        }
-
-    def average(rows: list[dict[str, Any]], key: str) -> float | None:
-        values = [float(row[key]) for row in rows if row.get(key) is not None]
-        return round(sum(values) / len(values), 1) if values else None
-
-    def metric_available(key: str) -> bool:
-        return any(player.get(key) is not None for player in players)
-
-    by_line: dict[str, list[dict[str, Any]]] = defaultdict(list)
-    for player in players:
-        by_line[str(player["line"])].append(player)
-    line_order = (
-        "Portería",
-        "Defensa",
-        "Bandas",
-        "Mediocampo",
-        "Delantera",
-        "Sin posición observada",
-    )
-
-    return {
-        "players": len(players),
-        "stamina_available": metric_available("stamina"),
-        "form_available": metric_available("form"),
-        "experience_available": metric_available("experience"),
-        "stamina_avg": average(players, "stamina"),
-        "stamina_median": (
-            float(median(row["stamina"] for row in players if row.get("stamina") is not None))
-            if metric_available("stamina")
-            else None
-        ),
-        "form_avg": average(players, "form"),
-        "experience_avg": average(players, "experience"),
-        "low_stamina_count": sum(
-            1 for row in players if row.get("stamina") is not None and row["stamina"] <= 5
-        ),
-        "by_line": [
-            {
-                "line": line,
-                "players": len(by_line[line]),
-                "stamina_avg": average(by_line[line], "stamina"),
-                "form_avg": average(by_line[line], "form"),
-                "experience_avg": average(by_line[line], "experience"),
-            }
-            for line in line_order
-            if by_line.get(line)
-        ],
-    }
