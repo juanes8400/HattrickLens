@@ -186,3 +186,62 @@ async def test_la_semana_de_liga_y_copa_de_punta_a_punta() -> None:
     assert datos["mejor"] == datos["opciones"][0]["trainingType"]
     # Ni General ni Resistencia: Hattrick ya no deja ponerlos.
     assert not {0, 1} & set(opciones)
+
+
+@pytest.mark.asyncio
+async def test_solo_cuentan_los_partidos_jugados_con_este_equipo() -> None:
+    """2026-11-28, regla del usuario: «no pueden contar los partidos que no
+    hayan sido jugados en el propio equipo». Un fichaje llegado a mitad de
+    semana trae la liga que jugó CONTRA nosotros (partido nuestro, pero él del
+    otro lado) y un partido de su club anterior que ni está en la base: sólo
+    cuenta la copa, que ya jugó aquí."""
+    factory, team_id = await seeded_session()
+    ahora = datetime.now(UTC)
+    async with factory() as s:
+        jugador = (
+            await s.execute(
+                select(m.Player)
+                .where(m.Player.team_id == team_id, m.Player.left_team_at.is_(None))
+                .limit(1)
+            )
+        ).scalar_one()
+        jugador.purchased_at = (ahora - timedelta(days=2)).replace(tzinfo=None)
+        equipo = await s.get(m.Team, team_id)
+        assert equipo is not None
+        mundo = (await s.execute(select(m.WorldContext).limit(1))).scalar_one()
+        mundo.training_date = ahora + timedelta(hours=6)
+        mundo.refreshed_at = ahora
+        for i, (tipo, hace) in enumerate(((1, 4), (3, 1))):
+            s.add(
+                m.Match(
+                    ht_match_id=930000 + i,
+                    played_at=ahora - timedelta(days=hace),
+                    match_type=tipo,
+                    status="Finished",
+                    home_team_ht_id=equipo.ht_team_id,
+                    away_team_ht_id=123,
+                    home_team_name=equipo.name,
+                    away_team_name=f"Rival {i}",
+                    home_goals=1,
+                    away_goals=0,
+                )
+            )
+        # La liga (antes de llegar), la copa (ya aquí) y uno de su club
+        # anterior que no está en la base.
+        for ht_match_id, hace in ((930000, 4), (930001, 1), (939999, 3)):
+            s.add(
+                m.PlayerMatchRating(
+                    player_id=jugador.id,
+                    ht_match_id=ht_match_id,
+                    position_code=112,
+                    played_minutes=90,
+                    rating=6.0,
+                    captured_at=ahora - timedelta(days=hace),
+                )
+            )
+        await s.commit()
+
+    async with factory() as s:
+        datos = await AprovechamientoQueryService(s).get(team_id)
+    assert datos is not None
+    assert [p["htMatchId"] for p in datos["partidos"]] == [930001]

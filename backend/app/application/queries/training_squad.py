@@ -46,6 +46,7 @@ from app.domain.engines.loyalty_engine import (
 # analizador no puede saber que una re-exportacion es deliberada.
 from app.domain.value_objects.ht_constants import (
     SKILL_LABELS,
+    TRAINING_TARGET_SKILL,
     sin_habilidades_de_campo,
     skill_name,
     training_name,
@@ -69,6 +70,25 @@ SKILL_ORDER: list[str] = [
     "scoring",
     "set_pieces",
 ]
+
+
+# Los once entrenamientos de Hattrick que se pueden mirar, en el orden de las
+# habilidades. Desde el 2026-11-28 el selector es de ENTRENAMIENTO y no de
+# habilidad (pedido del usuario): la misma habilidad sube a ritmos muy
+# distintos según el entrenamiento --Defensa contra «Defensa (porteros,
+# defensas y centrocampistas)», más del doble de semanas--, y el selector de
+# habilidad suponía siempre el completo. «Anotación y balón parado» se mira
+# por la Anotación (regla del usuario): la fórmula pública no da el ritmo de
+# su balón parado.
+TRAINING_ORDER: list[int] = [9, 3, 11, 8, 7, 10, 5, 12, 4, 6, 2]
+
+
+def _elegido(ctx: Any, skill: str | None, training_type: int | None) -> tuple[str, int | None]:
+    """La habilidad que se mira y el entrenamiento con que se calcula."""
+    if training_type in TRAINING_TARGET_SKILL and training_type in TRAINING_ORDER:
+        return TRAINING_TARGET_SKILL[training_type], training_type
+    chosen = skill or ctx.trained_skill
+    return chosen, (ctx.setup.training_type if chosen == ctx.trained_skill else None)
 
 
 def _level_of(player_row: dict[str, Any], skill: str) -> int:
@@ -128,6 +148,8 @@ class TrainingSquadView:
     weekly_log: list[WeeklyLogEntry]
     include_this_week: bool
     notes: list[str] = field(default_factory=list)
+    #: (tipo de Hattrick, nombre oficial), en el orden del selector.
+    available_trainings: list[tuple[int, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -539,6 +561,7 @@ class TrainingSquadQueryService:
         team_id: int,
         skill: str | None = None,
         include_this_week: bool = True,
+        training_type: int | None = None,
     ) -> TrainingSquadView | None:
         team = await self._s.get(m.Team, team_id)
         if team is None:
@@ -548,12 +571,8 @@ class TrainingSquadQueryService:
             return None
         mejoras = await self._last_improvements(team_id)
 
-        chosen_skill = skill or ctx.trained_skill
-        setup = replace(
-            ctx.setup,
-            skill=chosen_skill,
-            training_type=(ctx.setup.training_type if chosen_skill == ctx.trained_skill else None),
-        )
+        chosen_skill, tipo = _elegido(ctx, skill, training_type)
+        setup = replace(ctx.setup, skill=chosen_skill, training_type=tipo)
         world = await self._world(team)
         skill_id = _skill_id_for(chosen_skill)
 
@@ -640,6 +659,7 @@ class TrainingSquadQueryService:
             weekly_log=await self._weekly_log(team_id, world),
             include_this_week=include_this_week,
             notes=notes,
+            available_trainings=[(t, training_name(t)) for t in TRAINING_ORDER],
         )
 
     async def development_view(self, team_id: int) -> DevelopmentView | None:
@@ -811,6 +831,7 @@ class TrainingSquadQueryService:
         team_id: int,
         ht_player_id: int,
         skill: str | None = None,
+        training_type: int | None = None,
     ) -> PlayerTrainingHistory | None:
         team = await self._s.get(m.Team, team_id)
         if team is None:
@@ -819,12 +840,8 @@ class TrainingSquadQueryService:
         if ctx is None:
             return None
 
-        chosen_skill = skill or ctx.trained_skill
-        setup = replace(
-            ctx.setup,
-            skill=chosen_skill,
-            training_type=(ctx.setup.training_type if chosen_skill == ctx.trained_skill else None),
-        )
+        chosen_skill, tipo = _elegido(ctx, skill, training_type)
+        setup = replace(ctx.setup, skill=chosen_skill, training_type=tipo)
 
         player_row = next(
             (p for p in await self._roster(team_id) if p["ht_player_id"] == ht_player_id),

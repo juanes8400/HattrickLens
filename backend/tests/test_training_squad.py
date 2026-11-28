@@ -1,6 +1,7 @@
 """TrainingSquadQueryService y sus endpoints, vista de plantilla al estilo
 Hattrick Control: HL-2xx, pedido explícito con capturas de referencia
 2026-08-14 ("un módulo así es el que quiero para Entrenamiento")."""
+
 import asyncio
 from datetime import UTC, datetime, timedelta
 
@@ -29,6 +30,7 @@ def _client(factory, team_id) -> TestClient:
 
 
 # ── Vista de plantilla, contra el fixture real ──────────────────────────────
+
 
 def test_squad_view_lists_every_active_player_for_the_current_skill() -> None:
     async def go():
@@ -59,6 +61,7 @@ def test_squad_view_is_honest_about_missing_reference_points() -> None:
     """El fixture de trainingevents trae subidas confirmadas para IDs de
     prueba que no están en la plantilla activa real, ningún jugador real
     debe mostrar semanas transcurridas inventadas."""
+
     async def go():
         factory, team_id = await seeded_session()
         async with factory() as s:
@@ -72,6 +75,7 @@ def test_squad_view_is_honest_about_missing_reference_points() -> None:
 def test_snapshot_pop_resets_the_observed_base_but_does_not_invent_calendar_weeks() -> None:
     """Un cambio de nivel inicia un tramo nuevo; sin minutos posteriores no
     hay avance que mostrar solo porque hayan pasado días de calendario."""
+
     async def go():
         factory, team_id = await seeded_session()
         async with factory() as s:
@@ -172,6 +176,7 @@ def test_development_view_recalculates_ocerin_when_stamina_share_changes() -> No
     Además de proteger el cálculo, este caso reproduce el flujo real: se
     sincroniza un porcentaje nuevo mientras la plantilla no cambia.
     """
+
     async def go():
         factory, team_id = await seeded_session()
         async with factory() as s:
@@ -226,6 +231,7 @@ def test_development_view_recalculates_ocerin_when_stamina_share_changes() -> No
 
 # ── Previsión por jugador ────────────────────────────────────────────────────
 
+
 def test_player_levels_forecast_is_always_available_even_without_history() -> None:
     async def go():
         factory, team_id = await seeded_session()
@@ -272,6 +278,7 @@ def test_player_levels_404s_for_a_player_outside_the_active_roster() -> None:
 # el mismo criterio (season × 16 + match_round) que ya usa
 # TrainingContextService para validar la fórmula.
 
+
 async def _seed_confirmed_pop_for_a_real_player():
     factory, team_id = await seeded_session()
     async with factory() as s:
@@ -297,11 +304,18 @@ async def _seed_confirmed_pop_for_a_real_player():
             pop_round += 16
             pop_season -= 1
 
-        s.add(m.SkillUp(
-            team_id=team_id, ht_player_id=target.ht_player_id, skill_id=7,  # passing
-            old_level=target.level - 1, new_level=target.level,
-            season=pop_season, match_round=pop_round, day_number=0,
-        ))
+        s.add(
+            m.SkillUp(
+                team_id=team_id,
+                ht_player_id=target.ht_player_id,
+                skill_id=7,  # passing
+                old_level=target.level - 1,
+                new_level=target.level,
+                season=pop_season,
+                match_round=pop_round,
+                day_number=0,
+            )
+        )
         await s.commit()
     elapsed = world.season * 16 + world.match_round - (pop_season * 16 + pop_round)
     return factory, team_id, target.ht_player_id, elapsed
@@ -326,7 +340,9 @@ def test_confirmed_pop_alone_does_not_turn_calendar_time_into_training() -> None
 
 
 async def _seed_observed_training_cycles(
-    *, previous_minutes: int | None, latest_minutes: int,
+    *,
+    previous_minutes: int | None,
+    latest_minutes: int,
     open_week_minutes: int | None = None,
 ):
     factory, team_id = await seeded_session()
@@ -390,26 +406,30 @@ async def _seed_observed_training_cycles(
         if open_week_minutes is not None:
             match_specs.append((990003, now - timedelta(hours=6), open_week_minutes))
         for match_id, played_at, minutes in match_specs:
-            s.add(m.Match(
-                ht_match_id=match_id,
-                played_at=played_at,
-                match_type=1,
-                status="Finished",
-                home_team_ht_id=team.ht_team_id,
-                away_team_ht_id=999,
-                home_team_name=team.name,
-                away_team_name="Rival",
-                home_goals=1,
-                away_goals=0,
-            ))
-            s.add(m.PlayerMatchRating(
-                player_id=player.id,
-                ht_match_id=match_id,
-                position_code=109,  # medio interior: recibe Pases tipo 10
-                played_minutes=minutes,
-                rating=7.0,
-                captured_at=now,
-            ))
+            s.add(
+                m.Match(
+                    ht_match_id=match_id,
+                    played_at=played_at,
+                    match_type=1,
+                    status="Finished",
+                    home_team_ht_id=team.ht_team_id,
+                    away_team_ht_id=999,
+                    home_team_name=team.name,
+                    away_team_name="Rival",
+                    home_goals=1,
+                    away_goals=0,
+                )
+            )
+            s.add(
+                m.PlayerMatchRating(
+                    player_id=player.id,
+                    ht_match_id=match_id,
+                    position_code=109,  # medio interior: recibe Pases tipo 10
+                    played_minutes=minutes,
+                    rating=7.0,
+                    captured_at=now,
+                )
+            )
         await s.commit()
         return factory, team_id, player.ht_player_id
 
@@ -424,14 +444,17 @@ def test_minutes_of_the_week_in_progress_need_the_toggle() -> None:
     """
     factory, team_id, ht_player_id = _run(
         _seed_observed_training_cycles(
-            previous_minutes=None, latest_minutes=0, open_week_minutes=90,
+            previous_minutes=None,
+            latest_minutes=0,
+            open_week_minutes=90,
         )
     )
 
     async def reload(include_this_week: bool):
         async with factory() as s:
             return await TrainingSquadQueryService(s).squad_view(
-                team_id, include_this_week=include_this_week,
+                team_id,
+                include_this_week=include_this_week,
             )
 
     with_week = next(r for r in _run(reload(True)).rows if r.ht_player_id == ht_player_id)
@@ -449,14 +472,17 @@ def test_closed_cycles_always_count_and_the_toggle_only_adds_the_open_one() -> N
     que el toggle decide es si se suma la semana todavía en curso."""
     factory, team_id, ht_player_id = _run(
         _seed_observed_training_cycles(
-            previous_minutes=90, latest_minutes=45, open_week_minutes=45,
+            previous_minutes=90,
+            latest_minutes=45,
+            open_week_minutes=45,
         )
     )
 
     async def reload(include_this_week: bool):
         async with factory() as s:
             return await TrainingSquadQueryService(s).squad_view(
-                team_id, include_this_week=include_this_week,
+                team_id,
+                include_this_week=include_this_week,
             )
 
     with_week = next(r for r in _run(reload(True)).rows if r.ht_player_id == ht_player_id)
@@ -489,6 +515,7 @@ def test_player_levels_confirmed_list_reports_the_real_pop() -> None:
 
 
 # ── Endpoints ────────────────────────────────────────────────────────────────
+
 
 def test_training_squad_endpoint_shape() -> None:
     factory, team_id = _run(seeded_session())
@@ -561,3 +588,28 @@ def test_player_training_levels_endpoint_404s_for_an_unknown_player() -> None:
         assert resp.status_code == 404
     finally:
         app.dependency_overrides.clear()
+
+
+def test_el_selector_es_de_entrenamiento_y_cada_uno_lleva_su_ritmo() -> None:
+    """2026-11-28, pedido del usuario: la misma habilidad sube a ritmos distintos
+    según el entrenamiento, así que se elige el entrenamiento. «Defensa
+    (porteros, defensas y centrocampistas)» tarda más que «Defensa», y
+    «Anotación y balón parado» se mira por la Anotación."""
+
+    async def go():  # type: ignore[no-untyped-def]
+        factory, team_id = await seeded_session()
+        async with factory() as s:
+            q = TrainingSquadQueryService(s)
+            return (
+                await q.squad_view(team_id, training_type=3),
+                await q.squad_view(team_id, training_type=11),
+                await q.squad_view(team_id, training_type=6),
+            )
+
+    defensa, posiciones, tiros = _run(go())
+    assert defensa.skill == posiciones.skill == "defending"
+    assert defensa.setup.training_type == 3 and posiciones.setup.training_type == 11
+    por_id = {r.ht_player_id: r.weeks_total for r in defensa.rows}
+    assert all(r.weeks_total > por_id[r.ht_player_id] for r in posiciones.rows)
+    assert tiros.skill == "scoring"
+    assert [t for t, _ in defensa.available_trainings] == [9, 3, 11, 8, 7, 10, 5, 12, 4, 6, 2]

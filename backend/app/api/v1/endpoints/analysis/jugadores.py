@@ -542,13 +542,14 @@ async def player_training_levels(
     team_id: int,
     ht_player_id: int,
     skill: str | None = Query(default=None),
+    training_type: int | None = Query(default=None),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """«Mejoras» (subidas confirmadas por trainingevents) y «Previsión
     subidas» (cascada de niveles futuros con la fórmula) para un jugador
     la vista individual de Hattrick Control."""
     history = await TrainingSquadQueryService(session).player_levels(
-        team_id, ht_player_id, skill=skill
+        team_id, ht_player_id, skill=skill, training_type=training_type
     )
     if history is None:
         raise HTTPException(404, f"team {team_id} or player {ht_player_id} not found")

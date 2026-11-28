@@ -200,6 +200,9 @@ export interface TrainingSquad {
   skill: string;
   skillLabel: string;
   availableSkills: { skill: string; label: string }[];
+  /** Los once entrenamientos de Hattrick, con su nombre oficial: el selector
+   *  es de entrenamiento y no de habilidad desde el 2026-11-28. */
+  availableTrainings: { trainingType: number; label: string }[];
   includeThisWeek: boolean;
   setup: {
     skill: string;
@@ -341,11 +344,11 @@ export const apiEntrenamiento = {
     request<TrainingFormula>(`/teams/${teamId}/training/formula`),
   trainingSquad: (
     teamId: number,
-    skill?: string | null,
+    trainingType?: number | null,
     includeThisWeek = true,
   ) => {
     const q = new URLSearchParams();
-    if (skill) q.set("skill", skill);
+    if (trainingType != null) q.set("training_type", String(trainingType));
     if (!includeThisWeek) q.set("include_this_week", "false");
     const qs = q.toString();
     return request<TrainingSquad>(
