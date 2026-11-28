@@ -15,6 +15,7 @@ from app.application.dto.squad import (
     SquadResponse,
     SquadTotals,
 )
+from app.application.queries.player_balance import _region_del_mapa
 from app.application.queries.weekly import (
     cierre_mas_cercano,
     latest_per_iso_week,
@@ -208,15 +209,21 @@ class SquadQueryService:
             comparison = SquadComparison(mode="previous_change")
 
         players: list[SquadPlayer] = []
+        paises = (
+            await self._s.execute(
+                select(
+                    m.WorldContext.country_id,
+                    m.WorldContext.country_code,
+                    m.WorldContext.ht_league_id,
+                ).where(m.WorldContext.country_code != "")
+            )
+        ).all()
         country_codes = {
-            int(country_id): str(country_code).upper()
-            for country_id, country_code in (
-                await self._s.execute(
-                    select(m.WorldContext.country_id, m.WorldContext.country_code).where(
-                        m.WorldContext.country_code != ""
-                    )
-                )
-            ).all()
+            int(country_id): str(country_code).upper() for country_id, country_code, _ in paises
+        }
+        zonas_del_mapa = {
+            int(country_id): _region_del_mapa(str(country_code), int(league_id or 0))
+            for country_id, country_code, league_id in paises
         }
         veces_en_venta = await veces_en_venta_en_el_club(self._s, [i.id for _, i in rows])
         for snap, ident in rows:
@@ -294,6 +301,7 @@ class SquadQueryService:
                     honesty_label=PLAYER_HONESTY.get(snap.honesty, f"#{snap.honesty}"),
                     country_id=snap.country_id,
                     country_code=country_codes.get(snap.country_id),
+                    map_region=zonas_del_mapa.get(snap.country_id),
                     league_goals=snap.league_goals,
                     cup_goals=snap.cup_goals,
                     friendlies_goals=snap.friendlies_goals,

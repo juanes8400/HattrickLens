@@ -55,6 +55,10 @@ const MejorPosicionPage = diferida(
   () => import("./pages/MejorPosicionPage"),
   "MejorPosicionPage",
 );
+const MapaDeLaPlantillaPage = diferida(
+  () => import("./pages/MapaDeLaPlantillaPage"),
+  "MapaDeLaPlantillaPage",
+);
 const SalarioPorGrupoPage = diferida(
   () => import("./pages/SalarioPorGrupoPage"),
   "SalarioPorGrupoPage",
@@ -281,6 +285,16 @@ export function App() {
               <ModuloDelMenu de="jugadores" activa="evolucion">
                 <Espera>
                   <TeamOverviewPage />
+                </Espera>
+              </ModuloDelMenu>
+            }
+          />
+          <Route
+            path="team/map"
+            element={
+              <ModuloDelMenu de="jugadores" activa="mapas">
+                <Espera>
+                  <MapaDeLaPlantillaPage />
                 </Espera>
               </ModuloDelMenu>
             }

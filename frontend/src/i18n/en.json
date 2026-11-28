@@ -1199,7 +1199,8 @@
       "tabla": "Table",
       "clasificacion": "Classification",
       "salario": "Wage by group",
-      "evolucion": "Evolution"
+      "evolucion": "Evolution",
+      "mapas": "Maps"
     },
     "puestos": {
       "posiciones": "By position",

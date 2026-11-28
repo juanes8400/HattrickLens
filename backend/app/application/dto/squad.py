@@ -38,6 +38,9 @@ class SquadPlayer(Base):
     honesty_label: str
     country_id: int
     country_code: str | None
+    # La zona del mapa de Jugadores (2026-11-28): como la de Transferencias,
+    # con las cuatro ligas británicas por separado y Oceanía junta.
+    map_region: str | None = None
     league_goals: int
     cup_goals: int
     friendlies_goals: int

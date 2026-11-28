@@ -21,6 +21,8 @@ export const MODULOS = {
       { key: "clasificacion", to: "/team/classes", texto: "Clasificación" },
       { key: "salario", to: "/team/salary", texto: "Salario por grupo" },
       { key: "evolucion", to: "/team/evolution", texto: "Evolución" },
+      // De dónde es la plantilla actual (2026-11-28, pedido del usuario).
+      { key: "mapas", to: "/team/map", texto: "Mapas" },
     ],
   },
   // Dónde rinde cada uno en la cancha y dónde falta gente.
