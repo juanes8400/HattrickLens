@@ -2564,5 +2564,15 @@
   "ventas cerradas · {{v0}} sin dato fuera": "closed sales · {{v0}} without data left out",
   "Barras horizontales del saldo neto, repartido por la especialidad del jugador": "Horizontal bars of the net balance, split by the player's specialty",
   "ROI por especialidad": "ROI by specialty",
-  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "The balance divided by what you invested, by the player's specialty."
+  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "The balance divided by what you invested, by the player's specialty.",
+  "Clic para filtrar": "Click to filter",
+  "Destino": "Destination",
+  "Filtrado por": "Filtered by",
+  "Hora de la puja": "Bid time",
+  "Quitar este filtro": "Remove this filter",
+  "Quitar todos": "Remove all",
+  "Semana de compra": "Purchase week",
+  "Semana de venta": "Sale week",
+  "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Tap a bar or a country to filter the whole page. Tap it again to remove it.",
+  "{{v0}} de {{v1}} ventas": "{{v0}} of {{v1}} sales"
 }

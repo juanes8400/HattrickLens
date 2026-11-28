@@ -58,6 +58,10 @@ import { explicacionDelEquilibrio } from "../components/PrecioDeEquilibrio";
 import { ValoracionDelEquipo } from "../components/ValoracionDelEquipo";
 import { terminoOficial } from "../i18n/glosario";
 import { MapaDePaises } from "../components/transferencias/MapaDePaises";
+import {
+  nombreDeLaZona,
+  zonaDe,
+} from "../components/transferencias/zonasDelMapa";
 const UNKNOWN_TRAINING = tx("Sin evidencia suficiente");
 const UNKNOWN_SEASON = tx("Temporada desconocida");
 const UNKNOWN_AGE = tx("Edad desconocida");
@@ -77,6 +81,99 @@ function especialidadDe(r: PlayerBalanceRow): string {
   if (r.specialty === "Ninguna") return tx("Sin especialidad");
   return r.specialty;
 }
+
+/** Las gráficas de los desgloses que, al tocarlas, filtran toda la página
+ *  (2026-11-28, pedido del usuario). «De la compra a la venta» no está: es
+ *  un recorrido, no un reparto. */
+type DimensionDeFiltro =
+  | "temporada"
+  | "semanaVenta"
+  | "semanaCompra"
+  | "entrenamiento"
+  | "edad"
+  | "habilidad"
+  | "hora"
+  | "especialidad"
+  | "destino"
+  | "nacionalidad";
+
+interface FiltroDeBarra {
+  dim: DimensionDeFiltro;
+  valor: string;
+}
+
+const NOMBRE_DE_LA_DIMENSION: Record<DimensionDeFiltro, string> = {
+  temporada: tx("Temporada"),
+  semanaVenta: tx("Semana de venta"),
+  semanaCompra: tx("Semana de compra"),
+  entrenamiento: tx("Entrenamiento"),
+  edad: tx("Edad"),
+  habilidad: tx("Habilidad más alta"),
+  hora: tx("Hora de la puja"),
+  especialidad: tx("Especialidad"),
+  destino: tx("Destino"),
+  nacionalidad: tx("Nacionalidad"),
+};
+
+/** El grupo de una fila en cada dimensión: la MISMA clave que pinta la
+ *  barra, para que tocarla filtre exactamente lo que se ve. */
+function claveDe(dim: DimensionDeFiltro, r: PlayerBalanceRow): string {
+  switch (dim) {
+    case "temporada":
+      return temporadaDe(r);
+    case "semanaVenta":
+      return r.weekAtSale != null ? weekLabel(r.weekAtSale) : UNKNOWN_WEEK;
+    case "semanaCompra":
+      return r.weekAtPurchase != null
+        ? weekLabel(r.weekAtPurchase)
+        : UNKNOWN_WEEK;
+    case "entrenamiento":
+      return entrenamientoDe(r);
+    case "edad":
+      return typeof r.ageAtSale === "number"
+        ? ageBucket(Math.floor(r.ageAtSale))
+        : UNKNOWN_AGE;
+    case "habilidad":
+      return r.topSkillAtSale ?? UNKNOWN_TOP_SKILL;
+    case "hora":
+      return r.bidHourAtSale != null
+        ? bidHourBucket(r.soldAt)
+        : UNKNOWN_BID_HOUR;
+    case "especialidad":
+      return especialidadDe(r);
+    case "destino":
+      return zonaDe(r, "destino");
+    case "nacionalidad":
+      return zonaDe(r, "nacionalidad");
+  }
+}
+
+function aplicarFiltros(
+  filas: PlayerBalanceRow[],
+  filtros: FiltroDeBarra[],
+): PlayerBalanceRow[] {
+  if (filtros.length === 0) return filas;
+  return filas.filter((r) =>
+    filtros.every((f) => claveDe(f.dim, r) === f.valor),
+  );
+}
+
+/** Cómo se lee un filtro en su etiqueta: los países, por su nombre. */
+function etiquetaDelFiltro(f: FiltroDeBarra): string {
+  const valor =
+    f.dim === "destino" || f.dim === "nacionalidad"
+      ? nombreDeLaZona(f.valor, f.dim)
+      : f.valor;
+  return `${NOMBRE_DE_LA_DIMENSION[f.dim]}: ${valor}`;
+}
+
+/** Lo que una gráfica necesita para filtrar al tocarla. */
+interface FiltroDelPanel {
+  seleccion: string | null;
+  onToca: (clave: string) => void;
+}
+
+const PISTA_DE_FILTRO = tx("Clic para filtrar");
 
 /** El bloque de dos horas en que se cerró la puja, EN TU RELOJ.
  *
@@ -959,7 +1056,10 @@ type WaterfallDatum = [
   value: number,
 ];
 
-function waterfallBarRenderer(color: string): CustomSeriesRenderItem {
+function waterfallBarRenderer(
+  color: string,
+  apagada: (category: number) => boolean = () => false,
+): CustomSeriesRenderItem {
   return (_params, api) => {
     const category = Number(api.value(0));
     const start = Number(api.value(1));
@@ -984,7 +1084,9 @@ function waterfallBarRenderer(color: string): CustomSeriesRenderItem {
         width,
         height,
       },
-      style: { fill: color },
+      // La barra que no es la del filtro, en gris claro: se sigue viendo
+      // todo el reparto, pero queda claro cuál está mandando.
+      style: { fill: color, opacity: apagada(category) ? 0.25 : 1 },
       emphasis: { style: { opacity: 0.82 } },
       transition: ["shape"],
     };
@@ -996,6 +1098,7 @@ function buildWaterfallOption(
   currency: string,
   isDark: boolean,
   forceAllLabels = false,
+  filtro?: FiltroDelPanel,
 ): EChartsOption {
   const colors = CHART_COLORS[isDark ? "dark" : "light"];
   const labels: string[] = [];
@@ -1017,6 +1120,9 @@ function buildWaterfallOption(
   }
   labels.push("Subtotal");
   subtotals.push([labels.length - 1, 0, running, running]);
+  const seleccion = filtro?.seleccion ?? null;
+  const apagada = (category: number) =>
+    seleccion != null && labels[category] !== seleccion;
 
   return {
     // Pedido explícitamente 2026-08-04: ningún eje de las cascadas va en
@@ -1035,11 +1141,15 @@ function buildWaterfallOption(
         fontSize: 11,
       },
     },
-    yAxis: {
-      type: "value",
-      name: currency,
-      axisLabel: { formatter: (value: number) => number(value) },
-    },
+    yAxis: [
+      {
+        type: "value",
+        name: currency,
+        axisLabel: { formatter: (value: number) => number(value) },
+      },
+      // El eje de la columna invisible del clic: 0 a 1, sin dibujar.
+      { type: "value", min: 0, max: 1, show: false },
+    ],
     legend: {
       data: [tx("Ganancia"), tx("Pérdida"), tx("Subtotal")],
       bottom: 0,
@@ -1051,7 +1161,11 @@ function buildWaterfallOption(
         const values = p?.value as WaterfallDatum | undefined;
         const category = values?.[0] ?? 0;
         const value = values?.[3] ?? 0;
-        return `${labels[category] ?? ""}<br/>${money(value, currency)}`;
+        const pista =
+          filtro && labels[category] !== "Subtotal"
+            ? `<br/><span style="opacity:.6">${PISTA_DE_FILTRO}</span>`
+            : "";
+        return `${labels[category] ?? ""}<br/>${money(value, currency)}${pista}`;
       },
     },
     series: [
@@ -1065,23 +1179,42 @@ function buildWaterfallOption(
         // las barras (justo el bug reportado: "los colores están
         // diferentes a los de los labels").
         itemStyle: { color: colors.positive },
-        renderItem: waterfallBarRenderer(colors.positive),
+        renderItem: waterfallBarRenderer(colors.positive, apagada),
         data: gains,
       },
       {
         name: tx("Pérdida"),
         type: "custom",
         itemStyle: { color: colors.danger },
-        renderItem: waterfallBarRenderer(colors.danger),
+        renderItem: waterfallBarRenderer(colors.danger, apagada),
         data: losses,
       },
       {
         name: tx("Subtotal"),
         type: "custom",
         itemStyle: { color: colors.muted },
-        renderItem: waterfallBarRenderer(colors.muted),
+        renderItem: waterfallBarRenderer(colors.muted, apagada),
         data: subtotals,
       },
+      // LA COLUMNA DEL CLIC (2026-11-28). Las barras de la cascada se dibujan
+      // a mano y no avisan cuando se tocan; esta columna transparente, de
+      // arriba abajo en cada categoría, sí. De paso, una barra finita --una
+      // semana con poco saldo-- se toca igual de fácil que una grande.
+      ...(filtro
+        ? [
+            {
+              type: "bar" as const,
+              yAxisIndex: 1,
+              barWidth: "100%",
+              barGap: "-100%",
+              data: labels.map((etiqueta) => (etiqueta === "Subtotal" ? 0 : 1)),
+              itemStyle: { color: "rgba(0,0,0,0)" },
+              emphasis: { disabled: true },
+              tooltip: { show: false },
+              z: 10,
+            },
+          ]
+        : []),
     ],
   };
 }
@@ -1095,6 +1228,7 @@ function WaterfallPanel({
   currency,
   isDark,
   forceAllLabels = false,
+  filtro,
 }: {
   title: string;
   meta: string;
@@ -1104,14 +1238,36 @@ function WaterfallPanel({
   currency: string;
   isDark: boolean;
   forceAllLabels?: boolean;
+  /** Si se pasa, tocar una barra filtra la página por ella. */
+  filtro?: FiltroDelPanel;
 }) {
   if (entries.length === 0) return null;
   return (
     <Panel title={title} ayuda={ayuda} meta={meta}>
       <Chart
         ariaLabel={ariaLabel}
-        option={buildWaterfallOption(entries, currency, isDark, forceAllLabels)}
+        option={buildWaterfallOption(
+          entries,
+          currency,
+          isDark,
+          forceAllLabels,
+          filtro,
+        )}
         height={280}
+        onEvents={
+          filtro
+            ? {
+                click: (...args: unknown[]) => {
+                  // El clic llega de la columna invisible (ver
+                  // `buildWaterfallOption`), que trae el nombre de su
+                  // categoría.
+                  const nombre = (args[0] as { name?: string })?.name;
+                  if (nombre && entries.some(([e]) => e === nombre))
+                    filtro.onToca(nombre);
+                },
+              }
+            : undefined
+        }
       />
     </Panel>
   );
@@ -1128,6 +1284,7 @@ function buildHorizontalBarOption(
   entries: [string, number][],
   currency: string,
   isDark: boolean,
+  filtro?: FiltroDelPanel,
 ): EChartsOption {
   const colors = CHART_COLORS[isDark ? "dark" : "light"];
   const sorted = [...entries].sort((a, b) => a[1] - b[1]);
@@ -1147,13 +1304,24 @@ function buildHorizontalBarOption(
       formatter: (params) => {
         const p = Array.isArray(params) ? params[0] : params;
         const idx = p?.dataIndex ?? 0;
-        return `${labels[idx] ?? ""}<br/>${money(values[idx] ?? 0, currency)}`;
+        const pista = filtro
+          ? `<br/><span style="opacity:.6">${PISTA_DE_FILTRO}</span>`
+          : "";
+        return `${labels[idx] ?? ""}<br/>${money(values[idx] ?? 0, currency)}${pista}`;
       },
     },
     series: [
       {
         type: "bar",
-        data: values,
+        data: values.map((value, i) => ({
+          value,
+          itemStyle: {
+            opacity:
+              filtro?.seleccion != null && labels[i] !== filtro.seleccion
+                ? 0.25
+                : 1,
+          },
+        })),
         itemStyle: {
           color: (params) =>
             (params.value as number) >= 0 ? colors.positive : colors.danger,
@@ -1171,6 +1339,7 @@ function HorizontalBarPanel({
   entries,
   currency,
   isDark,
+  filtro,
 }: {
   title: string;
   meta: string;
@@ -1179,14 +1348,26 @@ function HorizontalBarPanel({
   entries: [string, number][];
   currency: string;
   isDark: boolean;
+  /** Si se pasa, tocar una barra filtra la página por ella. */
+  filtro?: FiltroDelPanel;
 }) {
   if (entries.length === 0) return null;
   return (
     <Panel title={title} ayuda={ayuda} meta={meta}>
       <Chart
         ariaLabel={ariaLabel}
-        option={buildHorizontalBarOption(entries, currency, isDark)}
+        option={buildHorizontalBarOption(entries, currency, isDark, filtro)}
         height={Math.max(180, entries.length * 34 + 60)}
+        onEvents={
+          filtro
+            ? {
+                click: (...args: unknown[]) => {
+                  const nombre = (args[0] as { name?: string })?.name;
+                  if (nombre) filtro.onToca(nombre);
+                },
+              }
+            : undefined
+        }
       />
     </Panel>
   );
@@ -1512,6 +1693,10 @@ export function PlayerBalancePage() {
     "todo" | "sinDesconocidos" | "soloMedido"
   >("todo");
   const [ignoreFired, setIgnoreFired] = useState(false);
+  // Los filtros que se ponen tocando una barra o un país. No se guardan: al
+  // volver a la página se empieza sin ninguno, para que nadie se encuentre la
+  // pantalla filtrada sin saber por qué.
+  const [filtrosDeBarra, setFiltrosDeBarra] = useState<FiltroDeBarra[]>([]);
   if (isLoading) return <Loading />;
   if (isError) return <ErrorState error={error} />;
   if (!data) return <SinDatos />;
@@ -1577,13 +1762,33 @@ export function PlayerBalancePage() {
     r.topSkillAtSale != null &&
     r.bidHourAtSale != null;
 
-  let filteredRows = baseRows;
+  let filasSinBarras = baseRows;
   if (materialDelSaldo === "sinDesconocidos")
     // Fuera las ventas cuyo sueldo no se sabe NI se puede calcular: son las
     // que entran con un 0 que no es un 0, y suben el saldo sin avisar.
-    filteredRows = baseRows.filter((r) => r.salarySource !== "desconocido");
+    filasSinBarras = baseRows.filter((r) => r.salarySource !== "desconocido");
   if (materialDelSaldo === "soloMedido")
-    filteredRows = baseRows.filter(esMedido);
+    filasSinBarras = baseRows.filter(esMedido);
+  // Y encima, lo que se haya tocado en las gráficas. Toda la página parte de
+  // aquí (Resumen, Totales, Detalle), salvo cada desglose, que no se filtra
+  // por SU propia dimensión: si no, al tocar una barra quedaría sola y no se
+  // podría cambiar de idea.
+  const filteredRows = aplicarFiltros(filasSinBarras, filtrosDeBarra);
+  const filasPara = (dim: DimensionDeFiltro) =>
+    aplicarFiltros(
+      filasSinBarras,
+      filtrosDeBarra.filter((f) => f.dim !== dim),
+    );
+  const filtroDe = (dim: DimensionDeFiltro): FiltroDelPanel => ({
+    seleccion: filtrosDeBarra.find((f) => f.dim === dim)?.valor ?? null,
+    onToca: (valor) =>
+      setFiltrosDeBarra((antes) => {
+        const suyo = antes.find((f) => f.dim === dim);
+        const otros = antes.filter((f) => f.dim !== dim);
+        // Tocar la misma barra la quita; otra de la misma gráfica la cambia.
+        return suyo?.valor === valor ? otros : [...otros, { dim, valor }];
+      }),
+  });
 
   // El recuento del aviso, siempre sobre la base y no sobre lo ya recortado.
   const estimadas = baseRows.filter(
@@ -1602,47 +1807,29 @@ export function PlayerBalancePage() {
   // filas ya filtradas, nunca desde data.bySeason/data.byTrainingType/etc
   // (agregados del backend, cada uno calculado por separado sobre TODAS
   // las ventas).
-  const desglosesRows = filteredRows;
-  const bySeason: Record<string, number> = {};
-  const byTraining: Record<string, number> = {};
-  const byAge: Record<string, number> = {};
-  const byTopSkill: Record<string, number> = {};
-  const byBidHour: Record<string, number> = {};
-  const bySpecialty: Record<string, number> = {};
+  // Cada desglose suma SUS filas: las de la página menos su propio filtro.
+  const sumaPor = (dim: DimensionDeFiltro): Record<string, number> => {
+    const grupos: Record<string, number> = {};
+    for (const r of filasPara(dim)) {
+      if (r.saldo == null) continue;
+      const clave = claveDe(dim, r);
+      grupos[clave] = (grupos[clave] ?? 0) + r.saldo;
+    }
+    return grupos;
+  };
+  const bySeason = sumaPor("temporada");
+  const byTraining = sumaPor("entrenamiento");
+  const byAge = sumaPor("edad");
+  const byTopSkill = sumaPor("habilidad");
+  // El bloque horario se calcula aquí y no en el servidor: es el único sitio
+  // que sabe en qué huso está quien mira la pantalla.
+  const byBidHour = sumaPor("hora");
+  const bySpecialty = sumaPor("especialidad");
   // Semana de temporada (1-16), sin la temporada delante: una venta de 83-05
   // y otra de 81-05 caen en la misma columna. La pregunta es en qué semana
   // del calendario conviene comprar o vender, no en qué temporada.
-  const bySaleWeek: Record<string, number> = {};
-  const byPurchaseWeek: Record<string, number> = {};
-  for (const r of desglosesRows) {
-    if (r.saldo == null) continue;
-    const season = temporadaDe(r);
-    bySeason[season] = (bySeason[season] ?? 0) + r.saldo;
-    const training = entrenamientoDe(r);
-    byTraining[training] = (byTraining[training] ?? 0) + r.saldo;
-    const age =
-      typeof r.ageAtSale === "number"
-        ? ageBucket(Math.floor(r.ageAtSale))
-        : UNKNOWN_AGE;
-    byAge[age] = (byAge[age] ?? 0) + r.saldo;
-    const skill = r.topSkillAtSale ?? UNKNOWN_TOP_SKILL;
-    byTopSkill[skill] = (byTopSkill[skill] ?? 0) + r.saldo;
-    const especialidad = especialidadDe(r);
-    bySpecialty[especialidad] = (bySpecialty[especialidad] ?? 0) + r.saldo;
-    // El bloque se calcula aquí y no en el servidor: es el único sitio que
-    // sabe en qué huso está quien mira la pantalla. `bidHourAtSale` sigue
-    // sirviendo de señal de "hubo puja de verdad": un despido no la tiene.
-    const bidHour =
-      r.bidHourAtSale != null ? bidHourBucket(r.soldAt) : UNKNOWN_BID_HOUR;
-    byBidHour[bidHour] = (byBidHour[bidHour] ?? 0) + r.saldo;
-    const semanaVenta =
-      r.weekAtSale != null ? weekLabel(r.weekAtSale) : UNKNOWN_WEEK;
-    bySaleWeek[semanaVenta] = (bySaleWeek[semanaVenta] ?? 0) + r.saldo;
-    const semanaCompra =
-      r.weekAtPurchase != null ? weekLabel(r.weekAtPurchase) : UNKNOWN_WEEK;
-    byPurchaseWeek[semanaCompra] =
-      (byPurchaseWeek[semanaCompra] ?? 0) + r.saldo;
-  }
+  const bySaleWeek = sumaPor("semanaVenta");
+  const byPurchaseWeek = sumaPor("semanaCompra");
   const weekEntries = (bucket: Record<string, number>): [string, number][] =>
     Object.entries(bucket).sort(
       ([a], [b]) =>
@@ -1671,7 +1858,7 @@ export function PlayerBalancePage() {
   const specialtyEntries = Object.entries(bySpecialty)
     .filter(([clave]) => clave !== UNKNOWN_SPECIALTY)
     .sort((a, b) => b[1] - a[1]);
-  const ventasSinEspecialidadConocida = desglosesRows.filter(
+  const ventasSinEspecialidadConocida = filasPara("especialidad").filter(
     (r) => r.saldo != null && especialidadDe(r) === UNKNOWN_SPECIALTY,
   ).length;
   // ── Desgloses por ROI ──────────────────────────────────────────────────
@@ -1693,37 +1880,21 @@ export function PlayerBalancePage() {
     destino[clave] = actual;
   };
 
-  const roiPorTemporada: Record<string, Acumulado> = {};
-  const roiPorSemanaCompra: Record<string, Acumulado> = {};
-  const roiPorEntrenamiento: Record<string, Acumulado> = {};
-  const roiPorEdad: Record<string, Acumulado> = {};
-  const roiPorHabilidad: Record<string, Acumulado> = {};
-  const roiPorHora: Record<string, Acumulado> = {};
-  const roiPorEspecialidad: Record<string, Acumulado> = {};
-  for (const r of desglosesRows) {
-    if (r.saldo == null || r.totalCost <= 0) continue;
-    acumular(roiPorTemporada, temporadaDe(r), r);
-    acumular(
-      roiPorSemanaCompra,
-      r.weekAtPurchase != null ? weekLabel(r.weekAtPurchase) : UNKNOWN_WEEK,
-      r,
-    );
-    acumular(roiPorEntrenamiento, entrenamientoDe(r), r);
-    acumular(
-      roiPorEdad,
-      typeof r.ageAtSale === "number"
-        ? ageBucket(Math.floor(r.ageAtSale))
-        : UNKNOWN_AGE,
-      r,
-    );
-    acumular(roiPorHabilidad, r.topSkillAtSale ?? UNKNOWN_TOP_SKILL, r);
-    acumular(roiPorEspecialidad, especialidadDe(r), r);
-    acumular(
-      roiPorHora,
-      r.bidHourAtSale != null ? bidHourBucket(r.soldAt) : UNKNOWN_BID_HOUR,
-      r,
-    );
-  }
+  const roiPor = (dim: DimensionDeFiltro): Record<string, Acumulado> => {
+    const grupos: Record<string, Acumulado> = {};
+    for (const r of filasPara(dim)) {
+      if (r.saldo == null || r.totalCost <= 0) continue;
+      acumular(grupos, claveDe(dim, r), r);
+    }
+    return grupos;
+  };
+  const roiPorTemporada = roiPor("temporada");
+  const roiPorSemanaCompra = roiPor("semanaCompra");
+  const roiPorEntrenamiento = roiPor("entrenamiento");
+  const roiPorEdad = roiPor("edad");
+  const roiPorHabilidad = roiPor("habilidad");
+  const roiPorHora = roiPor("hora");
+  const roiPorEspecialidad = roiPor("especialidad");
 
   const bidHourEntries = Object.entries(byBidHour).sort(
     (a, b) => bidHourSortKey(a[0]) - bidHourSortKey(b[0]),
@@ -2145,6 +2316,44 @@ export function PlayerBalancePage() {
         </div>
       )}
 
+      {/* LOS FILTROS DE LAS GRÁFICAS, aquí arriba y no dentro de los
+          desgloses (2026-11-28, pedido del usuario): se ven y se quitan desde
+          cualquier pestaña, y al bajar se quedan pegados arriba. */}
+      {section !== "plantilla" && filtrosDeBarra.length > 0 && (
+        <div className="sticky top-14 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] px-3 py-2 text-xs shadow-md">
+          <span className="text-[var(--muted)]">{tx("Filtrado por")}</span>
+          {filtrosDeBarra.map((f) => (
+            <button
+              key={f.dim}
+              type="button"
+              onClick={() =>
+                setFiltrosDeBarra((antes) =>
+                  antes.filter((otro) => otro.dim !== f.dim),
+                )
+              }
+              title={tx("Quitar este filtro")}
+              className="flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-2.5 py-1 font-medium text-[var(--accent)] hover:opacity-80"
+            >
+              {etiquetaDelFiltro(f)}
+              <span aria-hidden>✕</span>
+            </button>
+          ))}
+          <span className="tabular-nums text-[var(--muted)]">
+            {tx("{{v0}} de {{v1}} ventas", {
+              v0: filteredRows.length,
+              v1: filasSinBarras.length,
+            })}
+          </span>
+          <button
+            type="button"
+            onClick={() => setFiltrosDeBarra([])}
+            className="ml-auto rounded-md border border-[var(--border)] px-2.5 py-1 text-[var(--muted)] hover:text-[var(--text)]"
+          >
+            {tx("Quitar todos")}
+          </button>
+        </div>
+      )}
+
       <PanelDePestanas grupo="balance" activa={section} className="space-y-4">
         {/* VALOR DE PLANTILLA, ARRIBA (2026-11-21, pedido del usuario:
             unificar con Economía). El mismo precio comparable que la tabla:
@@ -2400,15 +2609,17 @@ export function PlayerBalancePage() {
             <MasAbajo cuantas={9} />
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
               <MapaDePaises
-                filas={desglosesRows}
+                filas={filasPara("destino")}
                 campo="destino"
+                filtro={filtroDe("destino")}
                 modo="absoluto"
                 moneda={data.currency}
                 isDark={isDark}
               />
               <MapaDePaises
-                filas={desglosesRows}
+                filas={filasPara("nacionalidad")}
                 campo="nacionalidad"
+                filtro={filtroDe("nacionalidad")}
                 modo="absoluto"
                 moneda={data.currency}
                 isDark={isDark}
@@ -2434,6 +2645,7 @@ export function PlayerBalancePage() {
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
               <WaterfallPanel
                 title={tx("Saldo por temporada")}
+                filtro={filtroDe("temporada")}
                 ayuda={tx(
                   "Suma el saldo de las ventas cerradas en cada temporada.",
                 )}
@@ -2447,6 +2659,7 @@ export function PlayerBalancePage() {
               />
               <WaterfallPanel
                 title={tx("Saldo por semana de venta")}
+                filtro={filtroDe("semanaVenta")}
                 ayuda={tx(
                   "Suma el saldo según la semana de la temporada en que se vendió cada jugador, juntando todas las temporadas: dice en qué semanas vendes mejor.",
                 )}
@@ -2463,6 +2676,7 @@ export function PlayerBalancePage() {
               />
               <WaterfallPanel
                 title={tx("Saldo por semana de compra")}
+                filtro={filtroDe("semanaCompra")}
                 ayuda={tx(
                   "Suma el saldo según la semana de la temporada en que se compró cada jugador, juntando todas las temporadas: dice en qué semanas compras mejor.",
                 )}
@@ -2479,6 +2693,7 @@ export function PlayerBalancePage() {
               />
               <HorizontalBarPanel
                 title={tx("Saldo por entrenamiento en el momento de la venta")}
+                filtro={filtroDe("entrenamiento")}
                 ayuda={tx(
                   "Suma el saldo según la habilidad que más le subió al jugador mientras estuvo en tu equipo.",
                 )}
@@ -2492,6 +2707,7 @@ export function PlayerBalancePage() {
               />
               <WaterfallPanel
                 title={tx("Saldo por edad en el momento de la venta")}
+                filtro={filtroDe("edad")}
                 ayuda={tx(
                   "Suma el saldo según la edad que tenía el jugador cuando lo vendiste.",
                 )}
@@ -2505,6 +2721,7 @@ export function PlayerBalancePage() {
               />
               <HorizontalBarPanel
                 title={tx("Saldo por habilidad más alta")}
+                filtro={filtroDe("habilidad")}
                 ayuda={tx(
                   "Suma el saldo según la mejor habilidad del jugador cuando lo vendiste.",
                 )}
@@ -2518,6 +2735,7 @@ export function PlayerBalancePage() {
               />
               <HorizontalBarPanel
                 title={tx("Saldo por especialidad")}
+                filtro={filtroDe("especialidad")}
                 ayuda={tx(
                   "Suma el saldo según la especialidad del jugador: dice con qué especialidades compras y vendes mejor.",
                 )}
@@ -2537,6 +2755,7 @@ export function PlayerBalancePage() {
               />
               <WaterfallPanel
                 title={tx("Saldo por hora de cierre de la puja")}
+                filtro={filtroDe("hora")}
                 ayuda={tx(
                   "Suma el saldo según la hora, en tu reloj, a la que cerró la puja de venta, en bloques de dos horas.",
                 )}
@@ -2557,15 +2776,17 @@ export function PlayerBalancePage() {
             <MasAbajo cuantas={7} />
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
               <MapaDePaises
-                filas={desglosesRows}
+                filas={filasPara("destino")}
                 campo="destino"
+                filtro={filtroDe("destino")}
                 modo="roi"
                 moneda={data.currency}
                 isDark={isDark}
               />
               <MapaDePaises
-                filas={desglosesRows}
+                filas={filasPara("nacionalidad")}
                 campo="nacionalidad"
+                filtro={filtroDe("nacionalidad")}
                 modo="roi"
                 moneda={data.currency}
                 isDark={isDark}
@@ -2574,6 +2795,7 @@ export function PlayerBalancePage() {
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
               <RoiPanel
                 title={tx("ROI por temporada")}
+                filtro={filtroDe("temporada")}
                 ayuda={tx(
                   "El saldo de cada temporada dividido entre lo que invertiste en esos jugadores: compra, sueldos e intentos de venta.",
                 )}
@@ -2587,6 +2809,7 @@ export function PlayerBalancePage() {
               />
               <RoiPanel
                 title={tx("ROI por semana de compra")}
+                filtro={filtroDe("semanaCompra")}
                 ayuda={tx(
                   "El saldo dividido entre lo invertido, según la semana en que compraste a cada jugador.",
                 )}
@@ -2598,6 +2821,7 @@ export function PlayerBalancePage() {
               />
               <RoiPanel
                 title={tx("ROI por hora de cierre de la puja")}
+                filtro={filtroDe("hora")}
                 ayuda={tx(
                   "El saldo dividido entre lo invertido, según la hora a la que cerró la puja de venta.",
                 )}
@@ -2609,6 +2833,7 @@ export function PlayerBalancePage() {
               />
               <RoiPanel
                 title={tx("ROI por edad al vender")}
+                filtro={filtroDe("edad")}
                 ayuda={tx(
                   "El saldo dividido entre lo invertido, por tramos de edad al vender.",
                 )}
@@ -2620,6 +2845,7 @@ export function PlayerBalancePage() {
               />
               <RoiPanel
                 title={tx("ROI por entrenamiento al vender")}
+                filtro={filtroDe("entrenamiento")}
                 ayuda={tx(
                   "El saldo dividido entre lo invertido, según la habilidad que más le subió mientras estuvo contigo.",
                 )}
@@ -2634,6 +2860,7 @@ export function PlayerBalancePage() {
               />
               <RoiPanel
                 title={tx("ROI por habilidad más alta")}
+                filtro={filtroDe("habilidad")}
                 ayuda={tx(
                   "El saldo dividido entre lo invertido, según su mejor habilidad al venderlo.",
                 )}
@@ -2646,6 +2873,7 @@ export function PlayerBalancePage() {
               />
               <RoiPanel
                 title={tx("ROI por especialidad")}
+                filtro={filtroDe("especialidad")}
                 ayuda={tx(
                   "El saldo dividido entre lo invertido, según la especialidad del jugador.",
                 )}
@@ -2825,25 +3053,37 @@ function techoDeEscala(magnitudes: number[]): number | null {
  *  tocarlo, salta los mapas y baja hasta la primera gráfica de debajo. */
 function MasAbajo({ cuantas }: { cuantas: number }) {
   return (
-    <button
-      type="button"
-      onClick={(e) => {
-        // Por encima queda la barra fija de arriba: sin el margen, el título
-        // de la gráfica se esconde detrás.
-        const destino = e.currentTarget.nextElementSibling?.nextElementSibling;
-        if (!destino) return;
-        window.scrollTo({
-          top: destino.getBoundingClientRect().top + window.scrollY - 80,
-          behavior: "smooth",
-        });
-      }}
-      className="ml-auto flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs text-[var(--muted)] shadow-sm hover:text-[var(--text)]"
-    >
-      <span aria-hidden className="animate-bounce">
-        ↓
-      </span>
-      {tx("Debajo, {{v0}} gráficas más", { v0: cuantas })}
-    </button>
+    <div data-cabecera className="flex flex-wrap items-center gap-2">
+      {/* Que se sepa que las gráficas filtran (2026-11-28, pedido del
+          usuario): dicho una vez arriba, y repetido en cada tooltip. */}
+      <p className="text-xs text-[var(--muted)]">
+        <span aria-hidden>👆 </span>
+        {tx(
+          "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.",
+        )}
+      </p>
+      <button
+        type="button"
+        onClick={(e) => {
+          // Por encima queda la barra fija de arriba: sin el margen, el título
+          // de la gráfica se esconde detrás.
+          const destino =
+            e.currentTarget.closest("[data-cabecera]")?.nextElementSibling
+              ?.nextElementSibling;
+          if (!destino) return;
+          window.scrollTo({
+            top: destino.getBoundingClientRect().top + window.scrollY - 80,
+            behavior: "smooth",
+          });
+        }}
+        className="ml-auto flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-1.5 text-xs text-[var(--muted)] shadow-sm hover:text-[var(--text)]"
+      >
+        <span aria-hidden className="animate-bounce">
+          ↓
+        </span>
+        {tx("Debajo, {{v0}} gráficas más", { v0: cuantas })}
+      </button>
+    </div>
   );
 }
 
@@ -2854,6 +3094,7 @@ function RoiPanel({
   entries,
   horizontal = false,
   isDark,
+  filtro,
 }: {
   title: string;
   meta: string;
@@ -2862,6 +3103,8 @@ function RoiPanel({
   /** Para etiquetas largas: nombres de entrenamiento y de habilidad. */
   horizontal?: boolean;
   isDark: boolean;
+  /** Si se pasa, tocar una barra filtra la página por ella. */
+  filtro?: FiltroDelPanel;
 }) {
   const conDato = entries.filter(([clave]) => !ETIQUETAS_SIN_DATO.has(clave));
   const ventasSinDato = entries
@@ -2941,11 +3184,14 @@ function RoiPanel({
         const lista = params as { dataIndex: number }[];
         const p = puntos[lista[0]?.dataIndex ?? 0];
         if (!p) return "";
-        return tx("{{v0}}<br/>ROI {{v1}}%<br/>{{v2}} venta(s)", {
+        const texto = tx("{{v0}}<br/>ROI {{v1}}%<br/>{{v2}} venta(s)", {
           v0: p.clave,
           v1: p.roi.toFixed(1),
           v2: p.ventas,
         });
+        return filtro
+          ? `${texto}<br/><span style="opacity:.6">${PISTA_DE_FILTRO}</span>`
+          : texto;
       },
     },
     xAxis: horizontal
@@ -2994,7 +3240,12 @@ function RoiPanel({
           itemStyle: {
             // Apagado cuando el grupo tiene pocas ventas: el número está,
             // pero no invita a sacar conclusiones.
-            opacity: p.ventas < VENTAS_PARA_FIARSE ? 0.35 : 1,
+            opacity:
+              filtro?.seleccion != null && p.clave !== filtro.seleccion
+                ? 0.2
+                : p.ventas < VENTAS_PARA_FIARSE
+                  ? 0.35
+                  : 1,
             color: p.roi >= 0 ? tonos.positive : tonos.danger,
           },
         })),
@@ -3027,6 +3278,17 @@ function RoiPanel({
           ariaLabel={title}
           height={horizontal ? 320 : 260}
           option={option}
+          onEvents={
+            filtro
+              ? {
+                  click: (...args: unknown[]) => {
+                    const i = (args[0] as { dataIndex?: number })?.dataIndex;
+                    const clave = i != null ? puntos[i]?.clave : undefined;
+                    if (clave) filtro.onToca(clave);
+                  },
+                }
+              : undefined
+          }
         />
         <p className="mt-2 text-xs text-[var(--muted)]">
           {tx("Los grupos con menos de")} {VENTAS_PARA_FIARSE}{" "}

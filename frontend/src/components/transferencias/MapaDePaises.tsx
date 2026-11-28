@@ -11,7 +11,6 @@ import clsx from "clsx";
 import "flag-icons/css/flag-icons.min.css";
 import type { PlayerBalanceRow } from "../../services/api";
 import { compact, decimal, money } from "../../hooks/useFormat";
-import { nombreDePais } from "../../utils/countryCodes";
 import { tx } from "../../i18n/tx";
 import { Panel, Empty } from "../Panels";
 import { PlayerLink } from "../PlayerLink";
@@ -38,6 +37,7 @@ import {
   type Proyeccion,
   type Zona,
   type ZonaDibujable,
+  nombreDeLaZona,
 } from "./zonasDelMapa";
 
 // El mapa se baja una sola vez y sólo cuando alguien abre un desglose.
@@ -62,24 +62,6 @@ function useMundo(): ZonaDibujable[] | null {
     };
   }, []);
   return mundo;
-}
-
-const NOMBRES_PROPIOS: Record<string, string> = {
-  "gb-eng": "Inglaterra",
-  "gb-sct": "Escocia",
-  "gb-wls": "Gales",
-  "gb-nir": "Irlanda del Norte",
-  oc: "Oceanía",
-};
-
-function nombreDeLaZona(clave: string, campo: CampoDelMapa): string {
-  if (clave === SIN_ZONA)
-    return campo === "destino"
-      ? tx("Ninguno o sin determinar")
-      : tx("Sin determinar");
-  const propio = NOMBRES_PROPIOS[clave];
-  if (propio) return tx(propio);
-  return nombreDePais(clave, null) ?? clave.toUpperCase();
 }
 
 function Bandera({ clave }: { clave: string }) {
@@ -424,12 +406,16 @@ export function MapaDePaises({
   modo,
   moneda,
   isDark,
+  filtro,
 }: {
   filas: PlayerBalanceRow[];
   campo: CampoDelMapa;
   modo: ModoDelMapa;
   moneda: string;
   isDark: boolean;
+  /** Tocar un país filtra la página por él (2026-11-28). Con esto, el país
+   *  elegido ES el filtro: quitarlo desde arriba también lo deselecciona. */
+  filtro?: { seleccion: string | null; onToca: (zona: string) => void };
 }) {
   const mundo = useMundo();
   const [encima, setEncima] = useState<string | null>(null);
@@ -482,9 +468,12 @@ export function MapaDePaises({
       </Panel>
     );
 
-  const activa = encima ?? tocada;
+  const elegida = filtro ? filtro.seleccion : tocada;
+  const activa = encima ?? elegida;
   const tocar = (clave: string) =>
-    setTocada((antes) => (antes === clave ? null : clave));
+    filtro
+      ? filtro.onToca(clave)
+      : setTocada((antes) => (antes === clave ? null : clave));
   const tabla = mejoresYPeores(datos, modo);
   const sinZona = datos.get(SIN_ZONA);
   const conPais = [...datos.values()].filter((z) => z.clave !== SIN_ZONA);
