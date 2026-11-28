@@ -2583,5 +2583,8 @@
   "hoy": "dziś",
   "sin fondos": "brak środków",
   "más reciente primero · cifras en {{v0}}": "najnowsze najpierw · kwoty w {{v0}}",
-  "cifras en {{v0}}": "kwoty w {{v0}}"
+  "cifras en {{v0}}": "kwoty w {{v0}}",
+  "{{v0}} de {{v1}} jugadores": "{{v0}} z {{v1}} zawodników",
+  "Toca un grupo para filtrar. Puedes marcar varios.": "Dotknij grupy, aby filtrować. Możesz wybrać kilka.",
+  "Las columnas Titularidad, Rentabilidad deportiva y Etapa de carrera dicen en qué grupo de la Clasificación de jugadores cae cada uno. Encima de la tabla, cada grupo es una ficha que se toca para filtrar: varios de la misma clasificación se suman (Titular o Suplencia) y de clasificaciones distintas se cruzan (titulares que además son gangas).": "Kolumny Skład, Opłacalność sportowa i Etap kariery pokazują, do której grupy Klasyfikacji zawodników trafia każdy. Nad tabelą każda grupa jest etykietą, którą dotyka się, aby filtrować: kilka z tej samej klasyfikacji się sumuje (Podstawowy lub Rezerwowy), a z różnych klasyfikacji się przecina (podstawowi, którzy są też okazjami)."
 }

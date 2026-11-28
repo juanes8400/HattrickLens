@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { ClasesDeJugador, JugadorDeClases } from "../../services/api";
-import { clasificacionesElegibles, idsDelFiltro, SIN_FILTRO } from "./filtro";
+import {
+  alternarGrupo,
+  clasificacionesElegibles,
+  idsDelFiltro,
+  normalizarFiltro,
+  quitarClasificacion,
+  SIN_FILTRO,
+} from "./filtro";
 
 function jugador(
   htPlayerId: number,
@@ -53,26 +60,59 @@ const datos = (classifications: ClasesDeJugador["classifications"] = []) =>
     ],
   }) as ClasesDeJugador;
 
-describe("el filtro clasificación → grupo", () => {
-  it("sin elegir nada no filtra", () => {
+describe("el filtro por fichas", () => {
+  it("sin marcar nada no filtra", () => {
     expect(idsDelFiltro(datos(), SIN_FILTRO)).toBeNull();
-    expect(
-      idsDelFiltro(datos(), { clasificacion: "rentabilidad", grupo: "" }),
-    ).toBeNull();
+    expect(idsDelFiltro(datos(), { rentabilidad: [] })).toBeNull();
   });
 
   it("con un grupo deja pasar sólo a los suyos", () => {
-    const ids = idsDelFiltro(datos(), {
-      clasificacion: "rentabilidad",
-      grupo: "caros",
-    });
+    const ids = idsDelFiltro(datos(), { rentabilidad: ["caros"] });
     expect([...(ids ?? [])].sort()).toEqual([2, 3]);
   });
 
+  it("dos grupos de la misma clasificación se suman", () => {
+    const ids = idsDelFiltro(datos(), {
+      rentabilidad: ["caros", "estrellas"],
+    });
+    expect([...(ids ?? [])].sort()).toEqual([1, 2, 3]);
+  });
+
+  it("grupos de clasificaciones distintas se cruzan", () => {
+    const conPropia = datos([
+      {
+        id: 3,
+        classificationName: "Mercado",
+        groups: [{ id: 9, groupName: "Vender", color: "red" }],
+      },
+    ]);
+    const ids = idsDelFiltro(conPropia, {
+      rentabilidad: ["caros"],
+      "propia-3": ["9"],
+    });
+    expect([...(ids ?? [])]).toEqual([2]);
+  });
+
   it("una elección guardada que ya no existe no vacía la tabla", () => {
+    expect(idsDelFiltro(datos(), { "propia-3": ["9"] })).toBeNull();
+  });
+
+  it("el filtro guardado hasta la 8.9 se sigue entendiendo", () => {
     expect(
-      idsDelFiltro(datos(), { clasificacion: "propia-3", grupo: "9" }),
-    ).toBeNull();
+      normalizarFiltro({ clasificacion: "rentabilidad", grupo: "caros" }),
+    ).toEqual({ rentabilidad: ["caros"] });
+    expect(
+      normalizarFiltro({ clasificacion: "rentabilidad", grupo: "" }),
+    ).toEqual({});
+    expect(normalizarFiltro(null)).toEqual({});
+  });
+
+  it("tocar una ficha la marca, tocarla otra vez la quita", () => {
+    const uno = alternarGrupo(SIN_FILTRO, "titularidad", "titular");
+    const dos = alternarGrupo(uno, "titularidad", "suplente");
+    expect(dos).toEqual({ titularidad: ["titular", "suplente"] });
+    expect(alternarGrupo(uno, "titularidad", "titular")).toEqual({});
+    expect(quitarClasificacion(dos, "titularidad")).toEqual({});
   });
 
   it("una clasificación propia sólo se ofrece si tiene grupos", () => {
@@ -90,9 +130,7 @@ describe("el filtro clasificación → grupo", () => {
       },
     ]);
     expect(claves(conGrupo)).toContain("propia-3");
-    expect(
-      idsDelFiltro(conGrupo, { clasificacion: "propia-3", grupo: "9" }),
-    ).toEqual(new Set([2]));
+    expect(idsDelFiltro(conGrupo, { "propia-3": ["9"] })).toEqual(new Set([2]));
   });
 });
 

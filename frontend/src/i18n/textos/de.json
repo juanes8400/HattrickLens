@@ -2583,5 +2583,8 @@
   "hoy": "heute",
   "sin fondos": "kein Geld mehr",
   "más reciente primero · cifras en {{v0}}": "neuestes zuerst · Beträge in {{v0}}",
-  "cifras en {{v0}}": "Beträge in {{v0}}"
+  "cifras en {{v0}}": "Beträge in {{v0}}",
+  "{{v0}} de {{v1}} jugadores": "{{v0}} von {{v1}} Spielern",
+  "Toca un grupo para filtrar. Puedes marcar varios.": "Tippe auf eine Gruppe, um zu filtern. Du kannst mehrere wählen.",
+  "Las columnas Titularidad, Rentabilidad deportiva y Etapa de carrera dicen en qué grupo de la Clasificación de jugadores cae cada uno. Encima de la tabla, cada grupo es una ficha que se toca para filtrar: varios de la misma clasificación se suman (Titular o Suplencia) y de clasificaciones distintas se cruzan (titulares que además son gangas).": "Die Spalten Stammplatz, Sportliche Rendite und Karrierephase zeigen, in welche Gruppe der Spielerklassifizierung jeder fällt. Über der Tabelle ist jede Gruppe ein Chip, den man zum Filtern antippt: mehrere aus derselben Klassifizierung werden addiert (Stammspieler oder Ersatz), aus verschiedenen Klassifizierungen werden sie geschnitten (Stammspieler, die zugleich Schnäppchen sind)."
 }
