@@ -263,10 +263,10 @@ export const apiJugadores = {
   playerTrainingLevels: (
     teamId: number,
     htPlayerId: number,
-    skill?: string | null,
+    trainingType?: number | null,
   ) => {
     const q = new URLSearchParams();
-    if (skill) q.set("skill", skill);
+    if (trainingType != null) q.set("training_type", String(trainingType));
     const qs = q.toString();
     return request<PlayerTrainingLevels>(
       `/teams/${teamId}/players/${htPlayerId}/training/levels${qs ? `?${qs}` : ""}`,

@@ -171,6 +171,7 @@ async def training_squad(
     team_id: int,
     skill: str | None = Query(default=None),
     include_this_week: bool = Query(default=True),
+    training_type: int | None = Query(default=None),
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """Cada jugador activo, para la habilidad elegida: nivel actual, semanas
@@ -181,6 +182,7 @@ async def training_squad(
         team_id,
         skill=skill,
         include_this_week=include_this_week,
+        training_type=training_type,
     )
     if view is None:
         raise HTTPException(404, f"team {team_id} not found")
@@ -201,6 +203,9 @@ async def training_squad(
         "skill": view.skill,
         "skillLabel": view.skill_label,
         "availableSkills": [{"skill": s_, "label": lbl} for s_, lbl in view.available_skills],
+        "availableTrainings": [
+            {"trainingType": t_, "label": lbl} for t_, lbl in view.available_trainings
+        ],
         "includeThisWeek": view.include_this_week,
         "setup": {
             "skill": s.skill,

@@ -388,7 +388,8 @@
     "esperado": "Expected",
     "jugador": "Player",
     "mejorasMeta": "confirmed skill-ups and forecast, player by player",
-    "mejorasSinJugador": "Pick a player to see their skill-ups and forecast."
+    "mejorasSinJugador": "Pick a player to see their skill-ups and forecast.",
+    "entrenamiento": "Training"
   },
   "alertas": {
     "atencion": "What needs your attention",

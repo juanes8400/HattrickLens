@@ -19,16 +19,16 @@ export const usePositionModel = () =>
 
 export const usePlayerTrainingLevels = (
   htPlayerId: number | null,
-  skill?: string | null,
+  trainingType?: number | null,
 ) =>
   useQuery({
     queryKey: [
       "player-training-levels",
       TEAM_ID,
       htPlayerId,
-      skill ?? "default",
+      trainingType ?? "default",
     ],
     queryFn: () =>
-      api.playerTrainingLevels(TEAM_ID, htPlayerId as number, skill),
+      api.playerTrainingLevels(TEAM_ID, htPlayerId as number, trainingType),
     enabled: htPlayerId != null,
   });

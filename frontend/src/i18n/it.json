@@ -388,7 +388,8 @@
     },
     "jugador": "Giocatore",
     "mejorasMeta": "aumenti confermati e previsione, giocatore per giocatore",
-    "mejorasSinJugador": "Scegli un giocatore per vedere i suoi aumenti e la sua previsione."
+    "mejorasSinJugador": "Scegli un giocatore per vedere i suoi aumenti e la sua previsione.",
+    "entrenamiento": "Allenamento"
   },
   "alertas": {
     "abrirCentro": "Apri il centro avvisi →",

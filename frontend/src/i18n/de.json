@@ -388,7 +388,8 @@
     "esperado": "Erwartet",
     "jugador": "Spieler",
     "mejorasMeta": "bestätigte Steigerungen und Vorschau, Spieler für Spieler",
-    "mejorasSinJugador": "Wähl einen Spieler, um seine Steigerungen und seine Vorschau zu sehen."
+    "mejorasSinJugador": "Wähl einen Spieler, um seine Steigerungen und seine Vorschau zu sehen.",
+    "entrenamiento": "Training"
   },
   "alertas": {
     "atencion": "Was deine Aufmerksamkeit braucht",

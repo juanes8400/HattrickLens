@@ -1193,7 +1193,10 @@ export function TrainingPage() {
   const [section, setSection] = useState<TrainingSection>(
     parametros.get("tab") === "posteriori" ? "posteriori" : "plantilla",
   );
-  const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
+  // El ENTRENAMIENTO que se mira, no la habilidad (2026-11-28, pedido del
+  // usuario): la misma habilidad sube a ritmos distintos según el
+  // entrenamiento. `null` = el que tienes puesto.
+  const [selectedTraining, setSelectedTraining] = useState<number | null>(null);
   const [includeThisWeek, setIncludeThisWeek] = useState(true);
   // Veteranos sin habilidades de campo: fuera por defecto (2026-09-13).
   const [mostrarVeteranos, setMostrarVeteranos] = useState(false);
@@ -1208,7 +1211,7 @@ export function TrainingPage() {
   const [mostrarVeteranosEnMejoras, setMostrarVeteranosEnMejoras] =
     useState(false);
 
-  const squad = useTrainingSquad(selectedSkill, includeThisWeek);
+  const squad = useTrainingSquad(selectedTraining, includeThisWeek);
   const postMatch = usePostMatchTraining();
   const development = useTrainingDevelopment(
     section === "experiencia" ||
@@ -1217,7 +1220,10 @@ export function TrainingPage() {
   );
   const formula = useTrainingFormula();
   const club = useClub();
-  const playerLevels = usePlayerTrainingLevels(selectedPlayerId, selectedSkill);
+  const playerLevels = usePlayerTrainingLevels(
+    selectedPlayerId,
+    selectedTraining,
+  );
   // La pestaña «Mejoras» abre con alguien puesto y no con el desplegable
   // vacío: el jugador que está más cerca de subir, que es el que se viene a
   // mirar. Si el usuario elige a otro, manda su elección.
@@ -1237,7 +1243,7 @@ export function TrainingPage() {
     [candidatosAMejoras],
   );
   const jugadorMostrado = jugadorDeMejoras ?? masCercaDeSubir;
-  const mejoras = usePlayerTrainingLevels(jugadorMostrado, selectedSkill);
+  const mejoras = usePlayerTrainingLevels(jugadorMostrado, selectedTraining);
 
   if (squad.isLoading || postMatch.isLoading) return <Loading />;
   if (squad.isError) return <ErrorState error={squad.error} />;
@@ -1376,16 +1382,18 @@ export function TrainingPage() {
                 </label>
                 <label className="flex items-center gap-2 text-sm">
                   <span className="text-[var(--muted)]">
-                    {t("entrenamiento.habilidad", "Habilidad")}
+                    {t("entrenamiento.entrenamiento", "Entrenamiento")}
                   </span>
                   <select
-                    value={selectedSkill ?? data.skill}
-                    onChange={(e) => setSelectedSkill(e.target.value)}
+                    value={selectedTraining ?? data.setup.trainingType ?? ""}
+                    onChange={(e) =>
+                      setSelectedTraining(Number(e.target.value))
+                    }
                     className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
                   >
-                    {data.availableSkills.map((s) => (
-                      <option key={s.skill} value={s.skill}>
-                        {s.label}
+                    {data.availableTrainings.map((o) => (
+                      <option key={o.trainingType} value={o.trainingType}>
+                        {o.label}
                       </option>
                     ))}
                   </select>
@@ -1570,16 +1578,18 @@ export function TrainingPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <label className="flex items-center gap-2 text-sm">
                     <span className="text-[var(--muted)]">
-                      {t("entrenamiento.habilidad", "Habilidad")}
+                      {t("entrenamiento.entrenamiento", "Entrenamiento")}
                     </span>
                     <select
-                      value={selectedSkill ?? data.skill}
-                      onChange={(e) => setSelectedSkill(e.target.value)}
+                      value={selectedTraining ?? data.setup.trainingType ?? ""}
+                      onChange={(e) =>
+                        setSelectedTraining(Number(e.target.value))
+                      }
                       className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
                     >
-                      {data.availableSkills.map((s) => (
-                        <option key={s.skill} value={s.skill}>
-                          {s.label}
+                      {data.availableTrainings.map((o) => (
+                        <option key={o.trainingType} value={o.trainingType}>
+                          {o.label}
                         </option>
                       ))}
                     </select>

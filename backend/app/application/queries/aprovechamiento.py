@@ -63,6 +63,37 @@ class AprovechamientoQueryService:
         # El jugador-entrenador no entrena (lo mismo que el A posteriori de antes).
         entrenador = entrenamiento.trainer_ht_id if entrenamiento else None
 
+        # SÓLO LO JUGADO CON ESTE EQUIPO (2026-11-28, pedido del usuario: «no
+        # pueden contar los partidos que no hayan sido jugados en el propio
+        # equipo»). Hattrick sólo entrena con tu club. Dos huecos por donde se
+        # colaba uno ajeno:
+        #
+        # - Un partido que no está en la base no se puede comprobar --ni de
+        #   quién era ni de qué semana--: el último de un fichaje con su club
+        #   anterior, o el respaldo del «último partido de la ficha». Esos
+        #   tramos llegan sin fecha y aquí no cuentan.
+        # - El fichado al rival de esta misma semana trae minutos de un partido
+        #   que SÍ es tuyo, pero jugándolo para el otro lado. Lo que jugó antes
+        #   de llegar no cuenta.
+        llegadas = {
+            int(fila.ht_player_id): _aware(fila.purchased_at)
+            for fila in (
+                await self._s.execute(
+                    select(m.Player.ht_player_id, m.Player.purchased_at).where(
+                        m.Player.team_id == team_id,
+                        m.Player.left_team_at.is_(None),
+                        m.Player.purchased_at.is_not(None),
+                    )
+                )
+            ).all()
+        }
+        tramos = [
+            t
+            for t in tramos
+            if t.played_at is not None
+            and not (t.ht_player_id in llegadas and _aware(t.played_at) < llegadas[t.ht_player_id])
+        ]
+
         por_jugador: dict[int, list[PlayedSegment]] = {}
         for t in tramos:
             if entrenador and t.ht_player_id == entrenador:

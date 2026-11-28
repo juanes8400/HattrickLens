@@ -56,12 +56,17 @@ export const useTrainingFormula = () =>
   });
 
 export const useTrainingSquad = (
-  skill?: string | null,
+  trainingType?: number | null,
   includeThisWeek = true,
 ) =>
   useQuery({
-    queryKey: ["training-squad", TEAM_ID, skill ?? "default", includeThisWeek],
-    queryFn: () => api.trainingSquad(TEAM_ID, skill, includeThisWeek),
+    queryKey: [
+      "training-squad",
+      TEAM_ID,
+      trainingType ?? "default",
+      includeThisWeek,
+    ],
+    queryFn: () => api.trainingSquad(TEAM_ID, trainingType, includeThisWeek),
     refetchOnMount: "always",
     refetchOnWindowFocus: "always",
   });

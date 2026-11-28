@@ -468,7 +468,8 @@
     "vistasJugador": "Widoki zawodnika",
     "jugador": "Zawodnik",
     "mejorasMeta": "potwierdzone wzrosty i prognoza, zawodnik po zawodniku",
-    "mejorasSinJugador": "Wybierz zawodnika, aby zobaczyć jego wzrosty i prognozę."
+    "mejorasSinJugador": "Wybierz zawodnika, aby zobaczyć jego wzrosty i prognozę.",
+    "entrenamiento": "Trening"
   },
   "equipo": {
     "canchaAria": "Najlepsza pozycja każdego zawodnika na boisku",
