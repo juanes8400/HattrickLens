@@ -24,7 +24,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import delete, func, select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import get_current_user, require_admin
@@ -36,9 +36,9 @@ _log = logging.getLogger(__name__)
 
 router = APIRouter()
 
-#: Cuántos días se conserva el detalle. Pasado ese plazo la fila se borra: es
-#: dato de comportamiento y no hace falta guardarlo para siempre.
-DIAS_QUE_SE_GUARDA = 90
+#: El detalle de uso se guarda PARA SIEMPRE (2026-11-28, decisión del
+#: usuario): «Siempre» en Uso tiene que ser siempre. Hubo una poda de 90 días
+#: que nunca se llamó; se conectó en la 8.11.0 y se retiró en la 8.11.1.
 
 #: Tope por envío. El navegador manda en tandas; sin tope, una pestaña con un
 #: fallo podría mandar un millón de filas de una vez.
@@ -106,32 +106,6 @@ async def recoger(
         await session.commit()
     except Exception as exc:  # noqa: BLE001
         _log.warning("no se pudo guardar la tanda de %s eventos: %r", len(tanda.events), exc)
-        await session.rollback()
-    await _podar_si_toca(session)
-
-
-#: Cuándo podó este proceso por última vez. La poda existía desde el principio
-#: pero nada la llamaba, y el detalle se guardaba para siempre (2026-11-28,
-#: visto al buscar código muerto; el usuario eligió conectarla). Se engancha a
-#: la recogida porque es lo único que corre seguro todos los días, y a lo sumo
-#: una vez al día por proceso: borrar es caro y no corre prisa.
-_ultima_poda: datetime | None = None
-
-
-async def _podar_si_toca(session: AsyncSession) -> None:
-    global _ultima_poda
-    ahora = datetime.now(UTC).replace(tzinfo=None)
-    if _ultima_poda is not None and ahora - _ultima_poda < timedelta(days=1):
-        return
-    _ultima_poda = ahora
-    # Igual que el apunte: si la poda falla (base ocupada), se intenta mañana y
-    # la petición del navegador no se entera.
-    try:
-        borrados = await podar_eventos_viejos(session)
-        if borrados:
-            _log.info("podados %s eventos de uso de más de %s días", borrados, DIAS_QUE_SE_GUARDA)
-    except Exception as exc:  # noqa: BLE001
-        _log.warning("no se pudo podar el uso viejo: %r", exc)
         await session.rollback()
 
 
@@ -452,18 +426,6 @@ async def resumen(
         # pendiente.
         "untouched": uso.nunca_tocado(eventos, sorted(MODULOS_CONOCIDOS)),
     }
-
-
-async def podar_eventos_viejos(session: AsyncSession) -> int:
-    """Borra el detalle que ya pasó del plazo.
-
-    Sin esto la tabla crece sin fin: con cien usuarios activos son millones de
-    filas al año, y el plan gratuito de la base ronda 1 GB.
-    """
-    corte = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=DIAS_QUE_SE_GUARDA)
-    resultado = await session.execute(delete(m.UiEvent).where(m.UiEvent.at < corte))
-    await session.commit()
-    return resultado.rowcount or 0
 
 
 @router.get("/usage/export.csv")

@@ -162,57 +162,10 @@ def test_sin_eventos_el_resumen_no_revienta(cliente) -> None:
     assert d["modules"] == [] and d["recentSessions"] == []
 
 
-def test_la_poda_borra_lo_viejo_y_respeta_lo_reciente(cliente) -> None:
-    """Sin poda la tabla crece sin fin: con cien usuarios son millones de filas
-    al año y la base del plan gratuito ronda 1 GB."""
+def test_el_uso_viejo_no_se_borra_nunca(cliente) -> None:
+    """«Siempre» en Uso es siempre (2026-11-28, decisión del usuario): recoger
+    eventos no borra nada, por viejo que sea."""
     client, factory = cliente
-    from app.api.v1.endpoints.uso import DIAS_QUE_SE_GUARDA, podar_eventos_viejos
-
-    async def corre():
-        from sqlalchemy import select
-
-        ahora = datetime.now(UTC).replace(tzinfo=None)
-        async with factory() as s:
-            s.add(
-                m.UiEvent(
-                    user_id=1,
-                    session_id="viejo",
-                    kind="page",
-                    module="Liga",
-                    at=ahora - timedelta(days=DIAS_QUE_SE_GUARDA + 1),
-                    visible_ms=0,
-                )
-            )
-            s.add(
-                m.UiEvent(
-                    user_id=1,
-                    session_id="nuevo",
-                    kind="page",
-                    module="Liga",
-                    at=ahora - timedelta(days=1),
-                    visible_ms=0,
-                )
-            )
-            await s.commit()
-        async with factory() as s:
-            borrados = await podar_eventos_viejos(s)
-        async with factory() as s:
-            quedan = (await s.execute(select(m.UiEvent.session_id))).scalars().all()
-        return borrados, quedan
-
-    borrados, quedan = asyncio.run(corre())
-    assert borrados == 1
-    assert quedan == ["nuevo"]
-
-
-def test_recoger_eventos_poda_el_uso_viejo_una_vez_al_dia(cliente, monkeypatch) -> None:
-    """La poda existía pero nada la llamaba (2026-11-28): el detalle se
-    guardaba para siempre. Ahora la dispara la recogida, a lo sumo una vez al
-    día por proceso."""
-    client, factory = cliente
-    from app.api.v1.endpoints import uso as modulo
-
-    monkeypatch.setattr(modulo, "_ultima_poda", None)
     ahora = datetime.now(UTC).replace(tzinfo=None)
 
     async def siembra() -> None:
@@ -223,7 +176,7 @@ def test_recoger_eventos_poda_el_uso_viejo_una_vez_al_dia(cliente, monkeypatch) 
                     session_id="viejo",
                     kind="page",
                     module="Liga",
-                    at=ahora - timedelta(days=modulo.DIAS_QUE_SE_GUARDA + 1),
+                    at=ahora - timedelta(days=400),
                     visible_ms=0,
                 )
             )
@@ -235,11 +188,6 @@ def test_recoger_eventos_poda_el_uso_viejo_una_vez_al_dia(cliente, monkeypatch) 
         async with factory() as s:
             return list((await s.execute(select(m.UiEvent.session_id))).scalars().all())
 
-    asyncio.run(siembra())
-    assert client.post("/api/v1/usage/events", json={"events": [_evento()]}).status_code == 204
-    assert "viejo" not in asyncio.run(sesiones())
-
-    # El mismo día no vuelve a podar: lo viejo que entre ahora se queda.
     asyncio.run(siembra())
     assert client.post("/api/v1/usage/events", json={"events": [_evento()]}).status_code == 204
     assert "viejo" in asyncio.run(sesiones())
