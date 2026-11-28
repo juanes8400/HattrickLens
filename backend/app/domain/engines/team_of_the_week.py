@@ -59,13 +59,9 @@ from app.domain.value_objects.ht_constants import (
 # `role_id` aquí es el `RoleID` de matchlineup.xml pedido con
 # `version=2.1` (100+, verificado contra fixtures reales, MATCH_ROLE_* en
 # ht_constants.py), NO el `PositionCode` (1-16) que servía sin versión
-# explícita, ver docstring del módulo. "Defensa" agrupa laterales Y
-# centrales, y "medios" agrupa extremos E interiores: la composición real
-# del Equipo de la Semana no fija cuántos de cada sub-rol, solo reparte
-# cupos entre los códigos posibles de cada bloque.
+# explícita, ver docstring del módulo. Los laterales, centrales, extremos e
+# interiores van cada uno con su propio código (ver `cupos` más abajo).
 KEEPER_ROLES = MATCH_ROLE_KEEPER
-DEFENSE_ROLES = MATCH_ROLE_WINGBACK | MATCH_ROLE_CENTRAL_DEFENDER
-MIDFIELD_ROLES = MATCH_ROLE_WINGER | MATCH_ROLE_INNER_MIDFIELDER
 FORWARD_ROLES = MATCH_ROLE_FORWARD
 
 # El catálogo y los repartos viven en `value_objects/formations.py`, junto con

@@ -113,37 +113,6 @@ export function ProjectionPanel({
   );
 }
 
-/** Barra simple 0-max, para valores reales de un solo número (fidelidad,
- * forma, resistencia), no un chart, para que se lea de un vistazo. */
-export function GaugeBar({
-  label,
-  value,
-  max,
-}: {
-  label: string;
-  value: number;
-  max: number;
-}) {
-  const pct = Math.max(0, Math.min(100, (value / max) * 100));
-  return (
-    <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-      <div className="flex items-baseline justify-between">
-        <span className="text-xs text-[var(--muted)]">{label}</span>
-        <span className="tabular-nums text-sm font-semibold">
-          {value}
-          <span className="text-[var(--muted)]"> / {max}</span>
-        </span>
-      </div>
-      <div className="mt-2 h-2 overflow-hidden rounded-full bg-[var(--surface-2)]">
-        <div
-          className="h-full bg-[var(--accent)]"
-          style={{ width: `${pct}%` }}
-        />
-      </div>
-    </div>
-  );
-}
-
 /** Barra compacta para una fila de habilidad, se llena hasta `max` y, si el
  * valor real lo supera, se queda al 100% y muestra el excedente aparte
  * ("+1"/"+2") en vez de desbordar la barra. */

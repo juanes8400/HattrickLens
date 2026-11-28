@@ -184,12 +184,6 @@ TIPOS_DE_COPA = (MATCH_TYPE_CUP,)
 #: otras dos: el resumen sale de la competición del partido que se juega.
 TIPOS_DE_AMISTOSOS = tuple(sorted(FRIENDLY_MATCH_TYPES))
 
-TIPOS_POR_COMPETICION: dict[str, tuple[int, ...]] = {
-    "liga": TIPOS_DE_LIGA,
-    "copa": TIPOS_DE_COPA,
-    "amistosos": TIPOS_DE_AMISTOSOS,
-}
-
 #: Los oficiales son la unión de liga y copa --los amistosos NO son oficiales--
 #: y se DERIVA en vez de escribirse aparte: escrita a mano era otra lista más
 #: que podía discrepar de éstas, que es exactamente el fallo que se vino a
@@ -335,60 +329,9 @@ def proporcion(a: float, b: float) -> float:
     return a / total if total > 0 else 0.5
 
 
-def _lado(partido: Any, equipo: int) -> str | None:
-    """`home` o `away` según de qué lado jugó ese equipo, o `None`."""
-    if partido.home_team_id == equipo:
-        return "home"
-    if partido.away_team_id == equipo:
-        return "away"
-    return None
-
-
 def ratings_de(partido: Any, lado: str) -> dict[str, float]:
     """Los nueve ratings de un lado (`home` o `away`) de un partido jugado."""
     return {c: float(getattr(partido, f"{lado}_{c}")) for c in CAMPOS}
-
-
-def promedios(
-    partidos: Sequence[Any],
-    equipo: int,
-    *,
-    competicion: str,
-    hasta: int | None = None,
-) -> dict[str, float] | None:
-    """El promedio de cada rating del equipo en sus partidos previos DE ESA
-    COMPETICIÓN.
-
-    `competicion` es "liga" o "copa" y NO tiene valor por defecto a
-    propósito: el defecto anterior mezclaba las dos y nadie lo había elegido.
-    Quien pida un promedio tiene que decir para qué pantalla es.
-
-    `hasta` es el `ht_match_id` del partido que se evalúa: sólo se miran los
-    ANTERIORES. Sirve para comprobar el modelo contra partidos ya jugados sin
-    que vea el que intenta predecir; para predecir el domingo no hace falta,
-    porque todavía no existe.
-
-    Se ordena por identificador y no por fecha porque los identificadores de
-    Hattrick crecen con el tiempo y la fecha puede faltar.
-    """
-    tipos = TIPOS_POR_COMPETICION[competicion]
-    suyos = [
-        p
-        for p in partidos
-        if p.match_type in tipos
-        and _lado(p, equipo) is not None
-        and (hasta is None or p.ht_match_id < hasta)
-    ]
-    if len(suyos) < MINIMO_HISTORIA:
-        return None
-    suyos.sort(key=lambda p: p.ht_match_id)
-
-    out: dict[str, float] = {}
-    for campo in CAMPOS:
-        vals = [float(getattr(p, f"{_lado(p, equipo)}_{campo}")) for p in suyos]
-        out[campo] = round(float(np.mean(vals)), 1)
-    out["_partidos"] = float(len(suyos))
-    return out
 
 
 #: LA SEDE, que un resumen diluye (2026-09-13). La ventaja de campo no se suma

@@ -1,4 +1,4 @@
-from app.domain.engines.next_match_analysis import direct_condition_summary, probable_starters
+from app.domain.engines.next_match_analysis import probable_starters
 
 PLAYERS = [
     {"ht_player_id": 1, "name": "Más recurrente", "tsi": 1200, "stamina": 8, "form": 7, "experience": 6},
@@ -24,32 +24,3 @@ def test_probable_starters_prioritises_recurrence_then_recency() -> None:
     assert rows[0]["rating_star_drop"] == 1.0
     assert rows[2]["position_code"] is None
 
-
-def test_condition_summary_uses_direct_values_and_keeps_zero_valid() -> None:
-    rows = [
-        {"line": "Defensa", "stamina": 0, "form": 4, "experience": 2},
-        {"line": "Defensa", "stamina": 8, "form": 6, "experience": 6},
-    ]
-
-    out = direct_condition_summary(rows)
-
-    assert out["players"] == 2
-    assert out["stamina_available"] is True
-    assert out["stamina_avg"] == 4.0
-    assert out["stamina_median"] == 4.0
-    assert out["low_stamina_count"] == 1
-    assert out["by_line"] == [{
-        "line": "Defensa", "players": 2, "stamina_avg": 4.0,
-        "form_avg": 5.0, "experience_avg": 4.0,
-    }]
-
-
-def test_condition_summary_marks_a_missing_skill_as_unavailable_not_zero() -> None:
-    out = direct_condition_summary([
-        {"line": "Defensa", "stamina": None, "form": 6, "experience": 5},
-        {"line": "Mediocampo", "stamina": None, "form": 7, "experience": 4},
-    ])
-
-    assert out["stamina_available"] is False
-    assert out["stamina_avg"] is None
-    assert out["low_stamina_count"] == 0

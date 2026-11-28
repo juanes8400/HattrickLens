@@ -7,7 +7,6 @@ from app.domain.engines.training_engine import (
     age_factor,
     assistant_factor,
     coach_factor,
-    compare_training_types,
     default_setup,
     forecast_level_chain,
     inverse_age_clock,
@@ -180,14 +179,6 @@ def test_forecast_level_chain_compounds_skill_cost_and_age() -> None:
     assert [m.weeks_from_now for m in chain] == sorted(m.weeks_from_now for m in chain)
     assert chain[-1].weeks_for_this_level > chain[0].weeks_for_this_level
     assert forecast_level_chain("passing", 20, 27, 0, PULGAS) == []
-
-
-def test_compare_training_types_uses_only_supported_technical_skills() -> None:
-    ranking = compare_training_types(SQUAD, PULGAS)
-    assert set(ranking) == {
-        "keeper", "defending", "playmaking", "passing", "winger", "scoring", "set_pieces"
-    }
-    assert list(ranking.values()) == sorted(ranking.values())
 
 
 def test_model_metadata_declares_source_and_limits() -> None:

@@ -225,58 +225,6 @@ def forecast_cash(
     return ForecastResult(weeks, p10, p50, p90, struct_series, broke_at)
 
 
-def forecast_from_history(
-    starting_cash: int,
-    weekly_balances: list[float],
-    horizon_weeks: int = 52,
-    planned: list[PlannedEvent] | None = None,
-) -> ForecastResult:
-    """Proyección dirigida por el histórico real (series de tiempo).
-
-    Modela la serie de balances semanales con selección automática de modelo
-    (naive / drift / SES / Holt / Holt-Winters según lo que mejor prediga el
-    propio histórico) y acumula la caja sumando la proyección semana a semana.
-
-    Es el camino que sustituye al bottom-up en cuanto hay suficientes semanas
-    sincronizadas: aprende la estacionalidad real del club (partidos en casa
-    cada dos semanas, rondas de copa, día económico) sin que nadie la programe.
-    """
-    from app.domain.engines.timeseries import auto_forecast
-
-    planned = planned or []
-    f = auto_forecast(weekly_balances, horizon=horizon_weeks)
-
-    events = np.zeros(horizon_weeks + 1)
-    for e in planned:
-        if 1 <= e.week <= horizon_weeks:
-            events[e.week] += e.amount
-
-    cash_p10 = cash_p50 = cash_p90 = float(starting_cash)
-    p10, p50, p90, struct, weeks = [], [], [], [], []
-    broke_at: int | None = None
-    running_structural = float(starting_cash)
-
-    for i in range(horizon_weeks):
-        cash_p50 += f.point[i] + events[i + 1]
-        cash_p10 += f.lower[i] + events[i + 1]
-        cash_p90 += f.upper[i] + events[i + 1]
-        running_structural += f.point[i]
-
-        p10.append(cash_p10)
-        p50.append(cash_p50)
-        p90.append(cash_p90)
-        struct.append(running_structural)
-        weeks.append(i + 1)
-        if broke_at is None and cash_p50 < 0:
-            broke_at = i + 1
-
-    result = ForecastResult(weeks, p10, p50, p90, struct, broke_at)
-    result.model = f.model
-    result.backtest_mae = f.backtest_mae
-    result.candidates = f.candidates
-    return result
-
-
 # Pasar de la desviación típica a la mediana de desviaciones absolutas: para
 # datos normales las dos miden lo mismo, pero la segunda no se mueve porque
 # haya un valor disparatado.

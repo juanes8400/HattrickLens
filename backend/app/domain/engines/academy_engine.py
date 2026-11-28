@@ -155,9 +155,6 @@ def categoria_de(best_max: int | None) -> Category:
     return Category.PLUMBER
 
 
-#: El nombre privado se conserva: hay codigo y pruebas que lo importan.
-_categorise = categoria_de
-
 #: Las categorias que CONDENAN a un canterano. Solo estas necesitan que no
 #: quede nada por revelar.
 CATEGORIAS_QUE_CONDENAN = (Category.PLUMBER, Category.SELLABLE)

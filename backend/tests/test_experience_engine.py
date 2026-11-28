@@ -16,15 +16,14 @@ evidence is thin, and always says which of the two it used.
 import pytest
 
 from app.domain.engines.experience_engine import (
-    Measurement,
     LevelUp,
     MatchCount,
-    measure,
+    Measurement,
     matches_to_next_level,
+    measure,
     model_info,
     points,
     progress,
-    recommend_captain,
     weeks_to_next_level,
 )
 
@@ -225,17 +224,6 @@ def test_matches_and_weeks_to_next_level() -> None:
 def test_a_match_type_worth_nothing_never_gets_there() -> None:
     assert matches_to_next_level({"league": 1}, "tournament") == float("inf")
     assert weeks_to_next_level({"league": 1}, league_matches_per_week=0) == float("inf")
-
-
-# ── Captain ─────────────────────────────────────────────────────────────────
-
-def test_captain_recommendation_prefers_leadership_and_experience() -> None:
-    squad = [
-        {"name": "Veterano", "skills": {"leadership": 7, "experience": 12}},
-        {"name": "Promesa", "skills": {"leadership": 2, "experience": 1}},
-    ]
-    assert recommend_captain(squad)["player"] == "Veterano"
-    assert recommend_captain([]) is None
 
 
 # ── What the engine says about itself ───────────────────────────────────────

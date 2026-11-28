@@ -12,15 +12,6 @@ services:
       interval: 5s
       retries: 10
 
-  redis:
-    image: redis:7-alpine
-    command: redis-server --appendonly yes
-    ports: ["6379:6379"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      retries: 10
-
   api:
     build: ./backend
     env_file: .env
@@ -29,27 +20,6 @@ services:
     ports: ["8000:8000"]
     depends_on:
       postgres: {condition: service_healthy}
-      redis: {condition: service_healthy}
-
-  worker-sync:
-    build: ./backend
-    env_file: .env
-    command: celery -A app.workers.celery_app worker -Q sync -c 2 -l info
-    volumes: [./backend:/code]
-    depends_on: [api]
-
-  worker-compute:
-    build: ./backend
-    env_file: .env
-    command: celery -A app.workers.celery_app worker -Q compute -c 2 -l info
-    volumes: [./backend:/code]
-    depends_on: [api]
-
-  beat:
-    build: ./backend
-    env_file: .env
-    command: celery -A app.workers.celery_app beat -l info
-    depends_on: [api]
 
   frontend:
     build: ./frontend

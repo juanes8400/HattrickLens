@@ -8,7 +8,6 @@ import { tituloDeRuta } from "./layouts/navegacion";
 import { DashboardNuevo } from "./pages/DashboardNuevo";
 // El Dashboard anterior no se difiere: el nuevo ya importa sus paneles, así
 // que viaja en el paquete principal de todas formas.
-import { DashboardPage } from "./pages/DashboardPage";
 import { ConnectedPage } from "./pages/ConnectedPage";
 import { WelcomePage } from "./pages/WelcomePage";
 import { SetupPage } from "./pages/SetupPage";
@@ -225,18 +224,9 @@ export function App() {
           }
         >
           <Route index element={<Navigate to="/dashboard" replace />} />
-          {/* 2026-09-13, Dashboard nuevo a prueba. Para volver al de antes,
-              cambiar DashboardNuevo por DashboardPage en esta línea. Mientras
-              tanto el de antes sigue en /dashboard-anterior para comparar. */}
+          {/* El panel anterior (/dashboard-anterior) se retiró el 2026-11-28,
+              a pedido del usuario: nadie llegaba a él sin escribir la ruta. */}
           <Route path="dashboard" element={<DashboardNuevo />} />
-          <Route
-            path="dashboard-anterior"
-            element={
-              <Espera>
-                <DashboardPage />
-              </Espera>
-            }
-          />
           <Route
             path="club"
             element={

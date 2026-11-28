@@ -181,12 +181,6 @@ def trainable_weight_for(base: float = DEFAULT_WEIGHT_BASE) -> float:
     return base**TRAINABLE_EXPONENT
 
 
-# Se conservan los valores por defecto como constantes porque hay código y
-# pruebas que los leen directamente.
-WEIGHTS: dict[str, float] = weights_for()
-TRAINABLE_WEIGHT = trainable_weight_for()
-
-
 @dataclass(frozen=True)
 class YouthSkillReading:
     """Lo que se sabe de UNA habilidad de UN canterano."""

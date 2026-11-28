@@ -71,14 +71,14 @@ so behaviour can change without a deploy.
 
 ## Stack
 
-**Backend** FastAPI · SQLAlchemy 2 · PostgreSQL · Redis · Celery · Alembic
+**Backend** FastAPI · SQLAlchemy 2 · PostgreSQL · Alembic
 **Frontend** React · TypeScript · Vite · React Router · TanStack Query · ECharts · Tailwind
 
 ## Quick start
 
 ```bash
 cp .env.example .env        # fill CHPP_CONSUMER_KEY / SECRET
-docker compose up -d        # postgres, redis, api, workers, frontend
+docker compose up -d        # postgres, api, frontend
 make migrate                # alembic upgrade head
 open http://localhost:3000
 ```

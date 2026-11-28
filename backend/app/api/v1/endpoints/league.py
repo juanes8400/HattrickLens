@@ -362,10 +362,9 @@ async def _lecturas_de_la_serie(
     if team is None or not team.series_ht_id:
         return {}
     # SÓLO LIGA, y es la regla, no una casualidad de esta consulta: el resumen
-    # de un equipo se saca de UNA competición (`TIPOS_POR_COMPETICION` en
-    # `prediccion.py`). Mezclar liga y copa describía mal a los dos --un equipo
-    # no juega igual en cada una-- y hasta el 2026-09-08 estaba de las dos
-    # maneras a la vez, aquí de una y en `promedios()` de la otra. Si algún día
+    # de un equipo se saca de UNA competición (`TIPOS_DE_LIGA`, `TIPOS_DE_COPA`
+    # o `TIPOS_DE_AMISTOSOS` en `prediccion.py`). Mezclar liga y copa describía
+    # mal a los dos --un equipo no juega igual en cada una--. Si algún día
     # se cablea la pantalla de Copa, va con `TIPOS_DE_COPA`, no con esto.
     de_la_serie = list(
         (

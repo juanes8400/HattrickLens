@@ -95,37 +95,3 @@ def test_forecast_is_deterministic_with_seed() -> None:
     b = forecast_cash(1_000_000, PULGAS, horizon_weeks=10, n_runs=500, seed=7)
     assert a.p50 == b.p50
 
-
-def test_forecast_from_history_uses_timeseries() -> None:
-    """Con histórico real la proyección la dirige la serie, no el bottom-up."""
-    from app.domain.engines.economy_engine import forecast_from_history
-
-    # 24 semanas: balance estructural negativo con taquilla cada 2 semanas
-    history = [-217_000 + (60_000 if w % 2 == 0 else 0) for w in range(24)]
-    r = forecast_from_history(21_034_174, history, horizon_weeks=52)
-
-    # Lo que se comprueba es que MANDE la serie, no cual de los modelos gana:
-    # la lista de nombres estaba escrita a mano y con los modelos nuevos gana
-    # `seasonal_naive` con error CERO -- este historico alterna cada 2 semanas
-    # y 16 es par, asi que "la misma semana de la temporada pasada" reproduce
-    # la alternancia exacta. Es el ganador correcto, y la lista vieja lo habria
-    # dado por fallo (2026-09-01).
-    from app.domain.engines.timeseries import MODELS
-
-    assert r.model in MODELS
-    assert r.model != "bottom_up"
-    assert r.candidates and len(r.candidates) >= 3
-    assert r.p50[-1] < 21_034_174          # la caja baja
-    assert r.p10[-1] < r.p50[-1] < r.p90[-1]
-
-
-def test_history_forecast_respects_planned_events() -> None:
-    from app.domain.engines.economy_engine import forecast_from_history
-
-    history = [-100_000] * 12
-    base = forecast_from_history(5_000_000, history, horizon_weeks=20)
-    with_sale = forecast_from_history(
-        5_000_000, history, horizon_weeks=20,
-        planned=[PlannedEvent(week=3, amount=1_000_000, label="venta")],
-    )
-    assert with_sale.p50[-1] == pytest.approx(base.p50[-1] + 1_000_000, rel=1e-6)

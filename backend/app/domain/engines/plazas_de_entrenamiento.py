@@ -117,25 +117,6 @@ def formaciones_que_lo_aprovechan(entrenamiento: str) -> list[str]:
     return [nombre for nombre, cuantas in cuentas.items() if cuantas == tope]
 
 
-def desperdicio(
-    entrenamiento: str,
-    formacion: str,
-    central_defenders: int | None = None,
-    inner_midfielders: int | None = None,
-) -> int:
-    """Cuántas plazas deja sin usar esta formación frente a la mejor.
-
-    Es lo que convierte la lista en una explicación: «4-4-2 desperdicia 1» dice
-    por qué no sale recomendada, y «desperdicia 0» dice que no hay nada que
-    objetarle.
-    """
-    cuentas = plazas_por_formacion(entrenamiento)
-    if not cuentas:
-        return 0
-    tope = max(cuentas.values())
-    return max(0, tope - plazas(entrenamiento, formacion, central_defenders, inner_midfielders))
-
-
 #: El código de entrenamiento de CHPP, traducido al de la tabla de puestos.
 #:
 #: EXPLÍCITO Y NO POR TEXTO, y eso se decidió midiendo: diez de los doce casan
