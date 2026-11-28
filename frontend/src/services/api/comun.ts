@@ -42,6 +42,9 @@ export interface SquadPlayer {
   honestyLabel: string;
   countryId: number;
   countryCode: string | null;
+  /** La zona del mapa de Jugadores: ISO en minúscula, salvo las cuatro ligas
+   *  británicas («gb-eng»…) y Oceanía entera («oc»). */
+  mapRegion: string | null;
   leagueGoals: number;
   cupGoals: number;
   friendliesGoals: number;

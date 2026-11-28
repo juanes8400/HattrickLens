@@ -2574,5 +2574,10 @@
   "Semana de compra": "Kaufwoche",
   "Semana de venta": "Verkaufswoche",
   "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Tippe auf einen Balken oder ein Land, um die ganze Seite zu filtern. Tippe erneut, um es zu entfernen.",
-  "{{v0}} de {{v1}} ventas": "{{v0}} von {{v1}} Verkäufen"
+  "{{v0}} de {{v1}} ventas": "{{v0}} von {{v1}} Verkäufen",
+  "De dónde es tu plantilla": "Woher dein Kader kommt",
+  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.": "Die Nationalität deiner heutigen Spieler. Spieler, TSI und Gehalt werden pro Land summiert; HTMS und HTMS28 gemittelt.",
+  "Sueldo": "Gehalt",
+  "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI und Gehalt pro Land summiert; HTMS und HTMS28 als Durchschnitt seiner Spieler.",
+  "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} Spieler · {{v1}} Nationalitäten"
 }

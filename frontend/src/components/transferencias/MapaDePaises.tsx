@@ -6,280 +6,36 @@
  *  (Andorra, Malta, Comoras…) van como un punto. Lo que no tiene país, al
  *  círculo del Atlántico. Rayado: menos de tres ventas. Al tocar un país se
  *  abre debajo lo suyo, con la lista de jugadores si cabe. */
-import { useEffect, useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import clsx from "clsx";
-import "flag-icons/css/flag-icons.min.css";
+import { Bandera, Lamina, type PinturaDelMapa } from "./Lamina";
+import { useLaminas } from "./mundo";
 import type { PlayerBalanceRow } from "../../services/api";
 import { compact, decimal, money } from "../../hooks/useFormat";
 import { tx } from "../../i18n/tx";
 import { Panel, Empty } from "../Panels";
 import { PlayerLink } from "../PlayerLink";
 import {
-  ATLANTICO,
   LIMITE,
   MINIMO_DE_VENTAS,
   SIN_ZONA,
   agruparPorZona,
-  bordeDeLaCaja,
   colorDelValor,
-  conicaDeEuropa,
-  decodificar,
-  limites,
   mejoresYPeores,
-  naturalEarth,
   paletaDelMapa,
-  trazado,
   valorDeLaZona,
   type CampoDelMapa,
   type ModoDelMapa,
-  type MundoCrudo,
   type PaletaDelMapa,
-  type Proyeccion,
   type Zona,
-  type ZonaDibujable,
   nombreDeLaZona,
 } from "./zonasDelMapa";
-
-// El mapa se baja una sola vez y sólo cuando alguien abre un desglose.
-let promesaDelMundo: Promise<ZonaDibujable[]> | null = null;
-let puntosDelMundo: Record<string, [number, number]> = {};
-function cargarMundo(): Promise<ZonaDibujable[]> {
-  promesaDelMundo ??= import("./mundo.json").then((m) => {
-    const crudo = (m.default ?? m) as unknown as MundoCrudo;
-    puntosDelMundo = crudo.p;
-    return decodificar(crudo);
-  });
-  return promesaDelMundo;
-}
-
-function useMundo(): ZonaDibujable[] | null {
-  const [mundo, setMundo] = useState<ZonaDibujable[] | null>(null);
-  useEffect(() => {
-    let vivo = true;
-    void cargarMundo().then((z) => vivo && setMundo(z));
-    return () => {
-      vivo = false;
-    };
-  }, []);
-  return mundo;
-}
-
-function Bandera({ clave }: { clave: string }) {
-  if (clave === SIN_ZONA || clave === "oc") return null;
-  return (
-    <span
-      aria-hidden
-      className={`fi fi-${clave} shrink-0 rounded-[2px] shadow-[0_0_0_1px_color-mix(in_srgb,var(--border)_75%,transparent)]`}
-    />
-  );
-}
 
 function formatoDelValor(v: number, modo: ModoDelMapa): string {
   const signo = v > 0 ? "+" : v < 0 ? "−" : "";
   return modo === "roi"
     ? `${signo}${decimal(Math.abs(v))} %`
     : `${signo}${compact(Math.abs(v))}`;
-}
-
-interface Dibujo {
-  zonas: { zona: string; d: string }[];
-  caja: { x: number; y: number; ancho: number; alto: number };
-  p: Proyeccion;
-}
-
-function dibujar(
-  mundo: ZonaDibujable[],
-  p: Proyeccion,
-  europa: boolean,
-): Dibujo {
-  const enEuropa = (z: ZonaDibujable) =>
-    z.anillos.some((a) =>
-      a.some(([lon, lat]) => lon > -40 && lon < 70 && lat > 25 && lat < 85),
-    );
-  const zonas = (europa ? mundo.filter(enEuropa) : mundo).map((z) => ({
-    zona: z.zona,
-    d: trazado(z.anillos, p),
-  }));
-  const caja = europa
-    ? limites(bordeDeLaCaja(), p)
-    : limites(
-        mundo.flatMap((z) => z.anillos.flat()),
-        p,
-      );
-  const margen = europa ? 0 : 4;
-  return {
-    zonas,
-    caja: {
-      x: caja.x - margen,
-      y: caja.y - margen,
-      ancho: caja.ancho + 2 * margen,
-      alto: caja.alto + 2 * margen,
-    },
-    p,
-  };
-}
-
-function Lamina({
-  dibujo,
-  datos,
-  modo,
-  paleta,
-  activa,
-  onEncima,
-  onToca,
-  conCirculo,
-  campo,
-  etiqueta,
-}: {
-  dibujo: Dibujo;
-  datos: Map<string, Zona>;
-  modo: ModoDelMapa;
-  paleta: PaletaDelMapa;
-  activa: string | null;
-  onEncima: (clave: string | null) => void;
-  onToca: (clave: string) => void;
-  conCirculo: boolean;
-  campo: CampoDelMapa;
-  etiqueta: string;
-}) {
-  const rayas = useId().replace(/:/g, "");
-  const { caja, p } = dibujo;
-  const relleno = (clave: string) => {
-    const z = datos.get(clave);
-    const v = z ? valorDeLaZona(z, modo) : null;
-    return v == null ? paleta.tierra : colorDelValor(v, modo, paleta);
-  };
-  const pocas = (clave: string) => {
-    const z = datos.get(clave);
-    return z != null && z.n < MINIMO_DE_VENTAS;
-  };
-  const eventos = (clave: string) =>
-    datos.has(clave)
-      ? {
-          onMouseEnter: () => onEncima(clave),
-          onMouseLeave: () => onEncima(null),
-          onClick: () => onToca(clave),
-          style: { cursor: "pointer" },
-        }
-      : {};
-  const escala = caja.ancho / 560;
-  const sinZona = datos.get(SIN_ZONA);
-  const [ax, ay] = p(...ATLANTICO);
-  const radio = sinZona ? (6 + Math.sqrt(sinZona.n) * 1.4) * escala : 0;
-
-  return (
-    <svg
-      role="img"
-      aria-label={etiqueta}
-      viewBox={`${caja.x} ${caja.y} ${caja.ancho} ${caja.alto}`}
-      className={clsx(
-        "block h-auto w-full rounded-md",
-        // Europa es casi cuadrada: a todo lo ancho, en una sola columna, se
-        // comería la pantalla.
-        !conCirculo && "mx-auto max-w-[32rem]",
-      )}
-      style={{ background: paleta.mar }}
-    >
-      <defs>
-        <pattern
-          id={rayas}
-          width={4 * escala}
-          height={4 * escala}
-          patternUnits="userSpaceOnUse"
-          patternTransform="rotate(45)"
-        >
-          <line
-            x1="0"
-            y1="0"
-            x2="0"
-            y2={4 * escala}
-            stroke={paleta.raya}
-            strokeOpacity={0.45}
-            strokeWidth={1.1 * escala}
-          />
-        </pattern>
-      </defs>
-      {dibujo.zonas.map((z, i) => (
-        <path
-          key={i}
-          d={z.d}
-          fill={relleno(z.zona)}
-          stroke={
-            activa != null && z.zona === activa ? paleta.raya : paleta.borde
-          }
-          strokeWidth={activa != null && z.zona === activa ? 1.4 : 0.4}
-          vectorEffect="non-scaling-stroke"
-          fillRule="evenodd"
-          {...eventos(z.zona)}
-        />
-      ))}
-      {dibujo.zonas
-        .filter((z) => pocas(z.zona))
-        .map((z, i) => (
-          <path
-            key={`r${i}`}
-            d={z.d}
-            fill={`url(#${rayas})`}
-            fillRule="evenodd"
-            pointerEvents="none"
-          />
-        ))}
-      {Object.entries(puntosDelMundo)
-        .filter(([clave]) => datos.has(clave))
-        .map(([clave, [lon, lat]]) => {
-          const [x, y] = p(lon, lat);
-          return (
-            <g key={clave} {...eventos(clave)}>
-              <circle cx={x} cy={y} r={9 * escala} fill="transparent" />
-              <circle
-                cx={x}
-                cy={y}
-                r={3.4 * escala}
-                fill={relleno(clave)}
-                stroke={paleta.raya}
-                strokeWidth={clave === activa ? 1.6 : 0.7}
-                vectorEffect="non-scaling-stroke"
-              />
-            </g>
-          );
-        })}
-      {conCirculo && sinZona && (
-        <g {...eventos(SIN_ZONA)}>
-          <circle
-            cx={ax}
-            cy={ay}
-            r={radio}
-            fill={relleno(SIN_ZONA)}
-            stroke={paleta.raya}
-            strokeWidth={activa === SIN_ZONA ? 1.8 : 1}
-            vectorEffect="non-scaling-stroke"
-          />
-          <text
-            x={ax}
-            y={ay + 3.5 * escala}
-            textAnchor="middle"
-            fontSize={10 * escala}
-            fontWeight={700}
-            fill={paleta.raya}
-          >
-            {sinZona.n}
-          </text>
-          <text
-            x={ax}
-            y={ay + radio + 11 * escala}
-            textAnchor="middle"
-            fontSize={9 * escala}
-            fill={paleta.raya}
-            stroke={paleta.mar}
-            strokeWidth={3 * escala}
-            paintOrder="stroke"
-          >
-            {nombreDeLaZona(SIN_ZONA, campo)}
-          </text>
-        </g>
-      )}
-    </svg>
-  );
 }
 
 function Leyenda({
@@ -417,7 +173,7 @@ export function MapaDePaises({
    *  elegido ES el filtro: quitarlo desde arriba también lo deselecciona. */
   filtro?: { seleccion: string | null; onToca: (zona: string) => void };
 }) {
-  const mundo = useMundo();
+  const dibujos = useLaminas();
   const [encima, setEncima] = useState<string | null>(null);
   const [tocada, setTocada] = useState<string | null>(null);
   const datos = useMemo(
@@ -425,16 +181,18 @@ export function MapaDePaises({
     [filas, campo, modo],
   );
   const paleta = paletaDelMapa(isDark);
-  const dibujos = useMemo(
-    () =>
-      mundo
-        ? {
-            mundo: dibujar(mundo, naturalEarth, false),
-            europa: dibujar(mundo, conicaDeEuropa, true),
-          }
-        : null,
-    [mundo],
-  );
+  const pintura: PinturaDelMapa = {
+    relleno: (clave) => {
+      const z = datos.get(clave);
+      const v = z ? valorDeLaZona(z, modo) : null;
+      return v == null ? paleta.tierra : colorDelValor(v, modo, paleta);
+    },
+    rayada: (clave) => {
+      const z = datos.get(clave);
+      return z != null && z.n < MINIMO_DE_VENTAS;
+    },
+    tiene: (clave) => datos.has(clave),
+  };
 
   const titulo =
     campo === "destino"
@@ -498,14 +256,17 @@ export function MapaDePaises({
           <>
             <Lamina
               dibujo={dibujos.mundo}
-              datos={datos}
-              modo={modo}
-              paleta={paleta}
+              pintura={pintura}
+              colores={paleta}
               activa={activa}
               onEncima={setEncima}
               onToca={tocar}
-              conCirculo
-              campo={campo}
+              circulo={
+                sinZona
+                  ? { n: sinZona.n, etiqueta: nombreDeLaZona(SIN_ZONA, campo) }
+                  : null
+              }
+              europa={false}
               etiqueta={titulo}
             />
             <div>
@@ -514,14 +275,12 @@ export function MapaDePaises({
               </p>
               <Lamina
                 dibujo={dibujos.europa}
-                datos={datos}
-                modo={modo}
-                paleta={paleta}
+                pintura={pintura}
+                colores={paleta}
                 activa={activa}
                 onEncima={setEncima}
                 onToca={tocar}
-                conCirculo={false}
-                campo={campo}
+                europa
                 etiqueta={tx("{{v0}}, Europa ampliada", { v0: titulo })}
               />
             </div>
