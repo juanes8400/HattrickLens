@@ -2564,5 +2564,15 @@
   "ventas cerradas · {{v0}} sin dato fuera": "abgeschlossene Verkäufe · {{v0}} ohne Daten ausgelassen",
   "Barras horizontales del saldo neto, repartido por la especialidad del jugador": "Horizontale Balken des Nettosaldos, aufgeteilt nach der Spezialität des Spielers",
   "ROI por especialidad": "ROI nach Spezialität",
-  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "Der Saldo geteilt durch das Investierte, nach der Spezialität des Spielers."
+  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "Der Saldo geteilt durch das Investierte, nach der Spezialität des Spielers.",
+  "Clic para filtrar": "Zum Filtern klicken",
+  "Destino": "Ziel",
+  "Filtrado por": "Gefiltert nach",
+  "Hora de la puja": "Gebotszeit",
+  "Quitar este filtro": "Diesen Filter entfernen",
+  "Quitar todos": "Alle entfernen",
+  "Semana de compra": "Kaufwoche",
+  "Semana de venta": "Verkaufswoche",
+  "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Tippe auf einen Balken oder ein Land, um die ganze Seite zu filtern. Tippe erneut, um es zu entfernen.",
+  "{{v0}} de {{v1}} ventas": "{{v0}} von {{v1}} Verkäufen"
 }

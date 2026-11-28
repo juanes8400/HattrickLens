@@ -7,6 +7,8 @@
  *  por separado («gb-eng», «gb-sct», «gb-wls», «gb-nir») y Oceanía entera
  *  como una sola («oc»). */
 import type { PlayerBalanceRow } from "../../services/api";
+import { tx } from "../../i18n/tx";
+import { nombreDePais } from "../../utils/countryCodes";
 
 export type CampoDelMapa = "destino" | "nacionalidad";
 export type ModoDelMapa = "absoluto" | "roi";
@@ -282,3 +284,21 @@ export function bordeDeLaCaja(): [number, number][] {
 /** El círculo del Atlántico, en mitad del océano: lejos de Cabo Verde y del
  *  Caribe, que llevan su punto, y de la costa de Brasil. */
 export const ATLANTICO: [number, number] = [-46, 30];
+
+const NOMBRES_PROPIOS: Record<string, string> = {
+  "gb-eng": "Inglaterra",
+  "gb-sct": "Escocia",
+  "gb-wls": "Gales",
+  "gb-nir": "Irlanda del Norte",
+  oc: "Oceanía",
+};
+
+export function nombreDeLaZona(clave: string, campo: CampoDelMapa): string {
+  if (clave === SIN_ZONA)
+    return campo === "destino"
+      ? tx("Ninguno o sin determinar")
+      : tx("Sin determinar");
+  const propio = NOMBRES_PROPIOS[clave];
+  if (propio) return tx(propio);
+  return nombreDePais(clave, null) ?? clave.toUpperCase();
+}

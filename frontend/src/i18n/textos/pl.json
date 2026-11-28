@@ -2564,5 +2564,15 @@
   "ventas cerradas · {{v0}} sin dato fuera": "zamknięte sprzedaże · {{v0}} bez danych pominięto",
   "Barras horizontales del saldo neto, repartido por la especialidad del jugador": "Poziome słupki salda netto według specjalności zawodnika",
   "ROI por especialidad": "ROI według specjalności",
-  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "Saldo podzielone przez zainwestowaną kwotę, według specjalności zawodnika."
+  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "Saldo podzielone przez zainwestowaną kwotę, według specjalności zawodnika.",
+  "Clic para filtrar": "Kliknij, aby filtrować",
+  "Destino": "Cel",
+  "Filtrado por": "Filtrowane według",
+  "Hora de la puja": "Godzina oferty",
+  "Quitar este filtro": "Usuń ten filtr",
+  "Quitar todos": "Usuń wszystkie",
+  "Semana de compra": "Tydzień zakupu",
+  "Semana de venta": "Tydzień sprzedaży",
+  "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Dotknij słupka lub kraju, aby przefiltrować całą stronę. Dotknij ponownie, aby usunąć.",
+  "{{v0}} de {{v1}} ventas": "{{v0}} z {{v1}} sprzedaży"
 }
