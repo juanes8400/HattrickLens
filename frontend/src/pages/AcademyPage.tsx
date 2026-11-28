@@ -1918,7 +1918,7 @@ function TablaDelReparto({
                               className={
                                 primera
                                   ? "h-10 border-t border-[var(--border)]"
-                                  : "h-10 border-t border-dashed border-[var(--border)]/60"
+                                  : "h-10 border-t border-dashed border-[color-mix(in_srgb,var(--border)_60%,transparent)]"
                               }
                             >
                               <td className={`${td} text-left`}>
@@ -3192,8 +3192,10 @@ function regionesPorOjeador(
 }
 
 function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
-  const th = "px-3 py-2 text-xs font-medium text-[var(--muted)]";
-  const td = "px-3 py-2 text-sm";
+  // Nueve columnas: con el relleno de las demás tablas, a 1024 px el Saldo
+  // --la que importa-- se quedaba fuera de la vista.
+  const th = "px-2 py-2 text-xs font-medium text-[var(--muted)]";
+  const td = "px-2 py-2 text-sm";
   const { scouts, totals, currency } = ledger;
   if (scouts.length === 0) return null;
 
@@ -3283,13 +3285,19 @@ function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
                 <td className={`${td} text-[var(--muted)]`}>
                   {o.region ?? "-"}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>{o.weeks}</td>
                 <td
-                  className={`${td} text-right tabular-nums text-[var(--danger)]`}
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
+                >
+                  {o.weeks}
+                </td>
+                <td
+                  className={`${td} whitespace-nowrap text-right tabular-nums text-[var(--danger)]`}
                 >
                   {moneda(o.cost)}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>
+                <td
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
+                >
                   {o.found}
                   {o.sold > 0 && (
                     <span className="text-xs text-[var(--muted)]">
@@ -3299,13 +3307,15 @@ function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
                     </span>
                   )}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>
+                <td
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
+                >
                   {o.costPerFind == null ? "-" : moneda(o.costPerFind)}
                 </td>
                 {/* Un ojeador que lleva semanas sin traer nada está cobrando
                     por no hacer nada, y eso hay que poder verlo de un vistazo. */}
                 <td
-                  className={`${td} text-right tabular-nums`}
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
                   style={{
                     color:
                       (o.daysSinceLastFind ?? 0) > 21
@@ -3317,7 +3327,9 @@ function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
                     ? "-"
                     : `${o.daysSinceLastFind} d`}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>
+                <td
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
+                >
                   {o.income > 0 ? (
                     <span className="text-[var(--positive)]">
                       {moneda(o.income)}
@@ -3328,7 +3340,7 @@ function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
                     </span>
                   )}
                 </td>
-                <td className={`${td} text-right`}>
+                <td className={`${td} whitespace-nowrap text-right`}>
                   <span
                     className="tabular-nums font-medium"
                     style={{
@@ -3359,19 +3371,23 @@ function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
                   {t("juveniles.total", "Total")}
                 </td>
                 <td
-                  className={`${td} text-right tabular-nums text-[var(--danger)]`}
+                  className={`${td} whitespace-nowrap text-right tabular-nums text-[var(--danger)]`}
                 >
                   {moneda(totals.cost)}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>
+                <td
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
+                >
                   {totals.found}
                 </td>
                 <td className={td} colSpan={2} />
-                <td className={`${td} text-right tabular-nums`}>
+                <td
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
+                >
                   {totals.income > 0 ? moneda(totals.income) : "-"}
                 </td>
                 <td
-                  className={`${td} text-right tabular-nums`}
+                  className={`${td} whitespace-nowrap text-right tabular-nums`}
                   style={{
                     color:
                       totals.balance >= 0 ? "var(--positive)" : "var(--danger)",

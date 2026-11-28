@@ -328,7 +328,7 @@ function ListaDeMovimientos({
             <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums text-[var(--muted)]">
               {fila.previous != null ? money(fila.previous, moneda) : "-"}
             </td>
-            <td className="py-2 pl-2 text-right tabular-nums">
+            <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">
               {cambio(fila.amount, fila.previous)}
             </td>
           </tr>
@@ -348,7 +348,7 @@ function ListaDeMovimientos({
           <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums text-[var(--muted)]">
             {totalAnterior != null ? money(totalAnterior, moneda) : "-"}
           </td>
-          <td className="py-2 pl-2 text-right tabular-nums">
+          <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">
             {cambio(total, totalAnterior)}
           </td>
         </tr>
@@ -401,7 +401,7 @@ function HattrickFlow({ data }: { data: Economy }) {
             { v0: flow.weeksAvailable },
           )}
           option={economySankeyOption(flow.income, flow.costs, data.currency)}
-          height={300}
+          height={340}
         />
       )}
     </Panel>
@@ -696,7 +696,7 @@ function ForecastPanel({
       {/* Las dos primeras miden lo mismo con y sin compraventa, y ahí está
           la gracia: un club puede perder dinero cada semana y aun así
           sostenerse comprando y vendiendo, o al revés. */}
-      <div className="grid gap-4 border-b border-dashed border-[var(--accent)] p-4 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
+      <div className="grid gap-4 border-b border-dashed border-[var(--accent)] p-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
         <Kpi
           label={tx("Autonomía sin transferencias")}
           value={
@@ -914,7 +914,7 @@ function unifiedCashOption(
     : data.series;
   const histLabels = historyPoints.map((p) => p.seasonWeek ?? p.date);
   const histCash = historyPoints.map((p) => p.cash);
-  const today = histLabels[histLabels.length - 1] ?? "hoy";
+  const today = histLabels[histLabels.length - 1] ?? tx("hoy");
   const forecastLabels = preferred.weeks.map(
     (w, i) => preferred.weekLabels[i] ?? `+${w}`,
   );
@@ -988,7 +988,9 @@ function unifiedCashOption(
         silent: true,
         symbol: "none",
         lineStyle: { color: "#e5484d", type: "dashed" },
-        label: { formatter: "sin fondos" },
+        // Dentro de la gráfica, encima de la raya: al final, fuera de ella,
+        // se cortaba en «sin fo».
+        label: { formatter: tx("sin fondos"), position: "insideEndTop" },
         data: [{ yAxis: 0 }],
       },
     },
@@ -1003,7 +1005,7 @@ function unifiedCashOption(
         silent: true,
         symbol: "none",
         lineStyle: { color: "#94a3b8" },
-        label: { formatter: "hoy", position: "end" },
+        label: { formatter: tx("hoy"), position: "end" },
         data: [{ xAxis: today }],
       },
     },
@@ -1026,7 +1028,7 @@ function unifiedCashOption(
 
   return {
     legend: { bottom: 0, type: "scroll" },
-    grid: { left: 56, right: 16, top: 24, bottom: 40, containLabel: true },
+    grid: { left: 56, right: 32, top: 24, bottom: 40, containLabel: true },
     xAxis: { type: "category", data: labels, boundaryGap: false },
     yAxis: { type: "value", splitLine: { lineStyle: { opacity: 0.15 } } },
     dataZoom: [{ type: "inside" }],
@@ -1146,7 +1148,7 @@ function BreakdownTd({
 }) {
   return (
     <td
-      className={`px-3 py-2.5 text-right tabular-nums ${emphasis ? "font-semibold" : ""} ${
+      className={`whitespace-nowrap px-2 py-2.5 text-right tabular-nums ${emphasis ? "font-semibold" : ""} ${
         tone === "positive"
           ? "text-[var(--positive)]"
           : tone === "danger"
@@ -1171,25 +1173,25 @@ function IncomeBreakdownTable({
       <table className="w-full min-w-[680px] text-sm">
         <thead className="border-b border-[var(--border)] text-left text-xs text-[var(--muted)]">
           <tr>
-            <th scope="col" className="px-3 py-3 font-medium">
+            <th scope="col" className="px-2 py-3 font-medium">
               {tx("Semana")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Aficionados")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Patrocinados")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Financieros")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("SubTotal")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Otros")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Total")}
             </th>
           </tr>
@@ -1197,7 +1199,7 @@ function IncomeBreakdownTable({
         <tbody className="divide-y divide-[var(--border)]">
           {rows.map((row) => (
             <tr key={row.key}>
-              <td className="px-3 py-2.5">{row.label}</td>
+              <td className="whitespace-nowrap px-2 py-2.5">{row.label}</td>
               <BreakdownTd value={row.income.spectators} currency={currency} />
               <BreakdownTd value={row.income.sponsors} currency={currency} />
               <BreakdownTd value={row.income.financial} currency={currency} />
@@ -1233,31 +1235,31 @@ function CostsBreakdownTable({
       <table className="w-full min-w-[820px] text-sm">
         <thead className="border-b border-[var(--border)] text-left text-xs text-[var(--muted)]">
           <tr>
-            <th scope="col" className="px-3 py-3 font-medium">
+            <th scope="col" className="px-2 py-3 font-medium">
               {tx("Semana")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Estadio")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Jugadores")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Financieros")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Empleados")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Canteranos")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("SubTotal")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Otros")}
             </th>
-            <th scope="col" className="px-3 py-3 text-right font-medium">
+            <th scope="col" className="px-2 py-3 text-right font-medium">
               {tx("Total")}
             </th>
           </tr>
@@ -1265,7 +1267,7 @@ function CostsBreakdownTable({
         <tbody className="divide-y divide-[var(--border)]">
           {rows.map((row) => (
             <tr key={row.key}>
-              <td className="px-3 py-2.5">{row.label}</td>
+              <td className="whitespace-nowrap px-2 py-2.5">{row.label}</td>
               <BreakdownTd value={row.costs.arena} currency={currency} />
               <BreakdownTd value={row.costs.players} currency={currency} />
               <BreakdownTd value={row.costs.financial} currency={currency} />

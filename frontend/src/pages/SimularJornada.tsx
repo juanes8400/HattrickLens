@@ -275,7 +275,7 @@ function TablaSimulada({
               return (
                 <tr
                   key={f.htTeamId}
-                  className={`border-b border-[var(--border)]/40 ${
+                  className={`border-b border-[color-mix(in_srgb,var(--border)_40%,transparent)] ${
                     f.isOwnTeam ? "bg-[var(--surface-2)]" : ""
                   }`}
                 >

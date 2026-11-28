@@ -2579,5 +2579,7 @@
   "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.": "The nationality of the players you have today. Players, TSI and wage are added up per country; HTMS and HTMS28 are averaged.",
   "Sueldo": "Wage",
   "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI and wage, added up per country; HTMS and HTMS28, the average of its players.",
-  "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} players · {{v1}} nationalities"
+  "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} players · {{v1}} nationalities",
+  "hoy": "today",
+  "sin fondos": "out of cash"
 }

@@ -11,7 +11,7 @@ import { ReportarFallo } from "../components/ReportarFallo";
 import { SelectorDeClub } from "../components/SelectorDeClub";
 import { SelectorDeIdioma } from "../components/SelectorDeIdioma";
 import { ImagenOpcional, SELLO_PROVEEDOR } from "../components/ImagenOpcional";
-import { NAV, USO, agrupar, nombreNav } from "./navegacion";
+import { NAV, USO, agrupar, nombreNav, paginaDeRuta } from "./navegacion";
 import { SIGUIENTE_TEMA, useTema, type Tema } from "../hooks/useTheme";
 
 function NavigationLinks({ onNavigate }: { onNavigate?: () => void }) {
@@ -195,9 +195,7 @@ export function AppLayout() {
       }),
   });
 
-  const current = NAV.find(
-    (item) => "to" in item && item.to === location.pathname,
-  );
+  const current = paginaDeRuta(location.pathname);
   const connected = profile.data?.connectionStatus === "active";
   const nombreTema = (cual: Tema) => t(...ETIQUETA_TEMA[cual]);
 
@@ -248,7 +246,7 @@ export function AppLayout() {
       </aside>
 
       <div className="min-w-0 flex-1">
-        <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] px-3 py-3 backdrop-blur sm:gap-3 sm:px-6">
+        <header className="sticky top-0 z-20 flex items-center gap-2 border-b border-[var(--border)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] px-3 py-3 backdrop-blur sm:gap-3 sm:px-6">
           <button
             className="rounded-md border border-[var(--border)] px-2 py-1.5 text-sm text-[var(--muted)] lg:hidden"
             onClick={() => setMobileOpen(true)}
@@ -263,7 +261,7 @@ export function AppLayout() {
             className="min-w-0 truncate text-sm text-[var(--muted)]"
           >
             <span className="font-medium text-[var(--text)]">
-              {current && "label" in current && current.label
+              {current
                 ? nombreNav(current.label, current.clave)
                 : "Hattrick Lens"}
             </span>
@@ -300,10 +298,10 @@ export function AppLayout() {
               onClick={() => setAccountOpen((open) => !open)}
               aria-expanded={accountOpen}
               className={clsx(
-                "rounded-md border px-2 py-1.5 text-sm sm:px-3",
+                "whitespace-nowrap rounded-md border px-2 py-1.5 text-sm sm:px-3",
                 connected
-                  ? "border-[var(--positive)]/30 bg-[var(--positive)]/10 text-[var(--positive)]"
-                  : "border-[var(--warning)]/30 bg-[var(--warning)]/10 text-[var(--warning)]",
+                  ? "border-[color-mix(in_srgb,var(--positive)_30%,transparent)] bg-[color-mix(in_srgb,var(--positive)_10%,transparent)] text-[var(--positive)]"
+                  : "border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] text-[var(--warning)]",
               )}
             >
               <span aria-hidden="true">{connected ? "✓" : "!"}</span>
@@ -358,8 +356,8 @@ export function AppLayout() {
             className={clsx(
               "shrink-0 whitespace-nowrap rounded-md px-2 py-1.5 text-sm font-medium sm:px-3",
               data?.stale
-                ? "bg-[var(--warning)]/15 text-[var(--warning)]"
-                : "bg-[var(--positive)]/15 text-[var(--positive)]",
+                ? "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]"
+                : "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]",
             )}
           >
             <span className="hidden sm:inline">
@@ -404,10 +402,10 @@ export function AppLayout() {
             className={clsx(
               "flex items-center justify-between gap-3 border-b px-4 py-2 text-sm sm:px-6",
               banner.tone === "danger"
-                ? "border-[var(--danger)]/30 bg-[var(--danger)]/10 text-[var(--danger)]"
+                ? "border-[color-mix(in_srgb,var(--danger)_30%,transparent)] bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] text-[var(--danger)]"
                 : banner.tone === "warning"
-                  ? "border-[var(--warning)]/30 bg-[var(--warning)]/10 text-[var(--warning)]"
-                  : "border-[var(--positive)]/30 bg-[var(--positive)]/10 text-[var(--positive)]",
+                  ? "border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] text-[var(--warning)]"
+                  : "border-[color-mix(in_srgb,var(--positive)_30%,transparent)] bg-[color-mix(in_srgb,var(--positive)_10%,transparent)] text-[var(--positive)]",
             )}
           >
             <span>{banner.text}</span>

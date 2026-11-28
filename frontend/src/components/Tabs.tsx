@@ -193,7 +193,11 @@ export function Tabs<T extends string>({
         ref={carril}
         onScroll={esFiltro ? undefined : medir}
         className={
-          esFiltro ? "min-w-0 max-w-full" : "-mx-1 overflow-x-auto px-1"
+          // Barra fina: la de serie, gruesa y gris, pesaba más que las propias
+          // pestañas; los degradados de los lados ya avisan de que hay más.
+          esFiltro
+            ? "min-w-0 max-w-full"
+            : "-mx-1 overflow-x-auto px-1 [scrollbar-width:thin]"
         }
       >
         <div

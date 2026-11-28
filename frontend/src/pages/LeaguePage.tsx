@@ -92,7 +92,7 @@ export function SinSerieTodavia({ serie }: { serie: string | null }) {
   return (
     <div
       role="alert"
-      className="rounded-lg border border-[var(--warning)]/30 bg-[var(--warning)]/10 px-4 py-3"
+      className="rounded-lg border border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-4 py-3"
     >
       <div className="text-sm font-semibold text-[var(--warning)]">
         {tx("Hattrick todavía no ha publicado tu serie")}
@@ -148,13 +148,15 @@ function leaderGap(data: League): {
     if (!second) return { label: tx("Ventaja sobre el 2º"), value: "-", hint };
     return {
       label: tx("Ventaja sobre el 2º"),
-      value: `+${own.points - second.points} pts`,
+      value: `${own.points - second.points > 0 ? "+" : ""}${own.points - second.points} pts`,
       hint,
     };
   }
   return {
     label: tx("Brecha frente al líder"),
-    value: `-${leader.points - own.points} pts`,
+    // Empatado a puntos con el líder (2º por diferencia de goles) salía
+    // «-0 pts».
+    value: `${leader.points - own.points > 0 ? "-" : ""}${leader.points - own.points} pts`,
     hint,
   };
 }
@@ -305,7 +307,7 @@ export function LeaguePage() {
             {!sinSerieTodavia(data) && sinEmpezar(data) && (
               <div
                 role="alert"
-                className="rounded-lg border border-[var(--warning)]/30 bg-[var(--warning)]/10 px-4 py-3 text-sm text-[var(--warning)]"
+                className="rounded-lg border border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] px-4 py-3 text-sm text-[var(--warning)]"
               >
                 {tx(
                   "La temporada no ha empezado: sin un solo partido jugado ni calendario publicado, los ocho equipos son idénticos para el modelo y estos números son el reparto a partes iguales (1 de 8 el título, 4 de 8 el Top 4), no un pronóstico.",
@@ -802,6 +804,10 @@ function HistoryPanel({ data }: { data: League }) {
   // "0" es la jornada simbólica antes de jugar nada (0 puntos para todos,
   // un hecho, no un dato sincronizado), no cuenta como jornada real.
   const realRounds = h.rounds.filter((r) => r !== 0).length;
+  // En «Puesto», la jornada 0 no tiene puesto para nadie: era un hueco vacío
+  // que se comía un tercio de la gráfica al principio de la temporada.
+  const desde = metric === "position" && h.rounds[0] === 0 ? 1 : 0;
+  const rondas = h.rounds.slice(desde);
   return (
     <Panel
       title={tx("Historial de la serie")}
@@ -830,8 +836,10 @@ function HistoryPanel({ data }: { data: League }) {
         option={{
           xAxis: {
             type: "category",
-            data: h.rounds.map(String),
+            data: rondas.map(String),
             name: tx("jornada"),
+            nameLocation: "middle",
+            nameGap: 26,
           },
           yAxis:
             metric === "position"
@@ -842,6 +850,9 @@ function HistoryPanel({ data }: { data: League }) {
                   max: nTeams,
                   interval: 1,
                   name: tx("puesto"),
+                  // Con el eje invertido el nombre caía abajo, junto a la
+                  // jornada; arriba se lee como el título de la columna.
+                  nameLocation: "start",
                 }
               : { type: "value", name: tx("puntos") },
           legend: {
@@ -869,7 +880,7 @@ function HistoryPanel({ data }: { data: League }) {
           series: h.teams.map((t, i) => ({
             name: t.name,
             type: "line",
-            data: metric === "position" ? t.positions : t.points,
+            data: (metric === "position" ? t.positions : t.points).slice(desde),
             connectNulls: false,
             symbolSize: 6,
             lineStyle: {
@@ -1404,7 +1415,11 @@ function LeagueTsiComparison() {
       align: "left",
       value: (r) => r.teamName,
       render: (r) => (
-        <span className={r.isOwn ? "font-medium text-[var(--text)]" : ""}>
+        // Nombres y posiciones en un renglón: partidos en dos o tres, cada
+        // fila de la tabla salía con una altura distinta.
+        <span
+          className={`whitespace-nowrap ${r.isOwn ? "font-medium text-[var(--text)]" : ""}`}
+        >
           {r.teamName}
         </span>
       ),
@@ -1442,7 +1457,7 @@ function LeagueTsiComparison() {
       sortValue: (r) => r.topPlayerTsi ?? -1,
       render: (r) =>
         r.topPlayerName ? (
-          <span>
+          <span className="whitespace-nowrap">
             {r.topPlayerName}{" "}
             <span className="tabular-nums text-[var(--muted)]">
               ({number(r.topPlayerTsi ?? 0)})
@@ -1459,7 +1474,9 @@ function LeagueTsiComparison() {
       optional: true,
       value: (r) => r.topPlayerLastPosition ?? "",
       render: (r) =>
-        r.topPlayerLastPosition ?? (
+        r.topPlayerLastPosition ? (
+          <span className="whitespace-nowrap">{r.topPlayerLastPosition}</span>
+        ) : (
           <span className="text-[var(--muted)]">-</span>
         ),
     },

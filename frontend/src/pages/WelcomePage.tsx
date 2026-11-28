@@ -123,7 +123,7 @@ export function WelcomePage() {
         {sessionExpired && (
           <p
             role="status"
-            className="mt-5 rounded-lg border border-[var(--warning)]/30 bg-[var(--warning)]/10 p-3 text-sm text-[var(--warning)]"
+            className="mt-5 rounded-lg border border-[color-mix(in_srgb,var(--warning)_30%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)] p-3 text-sm text-[var(--warning)]"
           >
             {t(
               "bienvenida.sesionVencida",
@@ -177,7 +177,7 @@ export function WelcomePage() {
         {error && (
           <p
             role="alert"
-            className="mt-5 rounded-lg bg-[var(--danger)]/10 p-3 text-sm text-[var(--danger)]"
+            className="mt-5 rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-sm text-[var(--danger)]"
           >
             {error}
           </p>

@@ -95,6 +95,9 @@ export function TsiHistogramPanel({
               name: logTsi ? "log(TSI + 1)" : "TSI",
               nameLocation: "middle",
               nameGap: 28,
+              // El suavizado alarga la curva por debajo de cero y el eje
+              // llegaba a -50.000: no hay TSI negativo.
+              min: 0,
             },
             yAxis: { type: "value", show: false },
             tooltip: {
@@ -114,6 +117,9 @@ export function TsiHistogramPanel({
                 data: h.grid.map((x, i) => [x, h.ownDensity[i]]),
                 smooth: true,
                 symbol: "none",
+                // Sin esto la leyenda toma el color de la paleta y no el de la
+                // curva: el rival salía verde en la leyenda y rojo en la gráfica.
+                itemStyle: { color: OWN_COLOR },
                 lineStyle: { width: 2, color: OWN_COLOR },
                 areaStyle: { color: OWN_COLOR, opacity: 0.32 },
                 z: 2,
@@ -124,6 +130,7 @@ export function TsiHistogramPanel({
                 data: h.grid.map((x, i) => [x, h.rivalDensity[i]]),
                 smooth: true,
                 symbol: "none",
+                itemStyle: { color: RIVAL_COLOR },
                 lineStyle: { width: 2, color: RIVAL_COLOR },
                 areaStyle: { color: RIVAL_COLOR, opacity: 0.32 },
                 z: 1,

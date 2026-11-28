@@ -30,11 +30,14 @@ export function etiquetaDeCategoria(categoria: string): string {
 const CATEGORY_TONE: Record<string, string> = {
   // Los fichajes de los clubes contra los que vas a jugar no son un cambio
   // tuyo: llevan su propio color para que no se confundan con tu plantilla.
-  rivales: "bg-[var(--warning)]/15 text-[var(--warning)]",
+  rivales:
+    "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]",
   jugadores: "bg-[var(--accent-soft)] text-[var(--accent)]",
-  entrenamiento: "bg-[var(--positive)]/15 text-[var(--positive)]",
-  partidos: "bg-[var(--warning)]/15 text-[var(--warning)]",
-  liga: "bg-[var(--warning)]/15 text-[var(--warning)]",
+  entrenamiento:
+    "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]",
+  partidos:
+    "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]",
+  liga: "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]",
   economia: "bg-[var(--surface-2)] text-[var(--muted)]",
   economía: "bg-[var(--surface-2)] text-[var(--muted)]",
 };
@@ -533,7 +536,7 @@ export function SyncChangesFeed({
             </span>
           )}
           {skillPops > 0 && (
-            <span className="rounded-full bg-[var(--positive)]/15 px-2 py-1 text-xs text-[var(--positive)]">
+            <span className="rounded-full bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] px-2 py-1 text-xs text-[var(--positive)]">
               {skillPops} {tx("subida(s)")}
             </span>
           )}

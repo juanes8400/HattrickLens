@@ -73,8 +73,11 @@ export function DashboardNuevo() {
           segundos y la flor iba en el quinto bloque, donde casi nadie llegaba.
           La flor sustituyó al radar el 2026-09-13; el radar sigue en
           components/RadarConPorque.tsx por si se quiere volver. */}
-      <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
-        <div className="lg:col-span-2">
+      {/* En dos columnas sólo desde xl: a 1024 px la de las alertas quedaba en
+          ~250 px y cada alerta salía con una palabra por renglón, y la ficha
+          de la flor se montaba encima de ellas. */}
+      <div className="grid gap-4 xl:grid-cols-3 [&>*]:min-w-0">
+        <div className="xl:col-span-2">
           <FlorDeFuerza />
         </div>
         <AlertsBand
@@ -290,8 +293,8 @@ function ProximoPartido() {
             <span
               className={`rounded px-2 py-0.5 text-xs ${
                 ordenesEnviadas
-                  ? "bg-[var(--positive)]/15 text-[var(--positive)]"
-                  : "bg-[var(--warning)]/15 text-[var(--warning)]"
+                  ? "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]"
+                  : "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]"
               }`}
             >
               {ordenesEnviadas
@@ -460,7 +463,7 @@ function CopaResumida() {
       title={titulo}
       meta={
         data.status.stillInCup ? (
-          <span className="rounded bg-[var(--positive)]/15 px-2 py-0.5 text-[var(--positive)]">
+          <span className="rounded bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] px-2 py-0.5 text-[var(--positive)]">
             {t("dashboard.sigueVivo", "sigues vivo")}
           </span>
         ) : undefined

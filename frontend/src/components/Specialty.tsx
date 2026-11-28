@@ -105,7 +105,11 @@ export function Specialty({
   }
 
   if (!icon) {
-    return <span className="text-[var(--muted)]">{label}</span>;
+    // En una sola línea, como las demás: partida en dos, la fila de quien no
+    // tiene especialidad salía el doble de alta que el resto de la tabla.
+    return (
+      <span className="whitespace-nowrap text-[var(--muted)]">{label}</span>
+    );
   }
   return (
     <span className="whitespace-nowrap">

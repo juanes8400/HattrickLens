@@ -476,7 +476,11 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
                 { semana: week },
               )
             : t("entrenamiento.sinPuntoPartida", "Sin punto de partida");
-        return <span className="text-xs text-[var(--muted)]">{label}</span>;
+        return (
+          <span className="whitespace-nowrap text-xs text-[var(--muted)]">
+            {label}
+          </span>
+        );
       },
     },
     columnaPlayerId<TrainingSquadPlayerRow>(),
@@ -606,7 +610,9 @@ function experienceColumns(): Column<TrainingExperienceRow>[] {
           );
         }
         return parts.length > 0 ? (
-          <span className="text-xs text-[var(--muted)]">
+          // Con un ancho mínimo: si no, la lista de tipos de partido caía en
+          // una columna estrecha, en seis renglones.
+          <span className="block min-w-[22rem] text-xs text-[var(--muted)]">
             {parts.join(" · ")}
           </span>
         ) : (
@@ -702,7 +708,7 @@ function loyaltyColumns(): Column<TrainingLoyaltyRow>[] {
       align: "left",
       value: (r) => r.daysInClub ?? -1,
       render: (r) => (
-        <span className="text-xs text-[var(--muted)]">
+        <span className="whitespace-nowrap text-xs text-[var(--muted)]">
           {r.daysInClub == null
             ? t("entrenamiento.sinFechaCompra", "Sin fecha de compra")
             : t("entrenamiento.diasDesdeCompra", "{{n}} días desde compra", {

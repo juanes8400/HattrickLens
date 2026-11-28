@@ -258,7 +258,7 @@ export function SetupPage() {
             {completed ? (
               <div className="space-y-4">
                 <div
-                  className={`rounded-xl border p-4 ${partial ? "border-[var(--warning)]/40 bg-[var(--warning)]/10" : "border-[var(--positive)]/40 bg-[var(--positive)]/10"}`}
+                  className={`rounded-xl border p-4 ${partial ? "border-[color-mix(in_srgb,var(--warning)_40%,transparent)] bg-[color-mix(in_srgb,var(--warning)_10%,transparent)]" : "border-[color-mix(in_srgb,var(--positive)_40%,transparent)] bg-[color-mix(in_srgb,var(--positive)_10%,transparent)]"}`}
                 >
                   <div className="font-semibold">
                     {partial
@@ -350,7 +350,7 @@ export function SetupPage() {
                 {sync.isError && (
                   <p
                     role="alert"
-                    className="mt-4 rounded-lg bg-[var(--danger)]/10 p-3 text-sm text-[var(--danger)]"
+                    className="mt-4 rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-sm text-[var(--danger)]"
                   >
                     {errorMessage(sync.error)}
                   </p>
@@ -386,9 +386,9 @@ function SetupStep({
   const { t } = useTranslation();
   const tone =
     state === "done"
-      ? "border-[var(--positive)]/40 bg-[var(--positive)]/10 text-[var(--positive)]"
+      ? "border-[color-mix(in_srgb,var(--positive)_40%,transparent)] bg-[color-mix(in_srgb,var(--positive)_10%,transparent)] text-[var(--positive)]"
       : state === "current"
-        ? "border-[var(--accent)]/40 bg-[var(--accent-soft)] text-[var(--accent)]"
+        ? "border-[color-mix(in_srgb,var(--accent)_40%,transparent)] bg-[var(--accent-soft)] text-[var(--accent)]"
         : "border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]";
   // El estado vivía sólo en el color y en la palomita: `aria-current` es lo
   // que dice en voz alta en qué paso estás, y el texto oculto distingue el

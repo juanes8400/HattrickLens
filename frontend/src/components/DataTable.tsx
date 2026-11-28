@@ -44,8 +44,13 @@ export interface Column<T> {
  *  El fondo tiene que ser OPACO --si no, las columnas pasan por debajo y se
  *  leen a través--, y en una fila resaltada lleva el mismo tinte translúcido
  *  encima del fondo, para que no se vea como un parche blanco. */
+//
+// Y fuera del teléfono, en un solo renglón (2026-11-28): en una tabla ancha el
+// nombre era la columna que cedía y «Herilala Njakanirina» ocupaba tres
+// renglones mientras sobraba sitio en las demás. En el teléfono sí se parte,
+// porque fijo a la izquierda se comería media pantalla.
 const FIJA_BASE =
-  "max-sm:sticky max-sm:left-0 max-sm:shadow-[1px_0_0_var(--border)]";
+  "sm:whitespace-nowrap max-sm:sticky max-sm:left-0 max-sm:shadow-[1px_0_0_var(--border)]";
 const FIJA = `${FIJA_BASE} max-sm:z-[1] max-sm:bg-[var(--surface)]`;
 const FIJA_RESALTADA = `${FIJA_BASE} max-sm:z-[1] max-sm:[background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface)]`;
 const FIJA_CABECERA = `${FIJA_BASE} max-sm:z-[2] max-sm:bg-[var(--surface-2)]`;
@@ -122,6 +127,10 @@ interface Props<T> {
   emptyMessage: string;
   selectedRowKey?: string | number | null;
   onRowClick?: (row: T) => void;
+  /** Ninguna celda se parte en dos renglones. Para las tablas tan anchas que
+   *  ya se desplazan de lado: ahí partir no ahorra sitio y sólo deja filas
+   *  de alturas distintas (Detalle de Transferencias, 43 columnas). */
+  sinPartir?: boolean;
 }
 
 export function DataTable<T>({
@@ -138,6 +147,7 @@ export function DataTable<T>({
   emptyMessage,
   selectedRowKey,
   onRowClick,
+  sinPartir = false,
 }: Props<T>) {
   const { t } = useTranslation();
   const filterPlaceholder = placeholderPedido ?? t("tabla.filtrar", "Filtrar…");
@@ -462,7 +472,12 @@ export function DataTable<T>({
                     key={c.key}
                     className={clsx(
                       "px-3 py-1.5 tabular-nums",
-                      c.align === "left" ? "text-left" : "text-right",
+                      sinPartir && "whitespace-nowrap",
+                      // Las cifras no se parten: «5.099.000 US$» en dos
+                      // renglones doblaba la altura de la fila.
+                      c.align === "left"
+                        ? "text-left"
+                        : "whitespace-nowrap text-right",
                       ci === 0 && FIJA_RESALTADA,
                     )}
                   >
@@ -482,7 +497,8 @@ export function DataTable<T>({
                 onClick={() => onRowClick?.(row)}
                 className={clsx(
                   "border-t border-[var(--border)]",
-                  onRowClick && "cursor-pointer hover:bg-[var(--surface-2)]/70",
+                  onRowClick &&
+                    "cursor-pointer hover:bg-[color-mix(in_srgb,var(--surface-2)_70%,transparent)]",
                   conFoco && i === focused && "bg-[var(--accent-soft)]",
                   selectedRowKey === rowKey(row) &&
                     "bg-[var(--accent-soft)] ring-1 ring-inset ring-[var(--accent)]",
@@ -493,7 +509,12 @@ export function DataTable<T>({
                     key={c.key}
                     className={clsx(
                       "px-3 py-1.5 tabular-nums",
-                      c.align === "left" ? "text-left" : "text-right",
+                      sinPartir && "whitespace-nowrap",
+                      // Las cifras no se parten: «5.099.000 US$» en dos
+                      // renglones doblaba la altura de la fila.
+                      c.align === "left"
+                        ? "text-left"
+                        : "whitespace-nowrap text-right",
                       ci === 0 &&
                         ((conFoco && i === focused) ||
                         selectedRowKey === rowKey(row)
