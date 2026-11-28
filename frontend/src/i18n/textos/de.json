@@ -2556,5 +2556,13 @@
   "Irlanda del Norte": "Nordirland",
   "Preparación para 120 minutos de {{v0}}": "Vorbereitung auf 120 Minuten: {{v0}}",
   "tu próximo rival de Copa": "dein nächster Pokalgegner",
-  "Debajo, {{v0}} gráficas más": "Darunter {{v0}} weitere Diagramme"
+  "Debajo, {{v0}} gráficas más": "Darunter {{v0}} weitere Diagramme",
+  "Especialidad desconocida": "Unbekannte Spezialität",
+  "Sin especialidad": "Keine Spezialität",
+  "Saldo por especialidad": "Saldo nach Spezialität",
+  "Suma el saldo según la especialidad del jugador: dice con qué especialidades compras y vendes mejor.": "Summiert den Saldo nach der Spezialität des Spielers: zeigt, mit welchen Spezialitäten du am besten kaufst und verkaufst.",
+  "ventas cerradas · {{v0}} sin dato fuera": "abgeschlossene Verkäufe · {{v0}} ohne Daten ausgelassen",
+  "Barras horizontales del saldo neto, repartido por la especialidad del jugador": "Horizontale Balken des Nettosaldos, aufgeteilt nach der Spezialität des Spielers",
+  "ROI por especialidad": "ROI nach Spezialität",
+  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "Der Saldo geteilt durch das Investierte, nach der Spezialität des Spielers."
 }
