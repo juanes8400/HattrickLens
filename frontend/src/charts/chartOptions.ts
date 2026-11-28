@@ -768,6 +768,9 @@ export function economySankeyOption(
             String(params.name).replace(NODE_DEDUP_MARK, ""),
         },
         emphasis: { focus: "adjacency" },
+        // Los ingresos pequeños (comisiones, temporal) van pegados y sus
+        // nombres se pisaban: el que no cabe se esconde y sigue en el tooltip.
+        labelLayout: { hideOverlap: true },
       },
     ],
   };
