@@ -1118,7 +1118,7 @@ function DetailsSection({ data }: { data: Economy }) {
           v0: data.currency,
         })}
       >
-        <IncomeBreakdownTable rows={weeklyRows} currency={data.currency} />
+        <IncomeBreakdownTable rows={weeklyRows} />
       </Panel>
       <Panel
         title={tx("Gastos por semana")}
@@ -1126,7 +1126,7 @@ function DetailsSection({ data }: { data: Economy }) {
           v0: data.currency,
         })}
       >
-        <CostsBreakdownTable rows={weeklyRows} currency={data.currency} />
+        <CostsBreakdownTable rows={weeklyRows} />
       </Panel>
       {seasonRows.length > 0 && (
         <>
@@ -1134,13 +1134,13 @@ function DetailsSection({ data }: { data: Economy }) {
             title={tx("Total ingresos por temporada")}
             meta={tx("cifras en {{v0}}", { v0: data.currency })}
           >
-            <IncomeBreakdownTable rows={seasonRows} currency={data.currency} />
+            <IncomeBreakdownTable rows={seasonRows} />
           </Panel>
           <Panel
             title={tx("Total gastos por temporada")}
             meta={tx("cifras en {{v0}}", { v0: data.currency })}
           >
-            <CostsBreakdownTable rows={seasonRows} currency={data.currency} />
+            <CostsBreakdownTable rows={seasonRows} />
           </Panel>
         </>
       )}
@@ -1150,12 +1150,10 @@ function DetailsSection({ data }: { data: Economy }) {
 
 function BreakdownTd({
   value,
-  currency,
   emphasis,
   tone,
 }: {
   value: number | null;
-  currency: string;
   emphasis?: boolean;
   tone?: "positive" | "danger";
 }) {
@@ -1178,10 +1176,8 @@ function BreakdownTd({
 
 function IncomeBreakdownTable({
   rows,
-  currency,
 }: {
   rows: (BreakdownRow & { income: IncomeBreakdown })[];
-  currency: string;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -1215,21 +1211,12 @@ function IncomeBreakdownTable({
           {rows.map((row) => (
             <tr key={row.key}>
               <td className="whitespace-nowrap px-2 py-2.5">{row.label}</td>
-              <BreakdownTd value={row.income.spectators} currency={currency} />
-              <BreakdownTd value={row.income.sponsors} currency={currency} />
-              <BreakdownTd value={row.income.financial} currency={currency} />
-              <BreakdownTd
-                value={row.income.subtotal}
-                currency={currency}
-                emphasis
-              />
-              <BreakdownTd value={row.income.other} currency={currency} />
-              <BreakdownTd
-                value={row.income.total}
-                currency={currency}
-                emphasis
-                tone="positive"
-              />
+              <BreakdownTd value={row.income.spectators} />
+              <BreakdownTd value={row.income.sponsors} />
+              <BreakdownTd value={row.income.financial} />
+              <BreakdownTd value={row.income.subtotal} emphasis />
+              <BreakdownTd value={row.income.other} />
+              <BreakdownTd value={row.income.total} emphasis tone="positive" />
             </tr>
           ))}
         </tbody>
@@ -1240,10 +1227,8 @@ function IncomeBreakdownTable({
 
 function CostsBreakdownTable({
   rows,
-  currency,
 }: {
   rows: (BreakdownRow & { costs: CostsBreakdown })[];
-  currency: string;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -1283,23 +1268,14 @@ function CostsBreakdownTable({
           {rows.map((row) => (
             <tr key={row.key}>
               <td className="whitespace-nowrap px-2 py-2.5">{row.label}</td>
-              <BreakdownTd value={row.costs.arena} currency={currency} />
-              <BreakdownTd value={row.costs.players} currency={currency} />
-              <BreakdownTd value={row.costs.financial} currency={currency} />
-              <BreakdownTd value={row.costs.staff} currency={currency} />
-              <BreakdownTd value={row.costs.youth} currency={currency} />
-              <BreakdownTd
-                value={row.costs.subtotal}
-                currency={currency}
-                emphasis
-              />
-              <BreakdownTd value={row.costs.other} currency={currency} />
-              <BreakdownTd
-                value={row.costs.total}
-                currency={currency}
-                emphasis
-                tone="danger"
-              />
+              <BreakdownTd value={row.costs.arena} />
+              <BreakdownTd value={row.costs.players} />
+              <BreakdownTd value={row.costs.financial} />
+              <BreakdownTd value={row.costs.staff} />
+              <BreakdownTd value={row.costs.youth} />
+              <BreakdownTd value={row.costs.subtotal} emphasis />
+              <BreakdownTd value={row.costs.other} />
+              <BreakdownTd value={row.costs.total} emphasis tone="danger" />
             </tr>
           ))}
         </tbody>
