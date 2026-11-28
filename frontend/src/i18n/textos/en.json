@@ -2556,5 +2556,13 @@
   "Irlanda del Norte": "Northern Ireland",
   "Preparación para 120 minutos de {{v0}}": "Preparation for 120 minutes: {{v0}}",
   "tu próximo rival de Copa": "your next Cup opponent",
-  "Debajo, {{v0}} gráficas más": "{{v0}} more charts below"
+  "Debajo, {{v0}} gráficas más": "{{v0}} more charts below",
+  "Especialidad desconocida": "Unknown specialty",
+  "Sin especialidad": "No specialty",
+  "Saldo por especialidad": "Balance by specialty",
+  "Suma el saldo según la especialidad del jugador: dice con qué especialidades compras y vendes mejor.": "Adds up the balance by the player's specialty: it tells you which specialties you buy and sell best.",
+  "ventas cerradas · {{v0}} sin dato fuera": "closed sales · {{v0}} without data left out",
+  "Barras horizontales del saldo neto, repartido por la especialidad del jugador": "Horizontal bars of the net balance, split by the player's specialty",
+  "ROI por especialidad": "ROI by specialty",
+  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "The balance divided by what you invested, by the player's specialty."
 }

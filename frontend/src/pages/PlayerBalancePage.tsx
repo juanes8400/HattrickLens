@@ -67,6 +67,16 @@ const UNKNOWN_TOP_SKILL = "?";
 const weekLabel = (n: number) => String(n).padStart(2, "0");
 const UNKNOWN_WEEK = tx("sin fecha");
 const UNKNOWN_BID_HOUR = tx("Hora desconocida");
+const UNKNOWN_SPECIALTY = tx("Especialidad desconocida");
+
+/** La especialidad de una fila, para los desgloses (2026-11-28). «Ninguna»
+ *  se lee «Sin especialidad»; «?» es que no se sabe (ex-jugadores que
+ *  Hattrick ya no devuelve) y va aparte, no como una especialidad más. */
+function especialidadDe(r: PlayerBalanceRow): string {
+  if (!r.specialty || r.specialty === "?") return UNKNOWN_SPECIALTY;
+  if (r.specialty === "Ninguna") return tx("Sin especialidad");
+  return r.specialty;
+}
 
 /** El bloque de dos horas en que se cerró la puja, EN TU RELOJ.
  *
@@ -1598,6 +1608,7 @@ export function PlayerBalancePage() {
   const byAge: Record<string, number> = {};
   const byTopSkill: Record<string, number> = {};
   const byBidHour: Record<string, number> = {};
+  const bySpecialty: Record<string, number> = {};
   // Semana de temporada (1-16), sin la temporada delante: una venta de 83-05
   // y otra de 81-05 caen en la misma columna. La pregunta es en qué semana
   // del calendario conviene comprar o vender, no en qué temporada.
@@ -1616,6 +1627,8 @@ export function PlayerBalancePage() {
     byAge[age] = (byAge[age] ?? 0) + r.saldo;
     const skill = r.topSkillAtSale ?? UNKNOWN_TOP_SKILL;
     byTopSkill[skill] = (byTopSkill[skill] ?? 0) + r.saldo;
+    const especialidad = especialidadDe(r);
+    bySpecialty[especialidad] = (bySpecialty[especialidad] ?? 0) + r.saldo;
     // El bloque se calcula aquí y no en el servidor: es el único sitio que
     // sabe en qué huso está quien mira la pantalla. `bidHourAtSale` sigue
     // sirviendo de señal de "hubo puja de verdad": un despido no la tiene.
@@ -1653,6 +1666,14 @@ export function PlayerBalancePage() {
   const topSkillEntries = Object.entries(byTopSkill).sort(
     (a, b) => b[1] - a[1],
   );
+  // Sin dato, fuera de la gráfica y dicho en la cabecera: con 179 de 593 sería
+  // la barra más grande y no diría nada de ninguna especialidad.
+  const specialtyEntries = Object.entries(bySpecialty)
+    .filter(([clave]) => clave !== UNKNOWN_SPECIALTY)
+    .sort((a, b) => b[1] - a[1]);
+  const ventasSinEspecialidadConocida = desglosesRows.filter(
+    (r) => r.saldo != null && especialidadDe(r) === UNKNOWN_SPECIALTY,
+  ).length;
   // ── Desgloses por ROI ──────────────────────────────────────────────────
   //
   // La metodología, pedida así: se suman PRIMERO todos los componentes de
@@ -1678,6 +1699,7 @@ export function PlayerBalancePage() {
   const roiPorEdad: Record<string, Acumulado> = {};
   const roiPorHabilidad: Record<string, Acumulado> = {};
   const roiPorHora: Record<string, Acumulado> = {};
+  const roiPorEspecialidad: Record<string, Acumulado> = {};
   for (const r of desglosesRows) {
     if (r.saldo == null || r.totalCost <= 0) continue;
     acumular(roiPorTemporada, temporadaDe(r), r);
@@ -1695,6 +1717,7 @@ export function PlayerBalancePage() {
       r,
     );
     acumular(roiPorHabilidad, r.topSkillAtSale ?? UNKNOWN_TOP_SKILL, r);
+    acumular(roiPorEspecialidad, especialidadDe(r), r);
     acumular(
       roiPorHora,
       r.bidHourAtSale != null ? bidHourBucket(r.soldAt) : UNKNOWN_BID_HOUR,
@@ -2374,7 +2397,7 @@ export function PlayerBalancePage() {
 
         {section === "desgloses" && (
           <div className="space-y-3">
-            <MasAbajo cuantas={8} />
+            <MasAbajo cuantas={9} />
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
               <MapaDePaises
                 filas={desglosesRows}
@@ -2493,6 +2516,25 @@ export function PlayerBalancePage() {
                 currency={data.currency}
                 isDark={isDark}
               />
+              <HorizontalBarPanel
+                title={tx("Saldo por especialidad")}
+                ayuda={tx(
+                  "Suma el saldo según la especialidad del jugador: dice con qué especialidades compras y vendes mejor.",
+                )}
+                meta={
+                  ventasSinEspecialidadConocida > 0
+                    ? tx("ventas cerradas · {{v0}} sin dato fuera", {
+                        v0: ventasSinEspecialidadConocida,
+                      })
+                    : tx("ventas cerradas")
+                }
+                ariaLabel={tx(
+                  "Barras horizontales del saldo neto, repartido por la especialidad del jugador",
+                )}
+                entries={specialtyEntries}
+                currency={data.currency}
+                isDark={isDark}
+              />
               <WaterfallPanel
                 title={tx("Saldo por hora de cierre de la puja")}
                 ayuda={tx(
@@ -2512,7 +2554,7 @@ export function PlayerBalancePage() {
 
         {section === "roi" && (
           <div className="space-y-4">
-            <MasAbajo cuantas={6} />
+            <MasAbajo cuantas={7} />
             <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
               <MapaDePaises
                 filas={desglosesRows}
@@ -2597,6 +2639,18 @@ export function PlayerBalancePage() {
                 )}
                 meta={tx("ordenado de mejor a peor")}
                 entries={Object.entries(roiPorHabilidad).sort(
+                  (a, b) => b[1].saldo / b[1].coste - a[1].saldo / a[1].coste,
+                )}
+                horizontal
+                isDark={isDark}
+              />
+              <RoiPanel
+                title={tx("ROI por especialidad")}
+                ayuda={tx(
+                  "El saldo dividido entre lo invertido, según la especialidad del jugador.",
+                )}
+                meta={tx("ordenado de mejor a peor")}
+                entries={Object.entries(roiPorEspecialidad).sort(
                   (a, b) => b[1].saldo / b[1].coste - a[1].saldo / a[1].coste,
                 )}
                 horizontal
@@ -2731,6 +2785,7 @@ const VENTAS_PARA_FIARSE = 5;
  * y suma, , pero en un porcentaje no.
  */
 const ETIQUETAS_SIN_DATO = new Set([
+  UNKNOWN_SPECIALTY,
   UNKNOWN_SEASON,
   UNKNOWN_TRAINING,
   UNKNOWN_AGE,

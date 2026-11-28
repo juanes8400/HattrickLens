@@ -2556,5 +2556,13 @@
   "Irlanda del Norte": "Irlandia Północna",
   "Preparación para 120 minutos de {{v0}}": "Przygotowanie na 120 minut: {{v0}}",
   "tu próximo rival de Copa": "twój następny rywal w Pucharze",
-  "Debajo, {{v0}} gráficas más": "Poniżej jeszcze {{v0}} wykresów"
+  "Debajo, {{v0}} gráficas más": "Poniżej jeszcze {{v0}} wykresów",
+  "Especialidad desconocida": "Nieznana specjalność",
+  "Sin especialidad": "Bez specjalności",
+  "Saldo por especialidad": "Saldo według specjalności",
+  "Suma el saldo según la especialidad del jugador: dice con qué especialidades compras y vendes mejor.": "Sumuje saldo według specjalności zawodnika: pokazuje, z jakimi specjalnościami najlepiej kupujesz i sprzedajesz.",
+  "ventas cerradas · {{v0}} sin dato fuera": "zamknięte sprzedaże · {{v0}} bez danych pominięto",
+  "Barras horizontales del saldo neto, repartido por la especialidad del jugador": "Poziome słupki salda netto według specjalności zawodnika",
+  "ROI por especialidad": "ROI według specjalności",
+  "El saldo dividido entre lo invertido, según la especialidad del jugador.": "Saldo podzielone przez zainwestowaną kwotę, według specjalności zawodnika."
 }
