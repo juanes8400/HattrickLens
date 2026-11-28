@@ -1114,19 +1114,32 @@ function DetailsSection({ data }: { data: Economy }) {
     <div className="space-y-4">
       <Panel
         title={tx("Ingresos por semana")}
-        meta={tx("más reciente primero")}
+        meta={tx("más reciente primero · cifras en {{v0}}", {
+          v0: data.currency,
+        })}
       >
         <IncomeBreakdownTable rows={weeklyRows} currency={data.currency} />
       </Panel>
-      <Panel title={tx("Gastos por semana")} meta={tx("más reciente primero")}>
+      <Panel
+        title={tx("Gastos por semana")}
+        meta={tx("más reciente primero · cifras en {{v0}}", {
+          v0: data.currency,
+        })}
+      >
         <CostsBreakdownTable rows={weeklyRows} currency={data.currency} />
       </Panel>
       {seasonRows.length > 0 && (
         <>
-          <Panel title={tx("Total ingresos por temporada")}>
+          <Panel
+            title={tx("Total ingresos por temporada")}
+            meta={tx("cifras en {{v0}}", { v0: data.currency })}
+          >
             <IncomeBreakdownTable rows={seasonRows} currency={data.currency} />
           </Panel>
-          <Panel title={tx("Total gastos por temporada")}>
+          <Panel
+            title={tx("Total gastos por temporada")}
+            meta={tx("cifras en {{v0}}", { v0: data.currency })}
+          >
             <CostsBreakdownTable rows={seasonRows} currency={data.currency} />
           </Panel>
         </>
@@ -1156,7 +1169,9 @@ function BreakdownTd({
             : ""
       }`}
     >
-      {value == null ? "-" : money(value, currency)}
+      {/* La moneda va una vez, arriba del panel: repetida en cada una de
+          las nueve columnas no dejaba caber la tabla a 1024 px. */}
+      {value == null ? "-" : number(value)}
     </td>
   );
 }
@@ -1232,7 +1247,7 @@ function CostsBreakdownTable({
 }) {
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[820px] text-sm">
+      <table className="w-full min-w-[680px] text-sm">
         <thead className="border-b border-[var(--border)] text-left text-xs text-[var(--muted)]">
           <tr>
             <th scope="col" className="px-2 py-3 font-medium">

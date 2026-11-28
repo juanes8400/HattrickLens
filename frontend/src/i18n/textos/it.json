@@ -2581,5 +2581,7 @@
   "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI e stipendio, sommati per paese; HTMS e HTMS28, la media dei suoi giocatori.",
   "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} giocatori · {{v1}} nazionalità",
   "hoy": "oggi",
-  "sin fondos": "senza fondi"
+  "sin fondos": "senza fondi",
+  "más reciente primero · cifras en {{v0}}": "più recente prima · importi in {{v0}}",
+  "cifras en {{v0}}": "importi in {{v0}}"
 }
