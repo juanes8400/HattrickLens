@@ -45,9 +45,9 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 922 | 44302 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 128 |
 | `/dashboard-anterior` | [DashboardPage.tsx](../frontend/src/pages/DashboardPage.tsx) | 628 | 38641 | alertas, alineacion, league, dashboard | 33 | 116 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6580 | club | 5 | 10 |
-| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 682 | 10645 | clases, plantilla | 11 | 37 |
+| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 684 | 10771 | clases, plantilla | 11 | 37 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10050 | clases | 11 | 37 |
-| `/team/salary` | [SalarioPorGrupoPage.tsx](../frontend/src/pages/SalarioPorGrupoPage.tsx) | 21 | 8406 | clases | 11 | 37 |
+| `/team/salary` | [SalarioPorGrupoPage.tsx](../frontend/src/pages/SalarioPorGrupoPage.tsx) | 21 | 8476 | clases | 11 | 37 |
 | `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 506 | 12337 | clases, resumen | 12 | 39 |
 | `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 368 | 6246 | plantilla | 4 | 19 |
 | `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 353 | 5940 | plantilla | 4 | 19 |
@@ -57,7 +57,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1570 | 22818 | clases, jugadores, player_balance, precio_comparable | 20 | 61 |
 | `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11184 | alineacion, plantilla | 10 | 27 |
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15836 | entrenamiento, jugadores, club | 11 | 45 |
-| `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4132 | 25060 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 61 |
+| `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4134 | 25186 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 61 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1235 | libro | 0 | 1 |
 | `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4055 | 16597 | academy | 13 | 31 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9657 | matches, partidos | 5 | 23 |
@@ -292,7 +292,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/team`
 
-- **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (682 líneas)
+- **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (684 líneas)
 - **Componentes y hooks suyos (25):**
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
@@ -649,7 +649,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/transfers/balance`
 
-- **Página:** [frontend/src/pages/PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) (4132 líneas)
+- **Página:** [frontend/src/pages/PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) (4134 líneas)
 - **Componentes y hooks suyos (38):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/colors.ts](../frontend/src/charts/colors.ts)

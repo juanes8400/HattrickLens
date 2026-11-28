@@ -741,6 +741,8 @@ function TablaDeLaPlantilla({
                 datos={clases.data}
                 valor={filtroDeClases}
                 onChange={setFiltroDeClases}
+                mostrados={filas.length}
+                total={todos.length}
               />
             </div>
           )}

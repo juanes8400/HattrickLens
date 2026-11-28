@@ -2583,5 +2583,8 @@
   "hoy": "oggi",
   "sin fondos": "senza fondi",
   "más reciente primero · cifras en {{v0}}": "più recente prima · importi in {{v0}}",
-  "cifras en {{v0}}": "importi in {{v0}}"
+  "cifras en {{v0}}": "importi in {{v0}}",
+  "{{v0}} de {{v1}} jugadores": "{{v0}} di {{v1}} giocatori",
+  "Toca un grupo para filtrar. Puedes marcar varios.": "Tocca un gruppo per filtrare. Puoi sceglierne più di uno.",
+  "Las columnas Titularidad, Rentabilidad deportiva y Etapa de carrera dicen en qué grupo de la Clasificación de jugadores cae cada uno. Encima de la tabla, cada grupo es una ficha que se toca para filtrar: varios de la misma clasificación se suman (Titular o Suplencia) y de clasificaciones distintas se cruzan (titulares que además son gangas).": "Le colonne Titolarità, Rendimento sportivo e Fase della carriera dicono in quale gruppo della Classificazione dei giocatori cade ciascuno. Sopra la tabella, ogni gruppo è un'etichetta da toccare per filtrare: più gruppi della stessa classificazione si sommano (Titolare o Riserva) e quelli di classificazioni diverse si incrociano (titolari che sono anche affari)."
 }

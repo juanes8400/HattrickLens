@@ -2583,5 +2583,8 @@
   "hoy": "today",
   "sin fondos": "out of cash",
   "más reciente primero · cifras en {{v0}}": "latest first · figures in {{v0}}",
-  "cifras en {{v0}}": "figures in {{v0}}"
+  "cifras en {{v0}}": "figures in {{v0}}",
+  "{{v0}} de {{v1}} jugadores": "{{v0}} of {{v1}} players",
+  "Toca un grupo para filtrar. Puedes marcar varios.": "Tap a group to filter. You can pick several.",
+  "Las columnas Titularidad, Rentabilidad deportiva y Etapa de carrera dicen en qué grupo de la Clasificación de jugadores cae cada uno. Encima de la tabla, cada grupo es una ficha que se toca para filtrar: varios de la misma clasificación se suman (Titular o Suplencia) y de clasificaciones distintas se cruzan (titulares que además son gangas).": "The Starting status, Sporting return and Career stage columns show which Player classification group each player falls into. Above the table, each group is a chip you tap to filter: several from the same classification add up (Starter or Substitute) and ones from different classifications intersect (starters who are also bargains)."
 }

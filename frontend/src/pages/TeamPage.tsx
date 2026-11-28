@@ -647,6 +647,8 @@ export function TeamPage() {
           datos={datosDeClases}
           valor={filtroDeClases}
           onChange={setFiltroDeClases}
+          mostrados={filas.length}
+          total={data.players.length}
         />
       )}
 
