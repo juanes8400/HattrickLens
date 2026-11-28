@@ -744,7 +744,7 @@ function TablaDeLaPlantilla({
               />
             </div>
           )}
-          <div className="grid gap-3 px-4 py-3 sm:grid-cols-2 lg:grid-cols-4 [&>*]:min-w-0">
+          <div className="grid gap-3 px-4 py-3 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
             <Kpi
               label={tx("Costo hasta ahora")}
               value={money(costeTotal, moneda)}
@@ -930,7 +930,7 @@ function SimulacionDePlantilla({
                   : ""}
             </span>
           </h2>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5 [&>*]:min-w-0">
+          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5 [&>*]:min-w-0">
             <Kpi
               label={tx("Lo que llevas gastado")}
               value={money(gastos, currency)}
@@ -2058,47 +2058,51 @@ export function PlayerBalancePage() {
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Tabs
-          grupo="balance"
-          tabs={[
-            { key: "resumen", label: tx("Resumen") },
-            {
-              key: "plantilla",
-              label: tx("Plantilla actual ({{v0}})", {
-                // Toda la plantilla, como la tabla: los del balance y los que
-                // sólo tienen precio.
-                v0: new Set([
-                  ...jugadoresDeHoy.map((p) => p.htPlayerId),
-                  ...(precios.data?.jugadores ?? []).map((j) => j.htPlayerId),
-                ]).size,
-              }),
-            },
-            { key: "totales", label: tx("Totales") },
-            { key: "desgloses", label: tx("Desgloses absolutos") },
-            { key: "roi", label: tx("Desgloses ROI") },
-            ...(INTENTOS_DE_TRANSFERENCIA_VISIBLES
-              ? ([
-                  {
-                    key: "intentos",
-                    label: tx("Intentos de transferencias ({{v0}})", {
-                      v0: intentos.data?.rows.length ?? 0,
-                    }),
-                  },
-                ] as { key: SectionKey; label: string }[])
-              : []),
-            {
-              key: "detalle",
-              label: tx("Detalle ({{v0}})", { v0: detalleRows.length }),
-            },
-          ]}
-          active={section}
-          onChange={setSection}
-        />
-        <Ayuda
-          texto={tx(
-            "Resumen: cada venta como un punto. Totales: lo comprado y lo vendido. Desgloses absolutos: el saldo repartido por temporada, semana, edad y más. Desgloses ROI: lo mismo en porcentaje de lo invertido. Detalle: una fila por jugador.",
-          )}
-        />
+        {/* Las pestañas y su «?» juntos: al partirse la fila, el «?» se
+            quedaba solo en un renglón, lejos de lo que explica. */}
+        <div className="flex min-w-0 items-center gap-2">
+          <Tabs
+            grupo="balance"
+            tabs={[
+              { key: "resumen", label: tx("Resumen") },
+              {
+                key: "plantilla",
+                label: tx("Plantilla actual ({{v0}})", {
+                  // Toda la plantilla, como la tabla: los del balance y los que
+                  // sólo tienen precio.
+                  v0: new Set([
+                    ...jugadoresDeHoy.map((p) => p.htPlayerId),
+                    ...(precios.data?.jugadores ?? []).map((j) => j.htPlayerId),
+                  ]).size,
+                }),
+              },
+              { key: "totales", label: tx("Totales") },
+              { key: "desgloses", label: tx("Desgloses absolutos") },
+              { key: "roi", label: tx("Desgloses ROI") },
+              ...(INTENTOS_DE_TRANSFERENCIA_VISIBLES
+                ? ([
+                    {
+                      key: "intentos",
+                      label: tx("Intentos de transferencias ({{v0}})", {
+                        v0: intentos.data?.rows.length ?? 0,
+                      }),
+                    },
+                  ] as { key: SectionKey; label: string }[])
+                : []),
+              {
+                key: "detalle",
+                label: tx("Detalle ({{v0}})", { v0: detalleRows.length }),
+              },
+            ]}
+            active={section}
+            onChange={setSection}
+          />
+          <Ayuda
+            texto={tx(
+              "Resumen: cada venta como un punto. Totales: lo comprado y lo vendido. Desgloses absolutos: el saldo repartido por temporada, semana, edad y más. Desgloses ROI: lo mismo en porcentaje de lo invertido. Detalle: una fila por jugador.",
+            )}
+          />
+        </div>
         {/* Los filtros compartidos no son de «Plantilla actual»: ahí no se
             mira ninguna temporada pasada ni ninguna venta cerrada, se mira a
             quien está hoy en el club. Enseñarlos encima de esa pestaña
@@ -4074,6 +4078,7 @@ function BalanceTable({
         initialSort="soldAt"
         csvName="saldo-por-jugador"
         filterPlaceholder={tx("Filtrar jugadores…")}
+        sinPartir
       />
       {editando && (
         <EditarEtapa

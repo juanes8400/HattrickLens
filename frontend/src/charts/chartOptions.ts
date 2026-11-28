@@ -216,7 +216,9 @@ export function radarOption(
       series.length > 1
         ? { bottom: 0, data: series.map((s) => s.name) }
         : undefined,
-    radar: { indicator: indicators, radius: "60%", splitNumber: 4 },
+    // 55 % y no 60 %: con el radar en media columna, los nombres de los ejes
+    // de los lados («Balón parado», «Resistencia») se salían por el borde.
+    radar: { indicator: indicators, radius: "55%", splitNumber: 4 },
     series: [
       {
         type: "radar",
@@ -748,12 +750,15 @@ export function economySankeyOption(
         ],
         links,
         left: 12,
-        right: 130,
+        // «Mantenimiento del estadio» no cabía en 130 y se cortaba.
+        right: 170,
         // Sitio para la etiqueta del saldo, que va encima de su nodo.
         top: 32,
         bottom: 18,
         nodeWidth: 14,
-        nodeGap: 10,
+        // Los nodos pequeños (comisiones, temporal) iban pegados y sus nombres
+        // se montaban unos encima de otros.
+        nodeGap: 14,
         draggable: false,
         lineStyle: { color: "gradient", curveness: 0.45, opacity: 0.45 },
         label: {
@@ -763,6 +768,9 @@ export function economySankeyOption(
             String(params.name).replace(NODE_DEDUP_MARK, ""),
         },
         emphasis: { focus: "adjacency" },
+        // Los ingresos pequeños (comisiones, temporal) van pegados y sus
+        // nombres se pisaban: el que no cabe se esconde y sigue en el tooltip.
+        labelLayout: { hideOverlap: true },
       },
     ],
   };
@@ -890,7 +898,10 @@ export function sharePieOption(
     series: [
       {
         type: "pie",
-        radius: ["45%", "70%"],
+        // Más pequeña y algo más arriba: con una sola porción la etiqueta cae
+        // justo debajo, y a todo el alto se montaba encima de la leyenda.
+        radius: ["38%", "60%"],
+        center: ["50%", "44%"],
         avoidLabelOverlap: true,
         itemStyle: { borderColor: "transparent", borderWidth: 2 },
         label: { formatter: "{b}\n{c}" },

@@ -31,9 +31,9 @@ function EconomyCard({ change }: { change: ClubComparisonChange }) {
       className={clsx(
         "rounded-lg border p-4",
         change.isGood === true &&
-          "border-[var(--positive)]/40 bg-[var(--positive)]/5",
+          "border-[color-mix(in_srgb,var(--positive)_40%,transparent)] bg-[color-mix(in_srgb,var(--positive)_5%,transparent)]",
         change.isGood === false &&
-          "border-[var(--danger)]/40 bg-[var(--danger)]/5",
+          "border-[color-mix(in_srgb,var(--danger)_40%,transparent)] bg-[color-mix(in_srgb,var(--danger)_5%,transparent)]",
         change.isGood == null && "border-[var(--border)] bg-[var(--bg)]",
       )}
     >
@@ -390,8 +390,8 @@ function FilaDeCruce({ c }: { c: EquilibriumCrossing }) {
         className={clsx(
           "rounded px-1.5 text-[11px] font-semibold",
           sube
-            ? "bg-[var(--positive)]/15 text-[var(--positive)]"
-            : "bg-[var(--warning)]/15 text-[var(--warning)]",
+            ? "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]"
+            : "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]",
         )}
       >
         {sube ? tx("↑ cruzó") : tx("↓ cruzó")}

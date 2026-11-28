@@ -327,7 +327,7 @@ function Resumen({ data }: { data: UsageSummary }) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
         <Cifra de={tx("Sesiones")} valor={cifra(data.totals.sessions)} />
         <Cifra de={tx("Páginas vistas")} valor={cifra(data.totals.pages)} />
         <Cifra de={tx("Clics")} valor={cifra(data.totals.clicks)} />

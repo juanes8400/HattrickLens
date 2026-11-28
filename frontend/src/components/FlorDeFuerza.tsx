@@ -384,7 +384,7 @@ export function FlorDeFuerza() {
                 : serie,
       })}
     >
-      <div className="grid items-center gap-4 p-4 md:grid-cols-[300px_1fr]">
+      <div className="grid items-center gap-4 p-4 md:grid-cols-[340px_1fr]">
         <Flor
           filas={filas.map((f) => ({
             clave: f.p.clave,
@@ -438,8 +438,10 @@ function Flor({
 
   return (
     <svg
-      viewBox="0 0 300 290"
-      className="mx-auto w-full max-w-[300px]"
+      // Margen a los lados para los nombres: «Resistencia» y «Mediocampo»
+      // se salían del dibujo y se leían cortados.
+      viewBox="-50 0 400 290"
+      className="mx-auto w-full max-w-[340px]"
       role="img"
       aria-label={t(
         "flor.aria",

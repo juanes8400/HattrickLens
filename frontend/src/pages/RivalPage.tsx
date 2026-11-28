@@ -384,8 +384,8 @@ export function RivalPage() {
                   <span
                     className={`rounded px-2 py-0.5 text-[11px] font-semibold ${
                       data.manMarking.efficiency === "cerca"
-                        ? "bg-[var(--positive)]/15 text-[var(--positive)]"
-                        : "bg-[var(--warning)]/15 text-[var(--warning)]"
+                        ? "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]"
+                        : "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]"
                     }`}
                   >
                     {data.manMarking.efficiency === "cerca"

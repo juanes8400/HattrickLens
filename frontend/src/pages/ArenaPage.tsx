@@ -226,7 +226,10 @@ export function ArenaPage() {
                 // Los nombres de club son largos y desiguales. Se giran y se
                 // recortan para que quepan sin pisarse; el nombre entero y la
                 // fecha siguen en el tooltip.
-                interval: 0,
+                // Todos, mientras quepan; con casi trescientos partidos los
+                // nombres se volvían una mancha gris y sólo se enseña uno de
+                // cada tantos (2026-11-28).
+                interval: data.matches.length > 30 ? "auto" : 0,
                 rotate: 35,
                 width: 72,
                 overflow: "truncate",
@@ -427,17 +430,17 @@ function CompensaAmpliar({ data }: { data: Arena }) {
                 return (
                   <tr key={clave} className="border-t border-[var(--border)]">
                     <td className="py-1.5 pr-3">{nombre}</td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">
+                    <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums">
                       {number(tiene)}
                     </td>
-                    <td className="py-1.5 pr-3 text-right tabular-nums">
+                    <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums">
                       {((tiene / aforo) * 100).toFixed(1)}%
                     </td>
                     <td className="py-1.5 pr-3 text-right tabular-nums text-[var(--muted)]">
                       {(parte * 100).toFixed(1)}%
                     </td>
                     <td
-                      className={`py-1.5 pr-3 text-right tabular-nums ${
+                      className={`whitespace-nowrap py-1.5 pr-3 text-right tabular-nums ${
                         Math.abs(diferencia) < aforo * 0.01
                           ? "text-[var(--muted)]"
                           : diferencia > 0
@@ -482,17 +485,17 @@ function CompensaAmpliar({ data }: { data: Arena }) {
                     {reparto(o.addedSeats)}
                   </span>
                 </td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">
+                <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums">
                   {money(o.buildCost, cur)}
                 </td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">
+                <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums">
                   {money(o.addedWeeklyMaintenance, cur)}
                 </td>
-                <td className="py-1.5 pr-3 text-right tabular-nums">
+                <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums">
                   {money(o.addedRevenuePerMatch, cur)}
                 </td>
                 <td
-                  className={`py-1.5 pr-3 text-right tabular-nums ${
+                  className={`whitespace-nowrap py-1.5 pr-3 text-right tabular-nums ${
                     o.netPerSeason > 0
                       ? "text-[var(--positive)]"
                       : "text-[var(--danger)]"

@@ -178,7 +178,7 @@ export function MapaDeLaPlantillaPage() {
           />
         }
       >
-        <div className="grid gap-4 p-4 lg:grid-cols-[3fr_2fr]">
+        <div className="grid gap-4 p-4 xl:grid-cols-[3fr_2fr]">
           <div className="space-y-3">
             {!dibujos ? (
               <div className="aspect-[2/1] w-full animate-pulse rounded-md bg-[var(--surface-2)]" />
@@ -245,12 +245,18 @@ export function MapaDeLaPlantillaPage() {
                       <th className="py-0.5 text-left font-normal">
                         {tx("Jugador")}
                       </th>
-                      <th className="py-0.5 text-right font-normal">TSI</th>
-                      <th className="py-0.5 text-right font-normal">
+                      <th className="py-0.5 pl-2 text-right font-normal">
+                        TSI
+                      </th>
+                      <th className="py-0.5 pl-2 text-right font-normal">
                         {tx("Sueldo")}
                       </th>
-                      <th className="py-0.5 text-right font-normal">HTMS</th>
-                      <th className="py-0.5 text-right font-normal">HTMS28</th>
+                      <th className="py-0.5 pl-2 text-right font-normal">
+                        HTMS
+                      </th>
+                      <th className="py-0.5 pl-2 text-right font-normal">
+                        HTMS28
+                      </th>
                     </tr>
                   </thead>
                   <tbody>
@@ -296,15 +302,15 @@ export function MapaDeLaPlantillaPage() {
                   <th className="py-1 text-left font-normal">
                     {tx("Nacionalidad")}
                   </th>
-                  <th className="py-1 text-right font-normal">
+                  <th className="py-1 pl-2 text-right font-normal">
                     {tx("Jugadores")}
                   </th>
-                  <th className="py-1 text-right font-normal">TSI</th>
-                  <th className="py-1 text-right font-normal">
+                  <th className="py-1 pl-2 text-right font-normal">TSI</th>
+                  <th className="py-1 pl-2 text-right font-normal">
                     {tx("Sueldo")}
                   </th>
-                  <th className="py-1 text-right font-normal">HTMS</th>
-                  <th className="py-1 text-right font-normal">HTMS28</th>
+                  <th className="py-1 pl-2 text-right font-normal">HTMS</th>
+                  <th className="py-1 pl-2 text-right font-normal">HTMS28</th>
                 </tr>
               </thead>
               <tbody>

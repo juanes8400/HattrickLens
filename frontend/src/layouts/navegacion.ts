@@ -112,14 +112,18 @@ const FUERA_DEL_MENU: Record<string, { label: string; clave: string }> = {
   "/apoyar": { label: "Apoyar el proyecto", clave: "apoyar" },
 };
 
-export function tituloDeRuta(pathname: string): string {
+/** La página que hay en esa ruta, con su nombre en el menú. La usan el
+ *  título de la pestaña y la miga de la cabecera: la miga sólo miraba la ruta
+ *  exacta y en las pestañas de un módulo (`/team/classes`, `/skills/depth`)
+ *  decía «Hattrick Lens» en vez de «Jugadores» (2026-11-28). */
+export function paginaDeRuta(
+  pathname: string,
+): { label: string; clave: string } | undefined {
   const detalle = RUTAS_CON_DETALLE.find((r) => pathname.startsWith(r.prefijo));
-  if (detalle)
-    return `${nombreNav(detalle.label, detalle.clave)} · Hattrick Lens`;
+  if (detalle) return detalle;
 
   const entrada = FUERA_DEL_MENU[pathname];
-  if (entrada)
-    return `${nombreNav(entrada.label, entrada.clave)} · Hattrick Lens`;
+  if (entrada) return entrada;
 
   // La coincidencia más larga gana: `/transfers/balance` antes que nada que
   // empiece por `/transfers`.
@@ -133,8 +137,13 @@ export function tituloDeRuta(pathname: string): string {
       if (!mejor || item.to.length > mejor.to.length) mejor = item;
     }
   }
-  return mejor
-    ? `${nombreNav(mejor.label, mejor.clave)} · Hattrick Lens`
+  return mejor;
+}
+
+export function tituloDeRuta(pathname: string): string {
+  const pagina = paginaDeRuta(pathname);
+  return pagina
+    ? `${nombreNav(pagina.label, pagina.clave)} · Hattrick Lens`
     : "Hattrick Lens";
 }
 

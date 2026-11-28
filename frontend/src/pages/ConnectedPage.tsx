@@ -44,7 +44,7 @@ export function ConnectedPage() {
   return (
     <main className="grid min-h-screen place-items-center bg-[var(--bg)] p-6">
       <div className="text-center">
-        <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[var(--positive)]/15 text-xl text-[var(--positive)]">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-xl text-[var(--positive)]">
           ✓
         </div>
         <div className="mt-4 font-semibold">

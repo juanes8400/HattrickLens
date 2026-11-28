@@ -758,7 +758,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
               />
             </div>
 
-            <div className="grid gap-4 lg:grid-cols-3 [&>*]:min-w-0">
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0">
               {RADAR_GROUPS.map((group) => (
                 <Panel
                   key={group.title}
