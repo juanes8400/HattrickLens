@@ -95,7 +95,7 @@ function formatValue(metric: TeamOverviewMetric, currency: string): string {
       // se verían iguales.
       return `${decimal(metric.value, 3)} ${currency}`;
     default:
-      return `${decimal(metric.value, 1)} / ${Math.round(metric.scaleMax)}`;
+      return `${decimal(metric.value, 2)} / ${Math.round(metric.scaleMax)}`;
   }
 }
 

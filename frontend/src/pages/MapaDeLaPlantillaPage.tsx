@@ -138,7 +138,7 @@ export function MapaDeLaPlantillaPage() {
         ? number(v)
         : metrica === "tsi"
           ? compact(v)
-          : decimal(v, 0);
+          : decimal(v, 2);
   const activa = encima ?? elegida;
   const tocar = (clave: string) =>
     setElegida((antes) => (antes === clave ? null : clave));
@@ -345,10 +345,10 @@ export function MapaDeLaPlantillaPage() {
                         {compact(p.sueldo)}
                       </td>
                       <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {n ? decimal(p.htms / n, 0) : "-"}
+                        {n ? decimal(p.htms / n, 2) : "-"}
                       </td>
                       <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {n ? decimal(p.htms28 / n, 0) : "-"}
+                        {n ? decimal(p.htms28 / n, 2) : "-"}
                       </td>
                     </tr>
                   );

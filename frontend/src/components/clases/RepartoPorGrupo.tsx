@@ -92,7 +92,7 @@ export function RepartoPorGrupo() {
                 key={p.grupo.clave}
                 className="h-full first:rounded-l last:rounded-r"
                 style={{ width: `${p.pct}%`, background: p.grupo.color }}
-                title={`${p.grupo.nombre} · ${Math.round(p.pct)} % · ${cifra(p.valor)}`}
+                title={`${p.grupo.nombre} · ${p.pct.toFixed(2)} % · ${cifra(p.valor)}`}
               />
             ))}
         </div>
@@ -116,7 +116,7 @@ export function RepartoPorGrupo() {
                 {cifra(p.valor)}
               </span>
               <span className="w-12 text-right font-medium tabular-nums">
-                {`${Math.round(p.pct)} %`}
+                {`${p.pct.toFixed(2)} %`}
               </span>
             </li>
           ))}

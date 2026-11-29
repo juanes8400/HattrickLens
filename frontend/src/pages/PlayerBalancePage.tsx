@@ -668,7 +668,7 @@ function TablaDeLaPlantilla({
             <span className="block text-[10px] text-[var(--muted)]">
               {f.simulacion.roiPct == null
                 ? ""
-                : `${decimal(f.simulacion.roiPct, 1)}%`}
+                : `${decimal(f.simulacion.roiPct, 2)}%`}
             </span>
           </span>
         ),
@@ -2521,7 +2521,7 @@ export function PlayerBalancePage() {
                                 "Venta: {{v0}}<br/>ROI: {{v1}}%<br/>Fecha: {{v2}}<br/>Habilidad entrenada: {{v3}}<br/><b>Haz clic para abrir la ficha</b>",
                                 {
                                   v0: money(salePrice, data.currency),
-                                  v1: roi.toFixed(1),
+                                  v1: roi.toFixed(2),
                                   v2: date(soldAt),
                                   v3: training,
                                 },
@@ -2558,7 +2558,7 @@ export function PlayerBalancePage() {
                           title={tx("{{v0}} · Venta: {{v1}} · ROI: {{v2}}%", {
                             v0: row.name,
                             v1: money(row.salePrice, data.currency),
-                            v2: row.roiPct.toFixed(1),
+                            v2: row.roiPct.toFixed(2),
                           })}
                           className="pointer-events-auto h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rounded-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--accent)]"
                           style={{
@@ -3206,7 +3206,7 @@ function RoiPanel({
         if (!p) return "";
         const texto = tx("{{v0}}<br/>ROI {{v1}}%<br/>{{v2}} venta(s)", {
           v0: p.clave,
-          v1: p.roi.toFixed(1),
+          v1: p.roi.toFixed(2),
           v2: p.ventas,
         });
         return filtro

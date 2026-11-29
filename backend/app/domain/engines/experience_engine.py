@@ -130,7 +130,7 @@ class Measurement:
 @dataclass
 class ExperienceProgress:
     points: float
-    percent: int
+    percent: float
     remaining_points: float
     points_per_level: float
     breakdown: dict[str, float] = field(default_factory=dict)
@@ -205,7 +205,7 @@ def progress(
     per_level = float(cfg["points_per_level"])
     data = matches.as_dict() if isinstance(matches, MatchCount) else matches
     total = points(data)
-    pct = int(min(total / per_level * 100, 100)) if per_level else 0
+    pct = round(min(total / per_level * 100, 100), 2) if per_level else 0.0
     breakdown = {
         kind: round(cfg["match_points"].get(kind, 0.0) * n, 3)
         for kind, n in data.items()
@@ -231,7 +231,7 @@ def matches_to_next_level(
     value = cfg["match_points"].get(match_type, 0.0)
     if value <= 0:
         return float("inf")
-    return float(round(progress(matches).remaining_points / value, 1))
+    return float(round(progress(matches).remaining_points / value, 2))
 
 
 def weeks_to_next_level(
@@ -240,7 +240,7 @@ def weeks_to_next_level(
 ) -> float:
     if league_matches_per_week <= 0:
         return float("inf")
-    return round(matches_to_next_level(matches, "league") / league_matches_per_week, 1)
+    return round(matches_to_next_level(matches, "league") / league_matches_per_week, 2)
 
 
 def model_info(measurement: Measurement | None = None) -> dict[str, Any]:

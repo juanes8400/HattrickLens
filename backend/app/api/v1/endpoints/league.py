@@ -688,7 +688,7 @@ async def _league_comparison_sin_cache(
             "teamHtId": ht_id,
             "teamName": name,
             "totalTsi": total,
-            "avgTsi": round(total / len(ps), 1) if ps else 0.0,
+            "avgTsi": round(total / len(ps), 2) if ps else 0.0,
             "playerCount": len(ps),
             "isOwn": is_own,
             "topPlayerId": top_player["ht_player_id"] if top_player else None,
@@ -698,14 +698,14 @@ async def _league_comparison_sin_cache(
                 else None
             ),
             "topPlayerTsi": top_player["tsi"] if top_player else None,
-            "avgForm": round(sum(readable_form) / len(readable_form), 1) if readable_form else None,
+            "avgForm": round(sum(readable_form) / len(readable_form), 2) if readable_form else None,
             "avgStamina": (
-                round(sum(readable_stamina) / len(readable_stamina), 1)
+                round(sum(readable_stamina) / len(readable_stamina), 2)
                 if readable_stamina
                 else None
             ),
             "avgExperience": (
-                round(sum(readable_experience) / len(readable_experience), 1)
+                round(sum(readable_experience) / len(readable_experience), 2)
                 if readable_experience
                 else None
             ),
@@ -1040,7 +1040,7 @@ async def _team_of_the_week_sin_cache(
         central_defenders=centrales,
         inner_midfielders=interiores,
     )
-    total_stars = round(sum(p.rating_stars for group in slots.values() for p in group), 1)
+    total_stars = round(sum(p.rating_stars for group in slots.values() for p in group), 2)
 
     return cast(
         dict[str, Any],

@@ -162,9 +162,9 @@ export function ParteDelPartido({ parte }: { parte: LastMatchReport }) {
                       ? `inset -2px 0 0 0 var(--surface), inset 0 -3px 0 0 ${tono}`
                       : "inset -2px 0 0 0 var(--surface)",
                   }}
-                  title={`${etiquetaDe(tramo, parte)} ${percent(p * 100, 0)}`}
+                  title={`${etiquetaDe(tramo, parte)} ${percent(p * 100, 2)}`}
                 >
-                  {p >= 0.08 ? percent(p * 100, 0) : ""}
+                  {p >= 0.08 ? percent(p * 100, 2) : ""}
                 </div>
               );
             })}
@@ -200,12 +200,12 @@ export function ParteDelPartido({ parte }: { parte: LastMatchReport }) {
               : tx("No era lo más probable.")}{" "}
             <span className="text-[var(--muted)]">
               {tx("Lo que pasó")}: {etiquetaDe(paso, parte)},{" "}
-              {percent(probabilidades[paso] * 100, 0)}.
+              {percent(probabilidades[paso] * 100, 2)}.
               {favorito !== paso && (
                 <>
                   {" "}
                   {tx("Lo más probable era")}: {etiquetaDe(favorito, parte)},{" "}
-                  {percent(probabilidades[favorito] * 100, 0)}.
+                  {percent(probabilidades[favorito] * 100, 2)}.
                 </>
               )}
             </span>

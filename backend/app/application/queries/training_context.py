@@ -274,8 +274,8 @@ class TrainingContextService:
                         "from_level": a.new_level,
                         "to_level": b.new_level,
                         "observed_weeks": observed_weeks,
-                        "predicted_weeks": round(predicted, 1),
-                        "error_weeks": round(err, 1),
+                        "predicted_weeks": round(predicted, 2),
+                        "error_weeks": round(err, 2),
                         # EL MISMO ERROR CON SIGNO (2026-11-01, para el
                         # histograma de Transparencia). `error_weeks` es
                         # absoluto --es lo que comen la media y el máximo-- y
@@ -283,7 +283,7 @@ class TrainingContextService:
                         # histograma tiene que enseñar: si la fórmula se queda
                         # corta o se pasa. Negativo = predijo MENOS semanas de
                         # las que costó.
-                        "signed_error_weeks": round(predicted - observed_weeks, 1),
+                        "signed_error_weeks": round(predicted - observed_weeks, 2),
                     }
                 )
 

@@ -301,7 +301,7 @@ def test_un_puesto_entero_en_uno_y_medio_en_otro_guarda_las_dos_raciones() -> No
     # 50 de Lateral por ser lateral, y de Defensa 100 rebajado a dos tercios
     # por ir en el hueco secundario: 66,7.
     assert all(a.racion_principal == 50 for a in laterales)
-    assert all(a.racion_secundaria == pytest.approx(66.7) for a in laterales)
+    assert all(a.racion_secundaria == pytest.approx(66.67) for a in laterales)
 
 
 def test_no_se_reparten_mas_de_once_plazas() -> None:
@@ -546,10 +546,10 @@ def test_la_celda_secundaria_ensena_el_producto() -> None:
     plan = youth_training_plan("keeper", "playmaking", todos, todos)
     extremos = [a for a in plan.asignaciones if a.puesto == "winger"]
     assert extremos, "Jugadas alcanza a los extremos"
-    assert all(a.racion_secundaria == pytest.approx(33.3) for a in extremos)
+    assert all(a.racion_secundaria == pytest.approx(33.33) for a in extremos)
 
     medios = [a for a in plan.asignaciones if a.puesto == "inner_midfield"]
-    assert all(a.racion_secundaria == pytest.approx(66.7) for a in medios)
+    assert all(a.racion_secundaria == pytest.approx(66.67) for a in medios)
 
     # El principal NO se rebaja.
     porteros = [a for a in plan.asignaciones if a.puesto == "keeper"]
@@ -560,13 +560,13 @@ def test_repetir_el_mismo_entrenamiento_deja_un_total_de_133_3() -> None:
     todos = _cola(*[f"J{i}" for i in range(1, 20)])
     repetido = youth_training_plan("passing", "passing", todos, todos)
     medios = [a for a in repetido.asignaciones if a.puesto == "inner_midfield"]
-    assert all(a.racion_secundaria == pytest.approx(33.3) for a in medios)
-    assert all(a.racion_principal + a.racion_secundaria == pytest.approx(133.3) for a in medios)
+    assert all(a.racion_secundaria == pytest.approx(33.33) for a in medios)
+    assert all(a.racion_principal + a.racion_secundaria == pytest.approx(133.33) for a in medios)
 
     # Dos caminos distintos a la misma habilidad NO son repetir.
     distinto = youth_training_plan("passing", "passing_defenders", todos, todos)
     medios = [a for a in distinto.asignaciones if a.puesto == "inner_midfield"]
-    assert all(a.racion_secundaria == pytest.approx(53.3) for a in medios), "80 x 2/3"
+    assert all(a.racion_secundaria == pytest.approx(53.33) for a in medios), "80 x 2/3"
 
 
 def test_individual_repetido_tambien_deja_un_total_de_133_3() -> None:
@@ -575,9 +575,9 @@ def test_individual_repetido_tambien_deja_un_total_de_133_3() -> None:
 
     assert repetido.asignaciones
     assert all(a.racion_principal == 100 for a in repetido.asignaciones)
-    assert all(a.racion_secundaria == pytest.approx(33.3) for a in repetido.asignaciones)
+    assert all(a.racion_secundaria == pytest.approx(33.33) for a in repetido.asignaciones)
     assert all(
-        a.racion_principal + a.racion_secundaria == pytest.approx(133.3)
+        a.racion_principal + a.racion_secundaria == pytest.approx(133.33)
         for a in repetido.asignaciones
     )
 

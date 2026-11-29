@@ -93,14 +93,14 @@ export function CuelloDeBotella({ data }: { data: Skills }) {
                       ? t(
                           "habilidades.vasDetras",
                           "Vas un {{pct}} % por detrás",
-                          { pct: Math.round(-s.marginPct) },
+                          { pct: (-s.marginPct).toFixed(2) },
                         )
                       : s.marginPct < 0.5
                         ? t("habilidades.empatas", "Empatas con el mejor rival")
                         : t(
                             "habilidades.leSacas",
                             "Le sacas un {{pct}} % de ventaja",
-                            { pct: Math.round(s.marginPct) },
+                            { pct: s.marginPct.toFixed(2) },
                           )}
                   </div>
                   {s.who && (

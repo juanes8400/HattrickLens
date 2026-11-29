@@ -216,9 +216,9 @@ def test_unscored_national_matches_are_reported_separately() -> None:
 
 def test_matches_and_weeks_to_next_level() -> None:
     matches = {"league": 14, "friendly_international": 3}
-    assert matches_to_next_level(matches, "league") == pytest.approx(14.0)
-    assert matches_to_next_level(matches, "cup") == pytest.approx(7.0)
-    assert weeks_to_next_level(matches, league_matches_per_week=1.0) == pytest.approx(14.0)
+    assert matches_to_next_level(matches, "league") == pytest.approx(13.97)
+    assert matches_to_next_level(matches, "cup") == pytest.approx(6.99)
+    assert weeks_to_next_level(matches, league_matches_per_week=1.0) == pytest.approx(13.97)
 
 
 def test_a_match_type_worth_nothing_never_gets_there() -> None:

@@ -209,7 +209,7 @@ export function SkillsPage() {
                     "entra {{suplente}} y pierdes un {{pct}} %",
                     {
                       suplente: mejorCubierto.substitute.name,
-                      pct: Math.round(mejorCubierto.dropPct),
+                      pct: mejorCubierto.dropPct.toFixed(2),
                     },
                   )
                 : undefined
@@ -231,7 +231,7 @@ export function SkillsPage() {
                       {
                         titular: hueco.best.name,
                         suplente: hueco.substitute.name,
-                        pct: Math.round(hueco.dropPct),
+                        pct: hueco.dropPct.toFixed(2),
                       },
                     )
                   : t(
@@ -698,7 +698,7 @@ export function SkillsPage() {
                             ? "-"
                             : d.dropPct < 0.5
                               ? t("habilidades.nada", "nada")
-                              : `${Math.round(d.dropPct)} %`}
+                              : `${d.dropPct.toFixed(2)} %`}
                         </td>
                         <td className="py-2">
                           <span

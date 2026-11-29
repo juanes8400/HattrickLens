@@ -95,7 +95,7 @@ export function VentaVsCosto({ htPlayerId }: { htPlayerId: number }) {
       // recortado una diferencia pequeña entre venta y costo parecía enorme.
       min: 0,
       axisLabel: {
-        formatter: (v: number) => `${(v / 1_000_000).toFixed(1)} M`,
+        formatter: (v: number) => `${(v / 1_000_000).toFixed(2)} M`,
       },
     },
     series: [
@@ -143,7 +143,7 @@ export function VentaVsCosto({ htPlayerId }: { htPlayerId: number }) {
             <div className="text-xs text-[var(--muted)]">
               {tx("precio {{v0}} − {{v1}}% del agente", {
                 v0: fmt(hoy.precio),
-                v1: Math.round(hoy.comision * 100),
+                v1: (hoy.comision * 100).toFixed(2),
               })}
             </div>
           )}

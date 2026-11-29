@@ -140,20 +140,20 @@ export function ArenaPage() {
         <Kpi label={tx("Aforo")} value={number(data.capacityTotal)} />
         <Kpi
           label={tx("Ocupación media")}
-          value={`${data.avgOccupancy.toFixed(1)}%`}
+          value={`${data.avgOccupancy.toFixed(2)}%`}
           hint={tx("sobre {{v0}} partidos", { v0: data.matchesAnalysed })}
         />
         {recientes.length > 0 && (
           <Kpi
             label={tx("Ocupación últimos {{v0}}", { v0: recientes.length })}
-            value={`${ocupacionReciente.toFixed(1)}%`}
+            value={`${ocupacionReciente.toFixed(2)}%`}
             hint={tx(
               "{{v0}} de {{v1}} llenos · {{v2}}{{v3}} pp sobre la media",
               {
                 v0: llenosRecientes,
                 v1: recientes.length,
                 v2: diferencia >= 0 ? "+" : "−",
-                v3: Math.abs(diferencia).toFixed(1),
+                v3: Math.abs(diferencia).toFixed(2),
               },
             )}
             tone={
@@ -202,7 +202,7 @@ export function ArenaPage() {
 
       <Panel
         title={tx("Ocupación por partido")}
-        meta={tx("media {{v0}}%", { v0: data.avgOccupancy.toFixed(1) })}
+        meta={tx("media {{v0}}%", { v0: data.avgOccupancy.toFixed(2) })}
       >
         <Chart
           ariaLabel={tx(
@@ -254,7 +254,7 @@ export function ArenaPage() {
                   `<b>${m.rival}</b>`,
                   m.tournament,
                   m.date,
-                  `Ocupación: <b>${m.occupancy.toFixed(1)}%</b>`,
+                  `Ocupación: <b>${m.occupancy.toFixed(2)}%</b>`,
                   `${number(m.sold)} de ${number(m.capacity)} asientos`,
                   ...(i != null && i >= desdeRecientes
                     ? [`Uno de los últimos ${recientes.length}`]
@@ -291,7 +291,7 @@ export function ArenaPage() {
                     ...(recientes.length > 0
                       ? [
                           {
-                            yAxis: Number(ocupacionReciente.toFixed(1)),
+                            yAxis: Number(ocupacionReciente.toFixed(2)),
                             lineStyle: {
                               type: "dashed" as const,
                               color: tonos.warning,
@@ -385,13 +385,13 @@ function CompensaAmpliar({ data }: { data: Arena }) {
             <span className="text-[var(--muted)]">
               ({reparto(mejor.addedSeats)})
             </span>{" "}
-            {tx("se amortizaría en unas")} {mejor.paybackSeasons!.toFixed(1)}{" "}
+            {tx("se amortizaría en unas")} {mejor.paybackSeasons!.toFixed(2)}{" "}
             {tx("temporadas.")}
           </>
         ) : (
           <>
             <b>{tx("No compensa ampliar.")}</b> {tx("Con un")}{" "}
-            {data.avgOccupancy.toFixed(1)}
+            {data.avgOccupancy.toFixed(2)}
             {tx("% de ocupación sobran")} {number(vacios)}{" "}
             {tx(
               "asientos de media, y ninguna ampliación paga siquiera su mantenimiento.",
@@ -434,10 +434,10 @@ function CompensaAmpliar({ data }: { data: Arena }) {
                       {number(tiene)}
                     </td>
                     <td className="whitespace-nowrap py-1.5 pr-3 text-right tabular-nums">
-                      {((tiene / aforo) * 100).toFixed(1)}%
+                      {((tiene / aforo) * 100).toFixed(2)}%
                     </td>
                     <td className="py-1.5 pr-3 text-right tabular-nums text-[var(--muted)]">
-                      {(parte * 100).toFixed(1)}%
+                      {(parte * 100).toFixed(2)}%
                     </td>
                     <td
                       className={`whitespace-nowrap py-1.5 pr-3 text-right tabular-nums ${

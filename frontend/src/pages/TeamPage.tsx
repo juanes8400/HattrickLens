@@ -318,7 +318,7 @@ export function TeamPage() {
         player.lastMatchPosition ? (
           <span className="whitespace-nowrap">
             {player.lastMatchPosition} ·{" "}
-            <b>{player.lastMatchRating?.toFixed(1) ?? "-"}</b>
+            <b>{player.lastMatchRating?.toFixed(2) ?? "-"}</b>
           </span>
         ) : (
           <span className="text-[var(--muted)]">-</span>

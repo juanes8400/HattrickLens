@@ -229,7 +229,7 @@ function SaldoDeLaVenta({ economia }: { economia: SyncSaleEconomics }) {
           )}
         >
           {typeof economia.roiPct === "number"
-            ? `${gano ? "+" : ""}${economia.roiPct.toFixed(1)} %`
+            ? `${gano ? "+" : ""}${economia.roiPct.toFixed(2)} %`
             : "?"}
         </b>
       </span>

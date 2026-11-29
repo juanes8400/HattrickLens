@@ -840,13 +840,13 @@ async def academy_training_plan(
             {
                 "skill": linea.skill,
                 "label": etiquetas.get(linea.skill, linea.skill),
-                "rate": round(linea.ritmo * castigo, 1),
+                "rate": round(linea.ritmo * castigo, 2),
                 # Lo que rendiria en el hueco PRINCIPAL, sin castigo. La
                 # pantalla lo necesita para poder decir de donde sale el
                 # numero: «28,3%» a secas no deja ver que ya son dos tercios
                 # de 42,5, y el mismo sorteo vale 42,5 / 28,3 / 14,2 segun el
                 # hueco. Sin esto la cifra es ambigua.
-                "base": round(linea.ritmo, 1),
+                "base": round(linea.ritmo, 2),
                 # El estudio de la comunidad NO midio dos de las siete
                 # --Porteria y Balon parado, que el autor marca «?» y
                 # «guess!»-- y en un PORTERO eso son dos de sus tres lineas.

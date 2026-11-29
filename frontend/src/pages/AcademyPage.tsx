@@ -77,11 +77,11 @@ const conSeparador = (s: string) =>
 const formatWeight = (w: number | undefined) =>
   w == null
     ? ""
-    : w >= 10
-      ? w.toFixed(0)
-      : w >= 1
-        ? w.toFixed(1)
-        : w.toFixed(3);
+    : // Dos decimales, como en toda la app; sólo los pesos de milésimas
+      // conservan la tercera, que con dos se leerían como cero.
+      Math.abs(w) >= 0.01 || w === 0
+      ? w.toFixed(2)
+      : w.toFixed(3);
 
 /** Las tres vistas de la cantera. "Plantilla" abre por defecto: es la que
  *  responde "¿a quién tengo?", y las otras dos sólo tienen sentido después. */
@@ -975,11 +975,11 @@ function WhatToTrain({
                       />
                     </div>
                     <ConMovimiento
-                      valor={decimal(r.score, 3)}
+                      valor={decimal(r.score, 2)}
                       delta={deltas.get(r.skill) ?? null}
                       anchoValor="w-12"
                       anchoDelta="w-14"
-                      formatea={(n) => decimal(n, 3)}
+                      formatea={(n) => decimal(n, 2)}
                       // En el puntaje el cero SÍ se escribe: significa «no se
                       // movió», que es una respuesta. En un conteo la mayoría
                       // de casillas nunca se mueven y llenarlas de ceros sería
@@ -1089,7 +1089,7 @@ function WhatToTrain({
               <span>
                 {t("juveniles.separacion", "Separación entre peldaños")}
               </span>
-              <b className="tabular-nums">×{decimal(weightBase, 1)}</b>
+              <b className="tabular-nums">×{decimal(weightBase, 2)}</b>
             </div>
             <input
               type="range"
@@ -1522,9 +1522,9 @@ function Horquilla({
   );
 }
 
-/** `66,7%`, con coma y sin decimal cuando es redondo. */
+/** `66,67%`, con coma y siempre con dos decimales. */
 function porcentaje(n: number): string {
-  return `${n % 1 === 0 ? n : conSeparador(n.toFixed(1))}%`;
+  return `${conSeparador(n.toFixed(2))}%`;
 }
 
 /** Lo que recibe un canterano de UN entrenamiento: «Lateral: 100% ███».
@@ -1644,7 +1644,7 @@ const PELDANOS: Record<string, string> = {
  * el enlace del panel.
  */
 function PorQue({ m }: { m: VeredictoDeMetodo }) {
-  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  const pct = (x: number) => `${(x * 100).toFixed(2)}%`;
   const dato = (k: string, v: string, ayuda: string) => (
     <span key={k} className="whitespace-nowrap" title={ayuda}>
       <span className="text-[var(--muted)]">{k} </span>
@@ -3890,7 +3890,7 @@ function TablaDeContingencia({
                       title={t(
                         "juveniles.esperados",
                         "esperados si no dependiera del origen: {{n}}",
-                        { n: esperada.toFixed(1) },
+                        { n: esperada.toFixed(2) },
                       )}
                       style={{
                         background:

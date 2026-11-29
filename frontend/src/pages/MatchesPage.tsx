@@ -224,7 +224,7 @@ function HistorialDePartidos() {
         />
         <Kpi
           label={tx("HatStats medio")}
-          value={data.avgHatstats == null ? "-" : data.avgHatstats.toFixed(1)}
+          value={data.avgHatstats == null ? "-" : data.avgHatstats.toFixed(2)}
           hint={
             data.avgHatstats == null
               ? tx("faltan ratings")
@@ -424,7 +424,7 @@ function ConversionPanel({ data }: { data: Matches }) {
                 : "mt-2 text-2xl font-semibold tabular-nums text-[var(--muted)]"
             }
           >
-            {(c.ownConversion * 100).toFixed(0)}%
+            {(c.ownConversion * 100).toFixed(2)}%
           </div>
           <div className="mt-1 text-xs text-[var(--muted)]">
             {c.ownGoals} {tx("de")} {c.ownChances} {tx("ocasiones")}
@@ -444,7 +444,7 @@ function ConversionPanel({ data }: { data: Matches }) {
                 : "mt-2 text-2xl font-semibold tabular-nums text-[var(--muted)]"
             }
           >
-            {(c.opponentConversion * 100).toFixed(0)}%
+            {(c.opponentConversion * 100).toFixed(2)}%
           </div>
           <div className="mt-1 text-xs text-[var(--muted)]">
             {c.opponentGoals} {tx("de")} {c.opponentChances} {tx("ocasiones")}
@@ -710,9 +710,9 @@ function MatchDetailPanel({ htMatchId }: { htMatchId: number }) {
               <div>
                 <div className="text-[var(--muted)]">{tx("Conversión")}</div>
                 <div className="text-lg tabular-nums text-[var(--text)]">
-                  {(data.ownChances.conversion * 100).toFixed(0)}%{" "}
+                  {(data.ownChances.conversion * 100).toFixed(2)}%{" "}
                   <span className="text-[var(--muted)]">{tx("vs")}</span>{" "}
-                  {(data.opponentChances.conversion * 100).toFixed(0)}%
+                  {(data.opponentChances.conversion * 100).toFixed(2)}%
                 </div>
                 <div className="text-[10px] text-[var(--muted)]">
                   {data.ownChances.goals}/{data.ownChances.total}{" "}

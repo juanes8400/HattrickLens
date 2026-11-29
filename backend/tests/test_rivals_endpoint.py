@@ -452,8 +452,8 @@ def test_submitted_orders_drive_general_comparison_and_pitch_prediction(
     top_rival = sorted((p["tsi"] for p in RIVAL_PLAYERS["players"]), reverse=True)[:11]
     for respuesta in (body, sin_toggle.json()):
         assert respuesta["comparison"]["tsi"] == {
-            "own": round(sum(top_propio) / 11, 1),
-            "rival": round(sum(top_rival) / 11, 1),
+            "own": round(sum(top_propio) / 11, 2),
+            "rival": round(sum(top_rival) / 11, 2),
         }
 
 
@@ -472,8 +472,8 @@ def test_sin_ordenes_las_barras_tambien_son_el_top_11_por_tsi(
     plantilla = body["tsiHistogram"]["ownValues"]
     assert len(plantilla) > 11
     top_propio = sorted(plantilla, reverse=True)[:11]
-    assert body["comparison"]["tsi"]["own"] == round(sum(top_propio) / 11, 1)
-    assert body["comparison"]["tsi"]["own"] > round(sum(plantilla) / len(plantilla), 1)
+    assert body["comparison"]["tsi"]["own"] == round(sum(top_propio) / 11, 2)
+    assert body["comparison"]["tsi"]["own"] > round(sum(plantilla) / len(plantilla), 2)
 
 
 def test_comparison_reads_trainer_leadership_from_rival_stafflist(

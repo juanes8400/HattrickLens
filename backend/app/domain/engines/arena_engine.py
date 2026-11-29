@@ -102,7 +102,7 @@ def analyse_expansion(
     else:
         payback = build_cost / (net_per_season / season_weeks)
         verdict = (
-            f"se amortizaría en ~{payback / season_weeks:.1f} temporadas (estimado)"
+            f"se amortizaría en ~{payback / season_weeks:.2f} temporadas (estimado)"
             if payback > 0
             else "amortización estimada inmediata"
         )

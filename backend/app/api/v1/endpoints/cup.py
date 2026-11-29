@@ -235,7 +235,7 @@ def _bandas_de_resistencia(resistencias: list[int]) -> dict[str, Any]:
     # frontend (bug real reportado 2026-08-13).
     return {
         "average_stamina": (
-            round(sum(resistencias) / len(resistencias), 1) if resistencias else None
+            round(sum(resistencias) / len(resistencias), 2) if resistencias else None
         ),
         "stamina_bands": [
             {

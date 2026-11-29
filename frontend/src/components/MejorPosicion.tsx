@@ -99,7 +99,7 @@ function SpecialRoles({ roles }: { roles: TeamOverviewSpecialRole[] }) {
           {role.rating != null && (
             <div className="text-[10px] tabular-nums text-[var(--muted)]">
               {t("equipo.indice", "índice {{v}}", {
-                v: decimal(role.rating, 1),
+                v: decimal(role.rating, 2),
               })}
             </div>
           )}

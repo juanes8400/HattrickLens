@@ -457,7 +457,7 @@ class MatchesQueryService:
 
         rated = [r for r in rows if r.hatstats is not None]
         hs_values = [r.hatstats for r in rated if r.hatstats is not None]
-        avg_hs = round(sum(hs_values) / len(hs_values), 1) if hs_values else None
+        avg_hs = round(sum(hs_values) / len(hs_values), 2) if hs_values else None
 
         notes: list[str] = []
 

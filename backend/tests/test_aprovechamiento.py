@@ -111,7 +111,7 @@ def test_la_alerta_salta_con_cualquier_mejora_y_solo_a_tiempo() -> None:
     }
     [alerta] = entrenamiento_a_posteriori(**base)  # type: ignore[arg-type]
     assert alerta.key == "training.a_posteriori.2026-11-27"
-    assert "Defensa" in alerta.title and "8.0%" in alerta.detail and "11.9%" in alerta.detail
+    assert "Defensa" in alerta.title and "8.00%" in alerta.detail and "11.90%" in alerta.detail
     # Cualquier mejora, por pequeña que sea (elección del usuario).
     assert entrenamiento_a_posteriori(**{**base, "mejor_pct": 0.0801})  # type: ignore[arg-type]
     # Con un solo partido la semana no está completa.

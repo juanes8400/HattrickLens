@@ -90,7 +90,7 @@ async def _base() -> tuple[async_sessionmaker, m.Team]:
 
 def test_las_bandas_de_resistencia() -> None:
     hecho = _bandas_de_resistencia([3, 5, 6, 7, 8, 9])
-    assert hecho["average_stamina"] == 6.3
+    assert hecho["average_stamina"] == 6.33
     assert [b["count"] for b in hecho["stamina_bands"]] == [2, 2, 2]
     assert _bandas_de_resistencia([])["average_stamina"] is None
 

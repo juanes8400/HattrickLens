@@ -123,7 +123,7 @@ export function histogramaDeErrorOption(errores: number[]): EChartsOption {
       ).toFixed(4),
     ),
   ]);
-  const firmado = (v: number) => (v > 0 ? `+${decimal(v, 1)}` : decimal(v, 1));
+  const firmado = (v: number) => (v > 0 ? `+${decimal(v, 2)}` : decimal(v, 2));
   return {
     grid: { left: 8, right: 8, top: 24, bottom: 24, containLabel: true },
     xAxis: {
@@ -189,10 +189,10 @@ export function histogramaDeErrorOption(errores: number[]): EChartsOption {
             ? tx("en la semana prevista")
             : x < 0
               ? tx("{{v0}} semana(s) MÁS de lo previsto", {
-                  v0: decimal(Math.abs(x), 1),
+                  v0: decimal(Math.abs(x), 2),
                 })
               : tx("{{v0}} semana(s) menos de lo previsto", {
-                  v0: decimal(x, 1),
+                  v0: decimal(x, 2),
                 });
         const cerca = tx("{{v0}} subida(s) entre {{v1}} y {{v2}}", {
           v0: dentro.length,
@@ -923,7 +923,7 @@ export function highlightedScatterOption(
 
 /** Una cifra de dinero en corto, para que quepa en un eje: «332 k», «1.3 M». */
 function corto(v: number): string {
-  if (Math.abs(v) >= 1_000_000) return `${metric(v / 1_000_000, 1)} M`;
+  if (Math.abs(v) >= 1_000_000) return `${metric(v / 1_000_000, 2)} M`;
   if (Math.abs(v) >= 1_000) return `${Math.round(v / 1_000)} k`;
   return number(Math.round(v));
 }

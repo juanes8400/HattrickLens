@@ -175,7 +175,7 @@ export function ValoracionDelEquipo({
             {caja != null && caja > 0 && (
               <p className="text-xs text-[var(--muted)]">
                 {tx("{{v0}} veces tu caja de ahora, que son {{v1}}", {
-                  v0: decimal(total / caja, 1),
+                  v0: decimal(total / caja, 2),
                   v1: money(caja, moneda),
                 })}
               </p>
@@ -398,7 +398,7 @@ function BarraDeJugador({
             cada punto-- y se autoajusta al tamaño de la plantilla. El hueco se
             reserva igual para que la cifra no baile. */}
         <span className="ml-2 inline-block w-8 text-right text-[11px] text-[var(--muted)]">
-          {peso >= PESO_QUE_SE_ETIQUETA ? `${peso.toFixed(0)}%` : ""}
+          {peso >= PESO_QUE_SE_ETIQUETA ? `${peso.toFixed(2)}%` : ""}
         </span>
         {/* DE CUÁNTAS VENTAS SALE, cuando son pocas. La ficha del jugador ya
             avisa de esto --«este número sale de 3 ventas, no de 8»-- y aquí
@@ -454,7 +454,7 @@ export function TarjetaDelValor({
         {caja > 0 && (
           <p className="text-xs text-[var(--muted)]">
             {tx("{{v0}} veces tu caja de ahora, que son {{v1}}", {
-              v0: decimal(total / caja, 1),
+              v0: decimal(total / caja, 2),
               v1: money(caja, data.moneda),
             })}
           </p>

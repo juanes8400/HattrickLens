@@ -151,7 +151,7 @@ def training_efficiency_pct(
         * assistant_factor(assistant_level_sum)
         * max(intensity / 100 * (1 - stamina_share / 100), 0.0)
     )
-    return round(100 * actual / techo, 1) if techo > 0 else 0.0
+    return round(100 * actual / techo, 2) if techo > 0 else 0.0
 
 
 def training_mode(skill: str, training_type: int | None = None) -> str:
@@ -370,7 +370,7 @@ def forecast_level_chain(
             LevelMilestone(
                 level=level,
                 weeks_for_this_level=speed.weeks_to_next_level,
-                weeks_from_now=round(cumulative_weeks, 1),
+                weeks_from_now=round(cumulative_weeks, 2),
                 age_years=int(new_ay),
                 age_days=int(round(new_ad)),
             )

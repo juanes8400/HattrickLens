@@ -412,7 +412,7 @@ def profundidad(jugadores: list[Jugador], once: dict[int, str]) -> list[Profundi
         suplente = opciones[0] if opciones else None
         siguiente = opciones[1] if len(opciones) > 1 else None
         caida = (
-            round(max(0.0, 1 - suplente.rating / mejor.rating) * 100, 1)
+            round(max(0.0, 1 - suplente.rating / mejor.rating) * 100, 2)
             if suplente and mejor.rating
             else None
         )
@@ -534,11 +534,11 @@ def sectores(serie: list[SectoresDeEquipo], once: list[Jugador]) -> list[Sector]
             Sector(
                 key=clave,
                 label=label,
-                rating=round(valores[clave], 1),
-                series_position=round(posiciones[clave], 1),
-                margin_pct=round(ventaja, 1),
+                rating=round(valores[clave], 2),
+                series_position=round(posiciones[clave], 2),
+                margin_pct=round(ventaja, 2),
                 best_rival=rivales[clave],
-                best_rival_value=round(valores_rival[clave], 1),
+                best_rival_value=round(valores_rival[clave], 2),
                 who=quien(piezas_por_sector[clave]),
                 who_items=piezas_por_sector[clave],
                 tone=tone,
@@ -580,7 +580,7 @@ def subidas(once: list[Jugador], sector: str, cuantas: int = 3) -> list[Subida]:
             skill=skill,
             skill_label=NOMBRE[skill],
             from_level=j.skills.get(skill, 0),
-            gain_pct=round(peso / total * 100, 1),
+            gain_pct=round(peso / total * 100, 2),
             impact="Alto" if peso >= 0.6 * mejor else "Medio",
         )
         for peso, j, skill in candidatos[:cuantas]

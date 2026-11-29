@@ -670,7 +670,7 @@ function ExperiencePanel({
                   key={level}
                   className="rounded bg-[var(--surface-2)] px-2 py-1 font-mono text-[11px] text-[var(--text)]"
                 >
-                  {tx("nivel")} {level} → {value.toFixed(1)}
+                  {tx("nivel")} {level} → {value.toFixed(2)}
                 </span>
               ))}
             </div>
@@ -716,7 +716,7 @@ function ExperiencePanel({
               {data.levelUps.map((lu, i) => (
                 <li key={i}>
                   {lu.player}: {lu.fromLevel} → {lu.toLevel} {tx("con")}{" "}
-                  {lu.pointsAccumulated.toFixed(1)} {tx("puntos")}
+                  {lu.pointsAccumulated.toFixed(2)} {tx("puntos")}
                 </li>
               ))}
             </ul>

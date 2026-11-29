@@ -657,7 +657,7 @@ function ForecastPanel({
   // que un promedio de cinco cierres no tiene.
   const plazo = (semanas: number) =>
     semanas > 52
-      ? tx("{{v0}} años", { v0: decimal(semanas / 52, 1) })
+      ? tx("{{v0}} años", { v0: decimal(semanas / 52, 2) })
       : semanas === 1
         ? tx("{{v0}} semana", { v0: semanas })
         : tx("{{v0}} semanas", { v0: semanas });
@@ -763,7 +763,7 @@ function ForecastPanel({
           hint={
             `${deltaAbs >= 0 ? "+" : ""}${dinero(deltaAbs)} ` +
             tx("({{v0}}%) · sin compraventa", {
-              v0: `${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(0)}`,
+              v0: `${deltaPct >= 0 ? "+" : ""}${deltaPct.toFixed(2)}`,
             })
           }
           tone={deltaAbs >= 0 ? "positive" : "danger"}
@@ -772,7 +772,7 @@ function ForecastPanel({
           label={tx("Coincidencia entre escenarios")}
           value={
             modelsAgreePct != null
-              ? `${modelsAgreePct.toFixed(0)}%`
+              ? `${modelsAgreePct.toFixed(2)}%`
               : tx("no disponible")
           }
           hint={

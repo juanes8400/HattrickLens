@@ -101,7 +101,7 @@ def _provisional(
             razon = f"{age_years} años, en el tramo de mayor factor de edad. {espera}"
         else:
             razon = (
-                f"{age_years} años y percentil {squad_percentile:.0f} en su habilidad "
+                f"{age_years} años y percentil {squad_percentile:.2f} en su habilidad "
                 f"dominante dentro de la plantilla activa. {espera}"
             )
         return CareerStage(
@@ -187,7 +187,7 @@ def classify_career_stage(
                 label="En su pico",
                 rationale=(
                     f"{age_years} años (factor de edad {af:.2f}, cerca del máximo real) y "
-                    f"percentil {squad_percentile:.0f} en su habilidad dominante dentro de "
+                    f"percentil {squad_percentile:.2f} en su habilidad dominante dentro de "
                     "la plantilla activa."
                 ),
                 confidence="alta",
@@ -198,7 +198,7 @@ def classify_career_stage(
                 stage="rotacion",
                 label="Pieza de rotación",
                 rationale=(
-                    f"Edad óptima ({age_years} años) pero percentil {squad_percentile:.0f} "
+                    f"Edad óptima ({age_years} años) pero percentil {squad_percentile:.2f} "
                     "en su habilidad dominante, por debajo de la mayoría de la plantilla "
                     "activa."
                 ),

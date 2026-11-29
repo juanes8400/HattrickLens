@@ -68,25 +68,28 @@ export const ordinal = (v: number | string) => {
 // veía «207890 ▼ 177190 (-30.700)»: el delta con separador y los extremos sin
 // él, en el mismo renglón (2026-09-04).
 export const cifra = (v: string | number | boolean | null | undefined) =>
-  typeof v === "number" && Number.isInteger(v) ? number(v) : String(v ?? "");
+  typeof v === "number"
+    ? Number.isInteger(v)
+      ? number(v)
+      : v.toFixed(2)
+    : String(v ?? "");
 
 export const money = (v: number, currency = "") =>
   `${number(v)}${currency ? ` ${currency}` : ""}`;
 
 // Política numérica de Hattrick Lens (2026-08-14): los valores decimales usan
-// punto, nunca la coma dependiente del locale del navegador. La cantidad de
-// decimales la decide cada métrica; por ejemplo 3.5 semanas o 10.99 puntos.
-export const decimal = (v: number, digits = 1) => Number(v).toFixed(digits);
+// punto, nunca la coma dependiente del locale del navegador. Desde la 8.14.0
+// (regla del usuario: «dos decimales en toda la app a menos que sea número
+// entero por naturaleza»), dos decimales: 3.50 semanas, 10.99 puntos.
+export const decimal = (v: number, digits = 2) => Number(v).toFixed(digits);
 
-// Para tooltips y métricas cuya precisión es variable: conserva como máximo
-// ``digits`` decimales, elimina ceros finales y jamás introduce coma decimal.
-export const metric = (v: number, digits = 3) => {
+// Para tooltips y métricas genéricas. Dos decimales, como en toda la app
+// (8.14.0, regla del usuario: «dos decimales en toda la app a menos que sea
+// número entero por naturaleza»); un valor entero se escribe entero.
+export const metric = (v: number, digits = 2) => {
   const value = Number(v);
   if (Number.isInteger(value)) return number(value);
-  return value
-    .toFixed(digits)
-    .replace(/(\.\d*?)0+$/, "$1")
-    .replace(/\.$/, "");
+  return value.toFixed(digits);
 };
 
 // La edad, UN formato para toda la aplicación (2026-09-13, pedido del
@@ -157,7 +160,7 @@ export const relative = (iso: string | null) => {
  *  Existia disperso como `toLocaleString("es", {...})`, que da coma decimal
  *  --exactamente lo que la politica de arriba prohibe-- y ademas mezclaba
  *  tres criterios de idioma distintos por la aplicacion (2026-08-31). */
-export const percent = (v: number, digits = 1) => `${decimal(v, digits)}%`;
+export const percent = (v: number, digits = 2) => `${decimal(v, digits)}%`;
 
 /** Cifras grandes abreviadas para los ejes: «2.4 M» en vez de «2400000».
  *  Sin `Intl`, que en espanol devuelve coma decimal. */
