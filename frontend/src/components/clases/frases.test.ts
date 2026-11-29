@@ -23,6 +23,7 @@ function jugador(cambios: Partial<JugadorDeClases> = {}): JugadorDeClases {
     htms: 1500,
     htms28: 1800,
     salary: 30000,
+    tsi: 100000,
     titularidad: "titular",
     rentabilidad: "estrellas",
     etapa: {

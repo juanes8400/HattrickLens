@@ -1143,7 +1143,7 @@
     "jugadores": {
       "tabla": "Table",
       "clasificacion": "Classification",
-      "salario": "Wage by group",
+      "salario": "Split by group",
       "evolucion": "Evolution",
       "mapas": "Maps"
     },

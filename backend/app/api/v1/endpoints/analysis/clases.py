@@ -130,6 +130,7 @@ async def _clases_de_jugador(session: AsyncSession, team_id: int) -> dict[str, A
                 "htms": j.htms,
                 "htms28": j.htms28,
                 "salary": j.salary,
+                "tsi": j.tsi,
                 "titularidad": j.titularidad,
                 "rentabilidad": j.rentabilidad,
                 "etapa": {
