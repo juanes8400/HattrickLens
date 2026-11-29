@@ -16,7 +16,7 @@ export const NAV = [
   { to: "/dashboard", label: "Dashboard", clave: "dashboard" },
   { to: "/club", label: "Club y cuerpo técnico", clave: "club" },
   // Jugadores es un módulo de cuatro pestañas desde la 8.0.0 (2026-11-26):
-  // Tabla, Clasificación, Salario por grupo y Evolución. Habilidades y
+  // Tabla, Clasificación, Reparto por grupo y Evolución. Habilidades y
   // Clasificación de jugadores dejaron de ser entradas propias; ver
   // `layouts/modulos`.
   { to: "/team", label: "Jugadores", clave: "jugadores" },

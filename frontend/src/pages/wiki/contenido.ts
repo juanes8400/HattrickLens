@@ -359,7 +359,7 @@ export const ARTICULOS: Articulo[] = [
     titulo: tx("Jugadores"),
     ruta: "/team",
     resumen: tx(
-      "Cada jugador uno a uno, en qué grupo cae y cómo cambia la plantilla semana a semana. Cuatro pestañas: Tabla, Clasificación, Salario por grupo y Evolución.",
+      "Cada jugador uno a uno, en qué grupo cae y cómo cambia la plantilla semana a semana. Cinco pestañas: Tabla, Clasificación, Reparto por grupo, Evolución y Mapas.",
     ),
     secciones: [
       {
@@ -444,10 +444,10 @@ export const ARTICULOS: Articulo[] = [
       },
       {
         pestana: "salario",
-        titulo: tx("A quién va el salario"),
+        titulo: tx("A quién va el salario y el TSI"),
         texto: [
           tx(
-            "El salario semanal de cada jugador, tal como lo da su ficha, sumado por grupo, con lo que pesa cada grupo sobre el total. Arriba se elige la clasificación que parte la plantilla: Rentabilidad deportiva, Titularidad, Etapa de carrera o una tuya. Es una suma, no un modelo.",
+            "El salario semanal o el TSI de cada jugador, tal como los da su ficha, sumados por grupo, con lo que pesa cada grupo sobre el total. Arriba se elige qué se reparte, Salario o TSI, y la clasificación que parte la plantilla: Rentabilidad deportiva, Titularidad, Etapa de carrera o una tuya. Es una suma, no un modelo.",
           ),
         ],
       },

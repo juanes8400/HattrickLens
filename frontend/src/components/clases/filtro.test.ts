@@ -22,6 +22,7 @@ function jugador(
     htms: 1000,
     htms28: 1000,
     salary: 1000,
+    tsi: 10000,
     titularidad: "titular",
     rentabilidad: "estrellas",
     etapa: {

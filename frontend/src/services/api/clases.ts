@@ -36,6 +36,8 @@ export interface JugadorDeClases {
   htms28: number;
   /** Sueldo semanal, en la moneda del equipo (`currency`). */
   salary: number;
+  /** TSI de su última foto; 0 si la ficha no lo trae. */
+  tsi: number;
   titularidad: Titularidad;
   rentabilidad: GrupoDeRentabilidad;
   etapa: {

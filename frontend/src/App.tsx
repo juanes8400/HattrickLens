@@ -58,9 +58,9 @@ const MapaDeLaPlantillaPage = diferida(
   () => import("./pages/MapaDeLaPlantillaPage"),
   "MapaDeLaPlantillaPage",
 );
-const SalarioPorGrupoPage = diferida(
-  () => import("./pages/SalarioPorGrupoPage"),
-  "SalarioPorGrupoPage",
+const RepartoPorGrupoPage = diferida(
+  () => import("./pages/RepartoPorGrupoPage"),
+  "RepartoPorGrupoPage",
 );
 const WikiPage = diferida(() => import("./pages/WikiPage"), "WikiPage");
 const GuiaPage = diferida(() => import("./pages/GuiaPage"), "GuiaPage");
@@ -264,7 +264,7 @@ export function App() {
             element={
               <ModuloDelMenu de="jugadores" activa="salario">
                 <Espera>
-                  <SalarioPorGrupoPage />
+                  <RepartoPorGrupoPage />
                 </Espera>
               </ModuloDelMenu>
             }

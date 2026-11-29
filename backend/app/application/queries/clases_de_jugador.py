@@ -59,6 +59,8 @@ class JugadorDeClases:
     htms28: int
     #: Sueldo semanal en la moneda del equipo.
     salary: int
+    #: TSI de su última foto (2026-11-28: «Reparto por grupo» lo suma).
+    tsi: int
     titularidad: str
     rentabilidad: str
     etapa: EtapaDelJugador
@@ -258,6 +260,7 @@ class ClasesDeJugadorQueryService:
                     htms=valores[pid][0],
                     htms28=valores[pid][1],
                     salary=sueldos[pid],
+                    tsi=snap.tsi or 0,
                     titularidad=reparto.titularidad[pid],
                     rentabilidad=corte.grupos[pid] if corte else "",
                     etapa=EtapaDelJugador(
