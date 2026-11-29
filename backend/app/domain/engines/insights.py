@@ -194,7 +194,7 @@ def inefficient_training(
             title=f"{len(caros)} jugador(es) caros de entrenar",
             detail=(
                 f"{peor['name']} tiene {peor['age_years']} años y necesita "
-                f"{peor['weeks_to_pop']:.1f} semanas por nivel. Un jugador de 20 tarda ~7,5."
+                f"{peor['weeks_to_pop']:.2f} semanas por nivel. Un jugador de 20 tarda ~7,5."
             ),
             action=(
                 "Compara sus semanas con las de los jóvenes: la fórmula pública "
@@ -401,7 +401,7 @@ def arena_expansion_opportunity(
             severity=Severity.OPPORTUNITY,
             title="Ampliar el estadio compensaría",
             detail=(
-                f"{best['label']}: se amortizaría en ~{best['paybackSeasons']:.1f} temporadas, "
+                f"{best['label']}: se amortizaría en ~{best['paybackSeasons']:.2f} temporadas, "
                 f"con un neto de {thousands(best['netPerSeason'])} {currency}/temporada."
             ),
             action="Revisa el simulador de ampliación para ver el resto de opciones.",
@@ -957,7 +957,7 @@ def stale_data(
             key="sync.stale",
             severity=Severity.INFO,
             title="Tus datos tienen más de un día",
-            detail=f"Última sincronización hace {hours_since_sync:.0f} horas.",
+            detail=f"Última sincronización hace {hours_since_sync:.2f} horas.",
             action="Pulsa Sincronizar para traer lo último desde Hattrick.",
             module="general",
             huella=f"sync.stale|{synced_at.isoformat()}" if synced_at else None,
@@ -1064,7 +1064,7 @@ def entrenamiento_a_posteriori(
     if actual_pct is not None and mejor_pct <= actual_pct:
         return []
     actual_txt = (
-        f"{actual}, {actual_pct * 100:.1f}%" if actual and actual_pct is not None else "sin dato"
+        f"{actual}, {actual_pct * 100:.2f}%" if actual and actual_pct is not None else "sin dato"
     )
     return [
         Insight(
@@ -1072,7 +1072,7 @@ def entrenamiento_a_posteriori(
             severity=Severity.OPPORTUNITY,
             title=f"Con lo jugado esta semana, {mejor} aprovecha más",
             detail=(
-                f"Entrenamiento actual: {actual_txt}. Con {mejor}: {mejor_pct * 100:.1f}%. "
+                f"Entrenamiento actual: {actual_txt}. Con {mejor}: {mejor_pct * 100:.2f}%. "
                 "Todavía puedes cambiarlo antes de que se aplique el entrenamiento."
             ),
             action="Compara todos los entrenamientos en A posteriori.",

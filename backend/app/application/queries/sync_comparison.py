@@ -1501,7 +1501,7 @@ async def _movimientos_de_valor(
             "before": mv.antes,
             "after": mv.ahora,
             "delta": mv.diferencia,
-            "percent": round(mv.porcentaje, 1) if mv.porcentaje is not None else None,
+            "percent": round(mv.porcentaje, 2) if mv.porcentaje is not None else None,
             "nBefore": mv.n_antes,
             "nAfter": mv.n_ahora,
             "from": mv.desde.isoformat(),

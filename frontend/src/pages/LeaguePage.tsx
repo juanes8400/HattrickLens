@@ -318,14 +318,14 @@ export function LeaguePage() {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
               <Kpi
                 label={tx("Posición esperada")}
-                value={own.expectedPosition.toFixed(1)}
+                value={own.expectedPosition.toFixed(2)}
                 hint={tx("más probable: {{v0}}", {
                   v0: ordinal(own.mostLikelyPosition),
                 })}
               />
               <Kpi
                 label={tx("Probabilidad de terminar 1º")}
-                value={`${(own.titleProbability * 100).toFixed(0)}%`}
+                value={`${(own.titleProbability * 100).toFixed(2)}%`}
                 hint={
                   data.isTopDivision
                     ? tx("ya estás en primera división")
@@ -337,12 +337,12 @@ export function LeaguePage() {
               />
               <Kpi
                 label={tx("Probabilidad de Top 4")}
-                value={`${((own.titleProbability + own.secondToFourthProbability) * 100).toFixed(0)}%`}
+                value={`${((own.titleProbability + own.secondToFourthProbability) * 100).toFixed(2)}%`}
                 hint={tx("1º-4º combinados")}
               />
               <Kpi
                 label={tx("Puntos finales esperados")}
-                value={own.expectedPoints.toFixed(1)}
+                value={own.expectedPoints.toFixed(2)}
                 hint={tx("hoy: {{v0}}", { v0: own.currentPoints })}
               />
             </div>
@@ -385,17 +385,17 @@ export function LeaguePage() {
                   {data.change.ownTitleAfter >= data.change.ownTitleBefore
                     ? tx("subes")
                     : tx("caes")}{" "}
-                  {tx("de")} {(data.change.ownTitleBefore * 100).toFixed(1)}
-                  {tx("% a")} {(data.change.ownTitleAfter * 100).toFixed(1)}
+                  {tx("de")} {(data.change.ownTitleBefore * 100).toFixed(2)}
+                  {tx("% a")} {(data.change.ownTitleAfter * 100).toFixed(2)}
                   {tx("% de ser campeón.")}
                   {data.change.biggestGainer && (
                     <>
                       {" "}
                       {tx("Quien más ganó fue")} {data.change.biggestGainer}
                       {tx(", de")}{" "}
-                      {(data.change.biggestGainerBefore * 100).toFixed(1)}
+                      {(data.change.biggestGainerBefore * 100).toFixed(2)}
                       {tx("% a")}{" "}
-                      {(data.change.biggestGainerAfter * 100).toFixed(1)}%.
+                      {(data.change.biggestGainerAfter * 100).toFixed(2)}%.
                     </>
                   )}
                 </FranjaDeCambio>
@@ -421,7 +421,7 @@ export function LeaguePage() {
                       if (!item) return "";
                       return tx("{{v0}} puesto: {{v1}}%", {
                         v0: ordinal(String(item.name)),
-                        v1: Number(item.value).toFixed(1),
+                        v1: Number(item.value).toFixed(2),
                       });
                     },
                   },
@@ -1061,7 +1061,7 @@ function barrasConCambio(
       label: {
         show: true,
         position: "top",
-        formatter: `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(1)}%`,
+        formatter: `${d > 0 ? "▲" : "▼"} ${Math.abs(d).toFixed(2)}%`,
         color: colores.neutro ?? (d > 0 ? colores.sube : colores.baja),
         fontSize: 14,
         fontWeight: 500,
@@ -1136,7 +1136,7 @@ function BestWorstPanel({ data }: { data: League }) {
           {cambioEnLimites.sube !== null && (
             <>
               {tx("acabar")} {cambioEnLimites.sube}
-              {tx("º sube")} {cambioEnLimites.subeCuanto.toFixed(1)}{" "}
+              {tx("º sube")} {cambioEnLimites.subeCuanto.toFixed(2)}{" "}
               {tx("puntos")}
             </>
           )}
@@ -1146,7 +1146,7 @@ function BestWorstPanel({ data }: { data: League }) {
           {cambioEnLimites.baja !== null && (
             <>
               {tx("acabar")} {cambioEnLimites.baja}
-              {tx("º baja")} {cambioEnLimites.bajaCuanto.toFixed(1)}
+              {tx("º baja")} {cambioEnLimites.bajaCuanto.toFixed(2)}
             </>
           )}
           {tx(". El mejor caso no se mueve.")}
@@ -1172,7 +1172,7 @@ function BestWorstPanel({ data }: { data: League }) {
               return items
                 .map(
                   (it) =>
-                    `${it.seriesName} · ${it.name}º: ${Number(it.value).toFixed(1)}%`,
+                    `${it.seriesName} · ${it.name}º: ${Number(it.value).toFixed(2)}%`,
                 )
                 .join("<br/>");
             },
@@ -1243,7 +1243,7 @@ function groupProbability(
 }
 
 function OutlookTable({ data }: { data: League }) {
-  const pct = (v: number) => `${(v * 100).toFixed(1)}%`;
+  const pct = (v: number) => `${(v * 100).toFixed(2)}%`;
   const columns: Column<OutlookRow>[] = [
     {
       key: "now",
@@ -1274,7 +1274,7 @@ function OutlookTable({ data }: { data: League }) {
       align: "right",
       value: (r) => r.expectedPosition,
       render: (r) => (
-        <span className="tabular-nums">{r.expectedPosition.toFixed(1)}</span>
+        <span className="tabular-nums">{r.expectedPosition.toFixed(2)}</span>
       ),
     },
     {
@@ -1283,7 +1283,7 @@ function OutlookTable({ data }: { data: League }) {
       align: "right",
       value: (r) => r.expectedPoints,
       render: (r) => (
-        <span className="tabular-nums">{r.expectedPoints.toFixed(1)}</span>
+        <span className="tabular-nums">{r.expectedPoints.toFixed(2)}</span>
       ),
     },
     {
@@ -1739,7 +1739,7 @@ function TeamOfTheWeekPanel() {
                     {player.teamName}
                   </div>
                   <div className="text-[10px] font-medium text-amber-300">
-                    ★ {player.ratingStars.toFixed(1)}
+                    ★ {player.ratingStars.toFixed(2)}
                   </div>
                 </div>
               )}

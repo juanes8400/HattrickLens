@@ -351,7 +351,7 @@ def analyse_side_rotation(match_ratings: list[dict[str, Any]]) -> SideRotation |
     }
     strong_side = max(avg, key=lambda s: avg[s])
     dominant_count = best_side_per_match.count(strong_side)
-    dominant_pct = round(100 * dominant_count / n, 1)
+    dominant_pct = round(100 * dominant_count / n, 2)
     rotates = dominant_count < (n * 0.6)  # domina en menos del 60% de los partidos vistos
 
     por_partido = [
@@ -367,12 +367,12 @@ def analyse_side_rotation(match_ratings: list[dict[str, Any]]) -> SideRotation |
     ]
 
     return SideRotation(
-        attack_left_avg=round(avg["izquierda"], 1),
-        attack_central_avg=round(avg["centro"], 1),
-        attack_right_avg=round(avg["derecha"], 1),
-        attack_left_std=round(std["izquierda"], 1),
-        attack_central_std=round(std["centro"], 1),
-        attack_right_std=round(std["derecha"], 1),
+        attack_left_avg=round(avg["izquierda"], 2),
+        attack_central_avg=round(avg["centro"], 2),
+        attack_right_avg=round(avg["derecha"], 2),
+        attack_left_std=round(std["izquierda"], 2),
+        attack_central_std=round(std["centro"], 2),
+        attack_right_std=round(std["derecha"], 2),
         strong_side=strong_side,
         dominant_pct=dominant_pct,
         dominant_side_by_match=best_side_per_match,
@@ -433,14 +433,14 @@ def analyse_defense_rotation(match_ratings: list[dict[str, Any]]) -> DefenseRota
     weak_side = min(avg, key=lambda lado: avg[lado])
     veces = peor_por_partido.count(weak_side)
     return DefenseRotation(
-        defense_left_avg=round(avg["izquierda"], 1),
-        defense_central_avg=round(avg["centro"], 1),
-        defense_right_avg=round(avg["derecha"], 1),
-        defense_left_std=round(std["izquierda"], 1),
-        defense_central_std=round(std["centro"], 1),
-        defense_right_std=round(std["derecha"], 1),
+        defense_left_avg=round(avg["izquierda"], 2),
+        defense_central_avg=round(avg["centro"], 2),
+        defense_right_avg=round(avg["derecha"], 2),
+        defense_left_std=round(std["izquierda"], 2),
+        defense_central_std=round(std["centro"], 2),
+        defense_right_std=round(std["derecha"], 2),
         weak_side=weak_side,
-        weak_pct=round(100 * veces / n, 1),
+        weak_pct=round(100 * veces / n, 2),
         defense_by_match=[
             DefenseByMatch(
                 label=str(m.get("opponent") or m.get("match_date", ""))[:24],
@@ -574,7 +574,7 @@ def resumir_ratings(
                 for c in del_carril:
                     valores[c] = techo
         return valores
-    return {clave: round(sum(vals) / len(vals), 1) for clave, vals in presentes.items()}
+    return {clave: round(sum(vals) / len(vals), 2) for clave, vals in presentes.items()}
 
 
 def pitch_zone_values(
@@ -688,7 +688,7 @@ def _frequencies(codes: list[int], name_fn: Any) -> list[TacticFrequency]:
         counts[c] = counts.get(c, 0) + 1
     total = len(codes)
     out = [
-        TacticFrequency(code=c, label=name_fn(c), count=cnt, pct=round(100 * cnt / total, 1))
+        TacticFrequency(code=c, label=name_fn(c), count=cnt, pct=round(100 * cnt / total, 2))
         for c, cnt in counts.items()
     ]
     return sorted(out, key=lambda f: -f.count)
@@ -703,7 +703,7 @@ def _formation_frequencies(formations: list[str]) -> list[FormationFrequency]:
         counts[f] = counts.get(f, 0) + 1
     total = len(real)
     out = [
-        FormationFrequency(formation=f, count=cnt, pct=round(100 * cnt / total, 1))
+        FormationFrequency(formation=f, count=cnt, pct=round(100 * cnt / total, 2))
         for f, cnt in counts.items()
     ]
     return sorted(out, key=lambda f: -f.count)
@@ -729,7 +729,7 @@ def summarise_tactics(
         return None
 
     tactics = _frequencies(tactic_types, tactic_type_name)
-    avg_tactic_skill = round(sum(tactic_skills) / len(tactic_skills), 1) if tactic_skills else None
+    avg_tactic_skill = round(sum(tactic_skills) / len(tactic_skills), 2) if tactic_skills else None
     formation_freq = _formation_frequencies(formations)
 
     return TacticHistory(

@@ -94,8 +94,8 @@ def test_pases_repetido_publica_100_mas_33_3(monkeypatch: pytest.MonkeyPatch) ->
     assert result["combinedFactor"] == pytest.approx(4 / 3)
     assignment = result["assignments"][0]
     assert assignment["racionPrincipal"] == 100
-    assert assignment["racionSecundaria"] == pytest.approx(33.3)
-    assert assignment["secondaryLines"][0]["rate"] == pytest.approx(33.3)
+    assert assignment["racionSecundaria"] == pytest.approx(33.33)
+    assert assignment["secondaryLines"][0]["rate"] == pytest.approx(33.33)
     assert assignment["secondaryLines"][0]["penalty"] == pytest.approx(1 / 3, abs=0.0001)
 
 
@@ -108,7 +108,7 @@ def test_individual_repetido_aplica_un_tercio_a_cada_salida(
     lines = result["assignments"][0]["secondaryLines"]
     assert lines
     assert all(line["penalty"] == pytest.approx(1 / 3, abs=0.0001) for line in lines)
-    assert all(line["rate"] == pytest.approx(round(line["base"] / 3, 1)) for line in lines)
+    assert all(line["rate"] == pytest.approx(line["base"] / 3, abs=0.01) for line in lines)
 
 
 def test_lateral_mas_individual_no_castiga_la_salida_lateral_como_repetida(
@@ -121,7 +121,7 @@ def test_lateral_mas_individual_no_castiga_la_salida_lateral_como_repetida(
     winger = next(a for a in result["assignments"] if a["puesto"] == "winger")
     lateral = next(line for line in winger["secondaryLines"] if line["skill"] == "winger")
     assert lateral["base"] == 42.5
-    assert lateral["rate"] == pytest.approx(28.3)
+    assert lateral["rate"] == pytest.approx(28.33)
     assert lateral["penalty"] == pytest.approx(2 / 3, abs=0.0001)
 
 
@@ -134,5 +134,5 @@ def test_dos_entrenamientos_distintos_de_pases_conservan_dos_tercios(
     assert result["secondaryFactor"] == pytest.approx(2 / 3)
     midfielder = next(a for a in result["assignments"] if a["puesto"] == "inner_midfield")
     assert midfielder["racionPrincipal"] == 100
-    assert midfielder["racionSecundaria"] == pytest.approx(53.3)
+    assert midfielder["racionSecundaria"] == pytest.approx(53.33)
 

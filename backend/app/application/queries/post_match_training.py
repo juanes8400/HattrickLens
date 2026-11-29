@@ -768,7 +768,7 @@ class PostMatchTrainingService:
                     "htPlayerId": p["ht_player_id"],
                     "name": p["name"],
                     "exposure": round(exposure, 3),
-                    "equivalentMinutes": round(equivalent_minutes, 1),
+                    "equivalentMinutes": round(equivalent_minutes, 2),
                     "currentLevel": level,
                     "weeksToPop": speed.weeks_to_next_level if speed is not None else None,
                 }
@@ -787,7 +787,7 @@ class PostMatchTrainingService:
             f"+{value:.2f} de aporte posicional por semana, sumando la plantilla",
             f"{trained_count} jugadores reciben entrenamiento",
             f"{sum(1 for t in trainees if t['exposure'] >= 0.99)} con exposición full",
-            f"{round(total_equivalent_minutes, 1)} minutos equivalentes",
+            f"{round(total_equivalent_minutes, 2)} minutos equivalentes",
         ]
         if pops_soon:
             rationale.append(f"{pops_soon} posible(s) subida(s) en <= 3 semanas")
@@ -802,7 +802,7 @@ class PostMatchTrainingService:
             "trainedPlayers": trained_count,
             "fullTrainingPlayers": sum(1 for t in trainees if t["exposure"] >= 0.99),
             "partialTrainingPlayers": sum(1 for t in trainees if 0 < t["exposure"] < 0.99),
-            "equivalentMinutes": round(total_equivalent_minutes, 1),
+            "equivalentMinutes": round(total_equivalent_minutes, 2),
             "averageExposure": round(total_exposure / trained_count, 3) if trained_count else 0.0,
             "popsSoon": pops_soon,
             "topTrainees": trainees[:8],

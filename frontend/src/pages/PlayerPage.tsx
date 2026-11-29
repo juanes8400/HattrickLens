@@ -516,7 +516,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                   </span>
                   <span>
                     {tx("Factor de edad:")}{" "}
-                    {Number(data.careerStage.signals.ageFactor).toFixed(3)}
+                    {Number(data.careerStage.signals.ageFactor).toFixed(2)}
                   </span>
                   {data.careerStage.signals.squadPercentile != null && (
                     <span>
@@ -722,7 +722,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                       </dt>
                       <dd className="text-right">
                         {data.lastMatch
-                          ? `${data.lastMatch.position} · ${data.lastMatch.rating?.toFixed(1) ?? "-"}`
+                          ? `${data.lastMatch.position} · ${data.lastMatch.rating?.toFixed(2) ?? "-"}`
                           : tx("sin detalle")}
                       </dd>
                     </div>
@@ -1454,7 +1454,7 @@ function ExPlayerDashboard({ data }: { data: ExPlayerDetail }) {
               />
               <Kpi
                 label="ROI"
-                value={row.roiPct !== "?" ? `${row.roiPct.toFixed(1)}%` : "?"}
+                value={row.roiPct !== "?" ? `${row.roiPct.toFixed(2)}%` : "?"}
                 tone={
                   row.roiPct === "?"
                     ? undefined

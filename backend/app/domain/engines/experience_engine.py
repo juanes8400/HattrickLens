@@ -231,7 +231,7 @@ def matches_to_next_level(
     value = cfg["match_points"].get(match_type, 0.0)
     if value <= 0:
         return float("inf")
-    return float(round(progress(matches).remaining_points / value, 1))
+    return float(round(progress(matches).remaining_points / value, 2))
 
 
 def weeks_to_next_level(
@@ -240,7 +240,7 @@ def weeks_to_next_level(
 ) -> float:
     if league_matches_per_week <= 0:
         return float("inf")
-    return round(matches_to_next_level(matches, "league") / league_matches_per_week, 1)
+    return round(matches_to_next_level(matches, "league") / league_matches_per_week, 2)
 
 
 def model_info(measurement: Measurement | None = None) -> dict[str, Any]:

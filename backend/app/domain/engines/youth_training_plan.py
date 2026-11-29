@@ -752,7 +752,7 @@ def youth_training_plan(
     factor = factor_secundario(principal, secundaria)
 
     def _rebajado(racion: int) -> float:
-        return round(racion * factor, 1)
+        return round(racion * factor, 2)
 
     plan = PlanDeEntrenamiento(principal=principal, secundaria=secundaria)
     ya_puestos: set[str] = set()

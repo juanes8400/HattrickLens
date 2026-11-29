@@ -253,7 +253,7 @@ def test_por_debajo_de_su_media() -> None:
             "htPlayerId": 990_001,
             "nombre": "Juan 990001",
             "estrellas": 2.5,
-            "media": 4.2,
+            "media": 4.17,
             "partidos": 3,
         }
     ]

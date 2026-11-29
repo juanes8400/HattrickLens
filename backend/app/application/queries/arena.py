@@ -249,7 +249,7 @@ class ArenaQueryService:
         capacity_total = last.capacity_total or 0
 
         def ocupacion(vendido: int) -> float:
-            return round(vendido / capacity_total * 100, 1) if capacity_total else 0.0
+            return round(vendido / capacity_total * 100, 2) if capacity_total else 0.0
 
         matches = [
             MatchRow(
@@ -320,7 +320,7 @@ class ArenaQueryService:
             currency=team.currency_name or "",
             capacity_total=capacity_total,
             matches_analysed=len(rows),
-            avg_occupancy=round(observed_fill * 100, 1),
+            avg_occupancy=round(observed_fill * 100, 2),
             total_revenue=total_revenue,
             matches=matches,
             expansion_options=options,

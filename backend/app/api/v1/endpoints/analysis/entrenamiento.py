@@ -90,7 +90,7 @@ async def training_forecast(
                 "htPlayerId": p["ht_player_id"],
                 "age": f"{p['age_years']}.{p['age_days']}",
                 "currentLevel": p["skills"].get(skill, 0),
-                "weeksToPop": round(speed.weeks_to_next_level, 1),
+                "weeksToPop": round(speed.weeks_to_next_level, 2),
             }
         )
     out.sort(key=lambda x: x["weeksToPop"])

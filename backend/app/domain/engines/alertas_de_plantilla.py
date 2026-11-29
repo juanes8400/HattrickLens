@@ -253,7 +253,7 @@ def titular_sin_experiencia(titulares: Sequence[Titular]) -> list[Insight]:
             key=f"player.inexperienced_starter.{t.ht_player_id}",
             severity=Severity.WARNING,
             title=f"{t.name} es titular con poca experiencia",
-            detail=f"Tiene {t.experiencia} y la media de los titulares es {media:.1f}.",
+            detail=f"Tiene {t.experiencia} y la media de los titulares es {media:.2f}.",
             action="Dale minutos en amistosos o tenlo en cuenta en partidos importantes.",
             module="alineación",
             evidence={"ht_player_id": t.ht_player_id},

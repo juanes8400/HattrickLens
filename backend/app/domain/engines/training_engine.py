@@ -151,7 +151,7 @@ def training_efficiency_pct(
         * assistant_factor(assistant_level_sum)
         * max(intensity / 100 * (1 - stamina_share / 100), 0.0)
     )
-    return round(100 * actual / techo, 1) if techo > 0 else 0.0
+    return round(100 * actual / techo, 2) if techo > 0 else 0.0
 
 
 def training_mode(skill: str, training_type: int | None = None) -> str:

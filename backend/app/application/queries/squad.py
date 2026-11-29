@@ -384,8 +384,8 @@ class SquadQueryService:
             )
             if count
             else 0,
-            average_form=round(sum(player.form for player in players) / count, 1) if count else 0,
-            average_experience=round(sum(player.experience for player in players) / count, 1)
+            average_form=round(sum(player.form for player in players) / count, 2) if count else 0,
+            average_experience=round(sum(player.experience for player in players) / count, 2)
             if count
             else 0,
             average_tsi=round(total_tsi / count) if count else 0,

@@ -176,7 +176,7 @@ def promesa_estancada(atrasos: Sequence[Atraso]) -> list[Insight]:
             title=f"{a.name} no sube {SKILL_LABELS[a.skill]} cuando tocaba",
             detail=(
                 f"Lleva {a.semanas_desde_la_subida} semanas desde su última subida y la "
-                f"previsión de Entrenamiento era de {a.semanas_previstas:.0f}."
+                f"previsión de Entrenamiento era de {a.semanas_previstas:.2f}."
             ),
             action=(
                 "Comprueba en Entrenamiento que juega en un puesto que recibe ese entrenamiento."
@@ -344,7 +344,7 @@ def el_grupo_cae(series: Sequence[SerieDeGrupo]) -> list[Insight]:
                         f"{SEMANAS_DEL_GRUPO_QUE_CAE} semanas seguidas"
                     ),
                     detail=(
-                        f"La media pasó de {valores[0]:.1f} a {valores[-1]:.1f}, con los mismos "
+                        f"La media pasó de {valores[0]:.2f} a {valores[-1]:.2f}, con los mismos "
                         f"{conteos[0]} jugadores dentro."
                     ),
                     action="Míralo en Habilidades con «Mirar a» ese grupo.",

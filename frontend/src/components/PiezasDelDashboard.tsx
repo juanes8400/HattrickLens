@@ -126,7 +126,7 @@ export function TrainingPanel({
               className="tabular-nums text-2xl font-semibold"
               style={{ color: tono }}
             >
-              {decimal(pct, 1)}%
+              {decimal(pct, 2)}%
             </span>
           </div>
           <div className="mt-1 h-2 overflow-hidden rounded bg-[var(--surface-2)]">
@@ -184,7 +184,7 @@ export function TrainingPanel({
               {training.trainedAvgAge != null ? (
                 <>
                   {t("entrenamiento.anios", "{{edad}} años", {
-                    edad: decimal(training.trainedAvgAge, 1),
+                    edad: decimal(training.trainedAvgAge, 2),
                   })}{" "}
                   <span className="text-xs text-[var(--muted)]">
                     ·{" "}

@@ -14,10 +14,15 @@ export const COLOR: Record<SkillsTone, string> = {
   ok: "var(--positive)",
 };
 
-/** «+82%», «−12%», «0%»: la ventaja sobre el mejor rival del sector. */
+/** «+82.00%», «−12.35%», «0.00%»: la ventaja sobre el mejor rival del sector. */
 export function ventaja(pct: number) {
-  const n = Math.round(pct);
-  return n > 0 ? `+${n}%` : n < 0 ? `−${Math.abs(n)}%` : "0%";
+  const n = Math.round(pct * 100) / 100;
+  const cifra = (v: number) => v.toFixed(2);
+  return n > 0
+    ? `+${cifra(n)}%`
+    : n < 0
+      ? `−${cifra(Math.abs(n))}%`
+      : `${cifra(0)}%`;
 }
 
 /** 16,8 · 211: con coma decimal y sin ceros sobrantes (en español; cada
@@ -25,7 +30,10 @@ export function ventaja(pct: number) {
 export function decimal(n: number | undefined) {
   // Tolera un dato guardado en el navegador con la forma de antes: la página
   // no puede romperse porque llegue un campo que todavía no existía.
-  return (n ?? 0).toLocaleString(i18n.language, { maximumFractionDigits: 1 });
+  return (n ?? 0).toLocaleString(i18n.language, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 /** «Defensa» como SECTOR es Defence, y como habilidad es Defending: cada

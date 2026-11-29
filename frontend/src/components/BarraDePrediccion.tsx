@@ -67,12 +67,12 @@ export function BarraDePrediccion({
             key={b.label}
             className="flex items-center justify-center text-[10px] font-medium text-white"
             style={{ width: `${b.value * 100}%`, background: b.color }}
-            title={`${b.label}: ${(b.value * 100).toFixed(1)}%`}
+            title={`${b.label}: ${(b.value * 100).toFixed(2)}%`}
           >
             {/* Por debajo del 12 % el número no cabe dentro del tramo y sale
                 cortado o encima del de al lado; la leyenda de abajo lo dice
                 igual, así que aquí se calla. */}
-            {b.value > 0.12 ? `${(b.value * 100).toFixed(0)}%` : ""}
+            {b.value > 0.12 ? `${(b.value * 100).toFixed(2)}%` : ""}
           </div>
         ))}
       </div>
@@ -96,7 +96,7 @@ export function BarraDePrediccion({
                 </span>
               )}
             </span>
-            <b className="tabular-nums">{(b.value * 100).toFixed(0)}%</b>
+            <b className="tabular-nums">{(b.value * 100).toFixed(2)}%</b>
           </span>
         ))}
       </div>

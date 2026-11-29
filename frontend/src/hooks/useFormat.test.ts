@@ -4,6 +4,7 @@ import {
   compact,
   dateTime,
   decimal,
+  metric,
   number,
   percent,
 } from "./useFormat";
@@ -25,9 +26,17 @@ describe("la política de formato", () => {
   });
 
   it("los decimales van con PUNTO, no con coma", () => {
-    expect(decimal(3.5)).toBe("3.5");
-    expect(percent(12.34)).toBe("12.3%");
-    expect(compact(2_400_000)).toBe("2.4 M");
+    expect(decimal(3.5)).toBe("3.50");
+    expect(percent(12.345)).toBe("12.35%");
+    expect(compact(2_400_000)).toBe("2.40 M");
+  });
+
+  it("dos decimales por defecto, salvo lo entero por naturaleza (8.14.0)", () => {
+    expect(decimal(7)).toBe("7.00");
+    expect(percent(50)).toBe("50.00%");
+    expect(metric(0.4567)).toBe("0.46");
+    // Un conteo es entero: `metric` no le inventa decimales.
+    expect(metric(12)).toBe("12");
   });
 
   it("ningún formateador devuelve una coma", () => {
@@ -75,8 +84,9 @@ describe("cifra", () => {
     expect(cifra(true)).toBe("true");
   });
 
-  it("no toca los decimales, que se redondearían", () => {
-    expect(cifra(12.5)).toBe("12.5");
+  it("los decimales, a dos (8.14.0)", () => {
+    expect(cifra(12.5)).toBe("12.50");
+    expect(cifra(7.125)).toBe("7.13");
   });
 
   it("una cifra que falta no revienta", () => {

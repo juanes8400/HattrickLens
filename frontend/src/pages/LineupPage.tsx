@@ -691,13 +691,13 @@ export function LineupPage() {
                     <tr key={r.spirit}>
                       <td className="px-4 py-2">{r.spirit}</td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {(r.pic * 100).toFixed(0)}%
+                        {(r.pic * 100).toFixed(2)}%
                       </td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {(r.normal * 100).toFixed(0)}%
+                        {(r.normal * 100).toFixed(2)}%
                       </td>
                       <td className="px-4 py-2 text-right tabular-nums">
-                        {(r.mots * 100).toFixed(0)}%
+                        {(r.mots * 100).toFixed(2)}%
                       </td>
                     </tr>
                   ))}
@@ -725,14 +725,14 @@ export function LineupPage() {
             >
               <div className="text-xs text-[var(--muted)]">{s.label}</div>
               <div className="mt-1 text-xl font-semibold tabular-nums text-[var(--accent)]">
-                {s.value.toFixed(1)}
+                {s.value.toFixed(2)}
               </div>
               <div className="mt-2 space-y-0.5 text-[11px] text-[var(--muted)]">
                 {s.topContributors.map((c) => (
                   <div key={c.player} className="truncate">
                     {c.player}{" "}
                     <span className="tabular-nums">
-                      ({c.amount.toFixed(1)})
+                      ({c.amount.toFixed(2)})
                     </span>
                   </div>
                 ))}
@@ -833,7 +833,7 @@ function HindsightPanel({ data }: { data: LineupHindsight }) {
                             : "tabular-nums font-semibold"
                       }
                     >
-                      {p.rating.toFixed(1)}
+                      {p.rating.toFixed(2)}
                     </span>
                   )}
                   {p.alsoProposed && (

@@ -389,7 +389,7 @@ function LigaResumida() {
             </span>
             <span className="text-right tabular-nums">{s.points}</span>
             <span className="w-12 text-right tabular-nums">
-              {percent((tituloProb.get(s.htTeamId) ?? 0) * 100, 0)}
+              {percent((tituloProb.get(s.htTeamId) ?? 0) * 100, 2)}
             </span>
           </div>
         ))}
@@ -402,7 +402,7 @@ function LigaResumida() {
                   {
                     puntos: data.ownOutlook.expectedPoints.toLocaleString(
                       i18n.language,
-                      { maximumFractionDigits: 1 },
+                      { minimumFractionDigits: 2, maximumFractionDigits: 2 },
                     ),
                   },
                 )

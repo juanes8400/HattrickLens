@@ -69,8 +69,8 @@ function frasesDelPeso(a: MatchAutopsy): string[] {
         {
           v0: enLaFrase(peso.aFavor.sector),
           v1: enLaFrase(peso.aFavor.contra),
-          v2: percent(peso.aFavor.gana * 100, 0),
-          v3: percent(peso.aFavor.igualado * 100, 0),
+          v2: percent(peso.aFavor.gana * 100, 2),
+          v3: percent(peso.aFavor.igualado * 100, 2),
         },
       ),
     );
@@ -81,7 +81,7 @@ function frasesDelPeso(a: MatchAutopsy): string[] {
         {
           v0: enLaFrase(peso.enContra.sector),
           v1: enLaFrase(peso.enContra.contra),
-          v2: percent(peso.enContra.igualado * 100, 0),
+          v2: percent(peso.enContra.igualado * 100, 2),
         },
       ),
     );
@@ -167,7 +167,7 @@ function QuePaso({
             etiqueta={tx("Posesión")}
             valor={percent(
               (detalle.possession[0] + detalle.possession[1]) / 2,
-              0,
+              2,
             )}
           />
           <Cifra
@@ -176,9 +176,9 @@ function QuePaso({
           />
           <Cifra
             etiqueta={tx("Conversión")}
-            valor={`${percent(detalle.ownChances.conversion * 100, 0)} – ${percent(
+            valor={`${percent(detalle.ownChances.conversion * 100, 2)} – ${percent(
               detalle.opponentChances.conversion * 100,
-              0,
+              2,
             )}`}
           />
         </div>
@@ -193,8 +193,8 @@ function QuePaso({
               .map(
                 (f) =>
                   `${f.nombre} ${tx("{{v0}}★ (suele {{v1}}★)", {
-                    v0: decimal(f.estrellas, 1),
-                    v1: decimal(f.media, 1),
+                    v0: decimal(f.estrellas, 2),
+                    v1: decimal(f.media, 2),
                   })}`,
               )
               .join(" · ")}

@@ -55,12 +55,12 @@ class UsoDeModulo:
 
     @property
     def minutos(self) -> float:
-        return round(self.visible_ms / 60_000, 1)
+        return round(self.visible_ms / 60_000, 2)
 
     @property
     def media_por_visita_s(self) -> float:
         """Cuánto se queda la gente, de media, cada vez que entra."""
-        return round(self.visible_ms / self.visitas / 1000, 1) if self.visitas else 0.0
+        return round(self.visible_ms / self.visitas / 1000, 2) if self.visitas else 0.0
 
 
 @dataclass
@@ -138,11 +138,11 @@ def totales(eventos: list[Evento]) -> Totales:
         sesiones=len(ss),
         paginas=paginas,
         clics=clics,
-        minutos=round(visible / 60_000, 1),
+        minutos=round(visible / 60_000, 2),
         # La MEDIANA, no la media: una sola pestaña olvidada dispara la media y
         # deja de describir a nadie.
         duracion_media_s=_mediana(duraciones),
-        clics_por_sesion=round(clics / len(ss), 1) if ss else 0.0,
+        clics_por_sesion=round(clics / len(ss), 2) if ss else 0.0,
     )
 
 
@@ -202,7 +202,7 @@ class UsoDeUsuario:
 
     @property
     def minutos(self) -> float:
-        return round(self.visible_ms / 60_000, 1)
+        return round(self.visible_ms / 60_000, 2)
 
     @property
     def clics_por_pagina(self) -> float:
@@ -267,12 +267,12 @@ class Adopcion:
 
     @property
     def minutos(self) -> float:
-        return round(self.visible_ms / 60_000, 1)
+        return round(self.visible_ms / 60_000, 2)
 
     @property
     def visitas_por_usuario(self) -> float:
         """Cuánto VUELVE cada uno. Uno es «la abrió y ya»."""
-        return round(self.visitas / self.usuarios, 1) if self.usuarios else 0.0
+        return round(self.visitas / self.usuarios, 2) if self.usuarios else 0.0
 
     @property
     def clics_por_visita(self) -> float:
@@ -281,7 +281,7 @@ class Adopcion:
 
     def alcance(self, activos: int) -> float:
         """Qué parte de la gente activa la ha tocado, en tanto por ciento."""
-        return round(self.usuarios / activos * 100, 1) if activos else 0.0
+        return round(self.usuarios / activos * 100, 2) if activos else 0.0
 
 
 def adopcion(eventos: list[Evento]) -> list[Adopcion]:
@@ -340,7 +340,7 @@ class UsoDePais:
 
     @property
     def minutos(self) -> float:
-        return round(self.visible_ms / 60_000, 1)
+        return round(self.visible_ms / 60_000, 2)
 
 
 def por_pais(eventos: list[Evento], pais_de: dict[int, tuple[str, str]]) -> list[UsoDePais]:
@@ -457,7 +457,7 @@ class Tramo:
 
     @property
     def minutos(self) -> float:
-        return round(self.visible_ms / 60_000, 1)
+        return round(self.visible_ms / 60_000, 2)
 
 
 def en_el_tiempo(

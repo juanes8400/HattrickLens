@@ -295,7 +295,7 @@ def _avg(values: Any) -> float | None:
     """Promedio redondeado a 1 decimal, o `None` si no hay ni un valor
     nunca 0 disfrazado de medida."""
     vals = list(values)
-    return round(sum(vals) / len(vals), 1) if vals else None
+    return round(sum(vals) / len(vals), 2) if vals else None
 
 
 def _top_por_tsi(players: list[dict[str, Any]], n: int = 11) -> list[dict[str, Any]]:

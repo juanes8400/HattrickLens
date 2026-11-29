@@ -107,7 +107,7 @@ export function TsiHistogramPanel({
                   seriesName: string;
                   value: [number, number];
                 };
-                return `${item.seriesName}<br/>${item.value[0].toFixed(1)}`;
+                return `${item.seriesName}<br/>${item.value[0].toFixed(2)}`;
               },
             },
             series: [

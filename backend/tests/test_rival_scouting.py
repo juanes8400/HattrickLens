@@ -161,9 +161,9 @@ def test_detects_consistent_strong_side() -> None:
     assert out.dominant_pct == 100.0
     assert out.dominant_side_by_match == ["izquierda", "izquierda", "izquierda"]
     # las 3 series tienen la misma dispersión (±5 alrededor de su media)
-    assert out.attack_left_std == 4.1
-    assert out.attack_central_std == 4.1
-    assert out.attack_right_std == 4.1
+    assert out.attack_left_std == 4.08
+    assert out.attack_central_std == 4.08
+    assert out.attack_right_std == 4.08
 
 
 def test_detects_rotating_attack() -> None:
@@ -193,7 +193,7 @@ def test_summarise_tactics_counts_frequencies_and_picks_most_common() -> None:
     assert out.most_common_tactic.count == 3
     assert out.most_common_tactic.pct == 75.0
     # TacticSkill=0 es un valor real (partido sin táctica especial), no se filtra
-    assert out.avg_tactic_skill == 5.2  # (8+6+0+7)/4 = 5.25, redondeado a 1 decimal
+    assert out.avg_tactic_skill == 5.25  # (8+6+0+7)/4, a dos decimales
     assert out.most_common_formation is not None
     assert out.most_common_formation.formation == "4-4-2"
     assert out.most_common_formation.count == 3

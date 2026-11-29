@@ -26,7 +26,7 @@ export function PlayerDistributionPanel({
   xLabel,
   playerName,
   distribution: d,
-  formatValue = (v: number) => metric(v, 1),
+  formatValue = (v: number) => metric(v, 2),
 }: {
   title: string;
   meta?: string;

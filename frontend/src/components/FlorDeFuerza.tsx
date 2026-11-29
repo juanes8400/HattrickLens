@@ -252,7 +252,7 @@ export function FlorDeFuerza() {
     new Map(
       equipos.map((e) => [e.htTeamId, sect.get(e.htTeamId)?.[clave] ?? null]),
     );
-  const uno = (v: number) => decimal(v, 1);
+  const uno = (v: number) => decimal(v, 2);
 
   const petalos: Petalo[] = [
     {

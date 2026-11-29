@@ -184,7 +184,7 @@ class DashboardQueryService:
                     None if salarios_dos_semanas is None else local(salarios_dos_semanas)
                 ),
                 salary_share_pct=(
-                    round(salarios_dos_semanas / ingresos_dos_semanas * 100, 1)
+                    round(salarios_dos_semanas / ingresos_dos_semanas * 100, 2)
                     if salarios_dos_semanas is not None
                     and ingresos_dos_semanas is not None
                     and ingresos_dos_semanas > 0
@@ -258,7 +258,7 @@ class DashboardQueryService:
                 efficiency_pct=eficiencia,
                 coach_level=ctx.setup.coach_level if ctx else 0,
                 assistant_level_sum=int(ctx.setup.assistant_level_sum) if ctx else 0,
-                trained_avg_age=round(sum(entrenados) / len(entrenados), 1) if entrenados else None,
+                trained_avg_age=round(sum(entrenados) / len(entrenados), 2) if entrenados else None,
                 trained_players=len(entrenados),
             )
 
@@ -308,7 +308,7 @@ class DashboardQueryService:
         avg_age = sum(p.age_years + p.age_days / 112 for p in players) / n
         return SquadSummary(
             player_count=n,
-            avg_age=round(avg_age, 1),
+            avg_age=round(avg_age, 2),
             total_tsi=sum(p.tsi for p in players),
             top11_tsi=sum(sorted((p.tsi for p in players), reverse=True)[:11]),
             total_salary=int(round(sum(p.salary for p in players) / rate)),

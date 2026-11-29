@@ -723,7 +723,7 @@ class EconomyQueryService:
             average=conv(total / jugadores),
             top_salary=conv(mejor_sueldo),
             top_player=mejor_nombre,
-            per_thousand_tsi=round(conv(total) / (tsi_total / 1000), 1) if tsi_total else None,
+            per_thousand_tsi=round(conv(total) / (tsi_total / 1000), 2) if tsi_total else None,
             idle_salary=conv(sueldo_parado),
             idle_players=parados,
         )
@@ -775,7 +775,7 @@ class EconomyQueryService:
             commission=comision,
             arrivals=altas,
             departures=bajas,
-            share_of_cash_pct=round(neto / cash * 100, 1) if cash else None,
+            share_of_cash_pct=round(neto / cash * 100, 2) if cash else None,
         )
 
     async def _income_kpis(
@@ -836,10 +836,10 @@ class EconomyQueryService:
             gate_total=taquilla,
             gate_per_home_match=por_partido,
             sponsor_share_pct=(
-                round(structure.sponsors / recurrente * 100, 1) if recurrente > 0 else None
+                round(structure.sponsors / recurrente * 100, 2) if recurrente > 0 else None
             ),
             fan_club_size=socios or 0,
-            gate_per_member=(round(por_partido / socios, 1) if por_partido and socios else None),
+            gate_per_member=(round(por_partido / socios, 2) if por_partido and socios else None),
         )
 
     async def _raw_snapshots(self, team_id: int) -> list[m.EconomySnapshot]:

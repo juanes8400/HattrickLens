@@ -227,8 +227,8 @@ def decidir(habilidades: Sequence[Habilidad]) -> Veredicto | None:
     )
 
 
-def _pct(x: float) -> int:
-    return round(x * 100)
+def _pct(x: float) -> float:
+    return round(x * 100, 2)
 
 
 def _cuantos(n: int, singular: str, plural: str) -> str:

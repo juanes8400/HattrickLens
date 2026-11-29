@@ -459,7 +459,7 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
       render: (r) => {
         const week =
           r.currentWeekMinutes > 0
-            ? `${decimal(r.currentWeekMinutes, 0)}′ · ${semanas(decimal(r.currentWeekExposure, 2))}`
+            ? `${decimal(r.currentWeekMinutes, 2)}′ · ${semanas(decimal(r.currentWeekExposure, 2))}`
             : null;
         const label = r.hasHistoricalReference
           ? week

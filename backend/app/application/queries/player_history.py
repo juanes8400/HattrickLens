@@ -597,6 +597,6 @@ def _percentil_dominante(
     return {
         "skill": dominant,
         "value": own_value,
-        "percentile": round(percentile_rank(peers, own_value), 1),
+        "percentile": round(percentile_rank(peers, own_value), 2),
         "squadSize": len(peers),
     }

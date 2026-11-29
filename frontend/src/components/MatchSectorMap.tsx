@@ -62,8 +62,8 @@ function Celda({
   detalle: string;
   style?: CSSProperties;
 }) {
-  const propio = Math.round(duelo.pct * 100);
-  const rival = 100 - propio;
+  const propio = Math.round(duelo.pct * 10000) / 100;
+  const rival = Math.round((100 - propio) * 100) / 100;
   return (
     <div
       className="flex flex-col overflow-hidden rounded border border-[var(--border)]"
@@ -79,7 +79,9 @@ function Celda({
             className="flex flex-col items-center justify-center px-0.5 py-1.5"
             style={{ width: `${propio}%`, background: OWN_COLOR }}
           >
-            <span className="text-xs font-bold tabular-nums">{propio}%</span>
+            <span className="text-xs font-bold tabular-nums">
+              {propio.toFixed(2)}%
+            </span>
             <span className="text-[9px] tabular-nums opacity-80">
               ({duelo.propio})
             </span>
@@ -90,7 +92,9 @@ function Celda({
             className="flex flex-col items-center justify-center px-0.5 py-1.5"
             style={{ width: `${rival}%`, background: RIVAL_COLOR }}
           >
-            <span className="text-xs font-bold tabular-nums">{rival}%</span>
+            <span className="text-xs font-bold tabular-nums">
+              {rival.toFixed(2)}%
+            </span>
             <span className="text-[9px] tabular-nums opacity-80">
               ({duelo.rival})
             </span>

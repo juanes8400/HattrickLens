@@ -272,7 +272,7 @@ def diff_rival_purchase(
     malo en vez de nuevo.
     """
     nota = (
-        f", mejor nota reciente {best_rating:.1f}".replace(".", ",")
+        f", mejor nota reciente {best_rating:.2f}".replace(".", ",")
         if best_rating is not None
         else ", todavía sin jugar"
     )

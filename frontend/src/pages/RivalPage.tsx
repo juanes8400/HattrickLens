@@ -391,7 +391,7 @@ export function RivalPage() {
                     {data.manMarking.efficiency === "cerca"
                       ? tx("Combinación óptima")
                       : tx("Combinación lejos")}{" "}
-                    (-{(data.manMarking.markerLossPct * 100).toFixed(0)}%)
+                    (-{(data.manMarking.markerLossPct * 100).toFixed(2)}%)
                   </span>
                 </div>
                 <MinicanchasDelObjetivo
@@ -442,7 +442,7 @@ export function RivalPage() {
                         "Lado fuerte habitual: la {{v0}} fue el carril más fuerte en el {{v1}}% de sus últimos {{v2}} partido(s), con variación partido a partido, no siempre por el mismo margen.",
                         {
                           v0: nombreDeCarril(data.sideRotation.strongSide),
-                          v1: data.sideRotation.dominantPct.toFixed(0),
+                          v1: data.sideRotation.dominantPct.toFixed(2),
                           v2: data.sideRotation.matchesAnalysed,
                         },
                       )}
@@ -483,7 +483,7 @@ export function RivalPage() {
                         "Lado débil habitual: la {{v0}} fue su carril más flojo en el {{v1}}% de sus últimos {{v2}} partido(s).",
                         {
                           v0: nombreDeCarril(data.defenseRotation.weakSide),
-                          v1: data.defenseRotation.weakPct.toFixed(0),
+                          v1: data.defenseRotation.weakPct.toFixed(2),
                           v2: data.defenseRotation.matchesAnalysed,
                         },
                       )}
@@ -607,7 +607,7 @@ export function RivalPage() {
                     <span className="text-sm font-normal text-[var(--muted)]">
                       ({data.tacticHistory.mostCommonTactic.count} {tx("de")}{" "}
                       {data.tacticHistory.matchesAnalysed} ·{" "}
-                      {data.tacticHistory.mostCommonTactic.pct.toFixed(0)}%)
+                      {data.tacticHistory.mostCommonTactic.pct.toFixed(2)}%)
                     </span>
                   </div>
                 </div>
@@ -618,7 +618,7 @@ export function RivalPage() {
                     {tx("Nivel medio de táctica")}
                   </div>
                   <div className="text-lg font-semibold tabular-nums">
-                    {data.tacticHistory.avgTacticSkill.toFixed(1)}
+                    {data.tacticHistory.avgTacticSkill.toFixed(2)}
                   </div>
                 </div>
               )}
@@ -632,7 +632,7 @@ export function RivalPage() {
                     <span className="text-sm font-normal text-[var(--muted)]">
                       ({data.tacticHistory.mostCommonFormation.count} {tx("de")}{" "}
                       {data.tacticHistory.matchesAnalysed} ·{" "}
-                      {data.tacticHistory.mostCommonFormation.pct.toFixed(0)}%)
+                      {data.tacticHistory.mostCommonFormation.pct.toFixed(2)}%)
                     </span>
                   </div>
                 </div>
@@ -763,10 +763,10 @@ function Carriles({
           </div>
           <div className="w-24 shrink-0 self-center text-right">
             <span className="tabular-nums text-xs font-semibold">
-              {avg.toFixed(0)}
+              {avg.toFixed(2)}
             </span>
             <span className="ml-1 text-[10px] text-[var(--muted)]">
-              ± {std.toFixed(1)}
+              ± {std.toFixed(2)}
             </span>
           </div>
         </div>
@@ -1238,7 +1238,7 @@ function ComparisonRow({
   label,
   own,
   rival,
-  format = (v: number) => v.toFixed(1),
+  format = (v: number) => v.toFixed(2),
 }: ComparisonMetric) {
   const max = Math.max(own ?? 0, rival ?? 0, 1);
   const ownPct = own != null ? Math.max((own / max) * 100, own > 0 ? 3 : 0) : 0;
@@ -1305,8 +1305,8 @@ function DuelCell({
   label: string;
   style?: CSSProperties;
 }) {
-  const ownPct = Math.round(duel.ownPct * 100);
-  const rivalPct = 100 - ownPct;
+  const ownPct = Math.round(duel.ownPct * 10000) / 100;
+  const rivalPct = Math.round((100 - ownPct) * 100) / 100;
   return (
     <div
       className="flex flex-col overflow-hidden rounded border border-[var(--border)]"
@@ -1321,9 +1321,11 @@ function DuelCell({
             className="flex flex-col items-center justify-center px-0.5 py-1.5"
             style={{ width: `${ownPct}%`, background: OWN_COLOR }}
           >
-            <span className="text-xs font-bold tabular-nums">{ownPct}%</span>
+            <span className="text-xs font-bold tabular-nums">
+              {ownPct.toFixed(2)}%
+            </span>
             <span className="text-[9px] tabular-nums opacity-80">
-              ({duel.ownValue.toFixed(1)})
+              ({duel.ownValue.toFixed(2)})
             </span>
           </div>
         )}
@@ -1332,9 +1334,11 @@ function DuelCell({
             className="flex flex-col items-center justify-center px-0.5 py-1.5"
             style={{ width: `${rivalPct}%`, background: RIVAL_COLOR }}
           >
-            <span className="text-xs font-bold tabular-nums">{rivalPct}%</span>
+            <span className="text-xs font-bold tabular-nums">
+              {rivalPct.toFixed(2)}%
+            </span>
             <span className="text-[9px] tabular-nums opacity-80">
-              ({duel.rivalValue.toFixed(1)})
+              ({duel.rivalValue.toFixed(2)})
             </span>
           </div>
         )}

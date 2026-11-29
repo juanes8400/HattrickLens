@@ -266,7 +266,7 @@ async def _por_debajo_de_su_media(
                     "htPlayerId": jugador.ht_player_id,
                     "nombre": f"{jugador.first_name} {jugador.last_name}".strip(),
                     "estrellas": nota.rating,
-                    "media": round(media, 1),
+                    "media": round(media, 2),
                     "partidos": len(antes),
                 }
             )

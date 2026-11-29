@@ -161,7 +161,7 @@ async def _ficha(session: AsyncSession, team_id: int, ht_player_id: int) -> dict
     # todavía no está verificada, ver Nota en el panel), pero sí es un
     # porcentaje derivado de la fórmula comunitaria, no un valor observado.
     weekly_training_progress_pct = (
-        round(training_speed.weekly_progress * 100, 1) if training_speed else None
+        round(training_speed.weekly_progress * 100, 2) if training_speed else None
     )
     # HL-141: fórmula de comunidad, distinta de un modelo de precio de
     # mercado. Sirve para contrastar contra el sueldo real que ya
@@ -283,7 +283,7 @@ async def _ficha(session: AsyncSession, team_id: int, ht_player_id: int) -> dict
             stamina_forecast = {
                 "seasonWeeks": forecast_season_weeks,
                 "levels": forecast_levels,
-                "trainingPct": round(current_stamina_pct, 1),
+                "trainingPct": round(current_stamina_pct, 2),
                 "currentExpectedLevel": current_expected_level,
             }
 
@@ -351,7 +351,7 @@ async def _ficha(session: AsyncSession, team_id: int, ht_player_id: int) -> dict
         ],
         "training": {
             "trainedSkill": trained_skill,
-            "weeksToPop": round(weeks_to_next_pop, 1) if weeks_to_next_pop is not None else None,
+            "weeksToPop": round(weeks_to_next_pop, 2) if weeks_to_next_pop is not None else None,
             "weeklyProgressPct": weekly_training_progress_pct,
         },
         "salaryEstimate": (

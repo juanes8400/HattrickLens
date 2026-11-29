@@ -824,7 +824,7 @@ function StaminaReadiness({
           </div>
           <div className="mt-1 text-3xl font-semibold tabular-nums">
             {active.averageStamina != null
-              ? active.averageStamina.toFixed(1)
+              ? active.averageStamina.toFixed(2)
               : "-"}
             <span className="text-sm text-[var(--muted)]"> / 9</span>
           </div>
@@ -908,7 +908,7 @@ function PenaltyOrder({
               </div>
             </div>
             <span className="tabular-nums text-sm font-semibold">
-              {player.readinessIndex.toFixed(1)}
+              {player.readinessIndex.toFixed(2)}
             </span>
           </li>
         ))}
