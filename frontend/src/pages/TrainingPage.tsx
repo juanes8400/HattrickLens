@@ -375,7 +375,7 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
       key: "progress",
       header: t("entrenamiento.progreso", "Progreso"),
       value: (r) => r.progressPct ?? -1,
-      render: (r) => <ProgressCell value={r.progressPct} digits={1} />,
+      render: (r) => <ProgressCell value={r.progressPct} digits={2} />,
     },
     {
       key: "accumulated",
@@ -384,13 +384,13 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
       render: (r) => (
         <span className="tabular-nums whitespace-nowrap">
           {r.hasReference && r.weeksElapsed != null ? (
-            decimal(r.weeksElapsed, 1)
+            decimal(r.weeksElapsed, 2)
           ) : (
             <span className="text-[var(--muted)]">-</span>
           )}
           <span className="text-[var(--muted)]">
             {" "}
-            / {semanas(decimal(r.weeksTotal, 1))}
+            / {semanas(decimal(r.weeksTotal, 2))}
           </span>
         </span>
       ),
@@ -431,7 +431,7 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
             >
               {meta == null
                 ? t("entrenamiento.sinPuntoPartida", "Sin punto de partida")
-                : `≤ ${semanas(decimal(meta, 1))}`}
+                : `≤ ${semanas(decimal(meta, 2))}`}
               <span className="text-xs">
                 {" "}
                 · {skillLevelLabel(r.level + 1)} ({r.level + 1})
@@ -441,7 +441,7 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
         }
         return (
           <span className="whitespace-nowrap">
-            {semanas(decimal(Math.max(r.weeksTotal - r.weeksElapsed, 0), 1))}
+            {semanas(decimal(Math.max(r.weeksTotal - r.weeksElapsed, 0), 2))}
             <span className="text-xs text-[var(--muted)]">
               {" "}
               · {skillLevelLabel(r.level + 1)} ({r.level + 1})
@@ -459,7 +459,7 @@ function squadColumns(): Column<TrainingSquadPlayerRow>[] {
       render: (r) => {
         const week =
           r.currentWeekMinutes > 0
-            ? `${decimal(r.currentWeekMinutes, 0)}′ · ${semanas(decimal(r.currentWeekExposure, 3))}`
+            ? `${decimal(r.currentWeekMinutes, 0)}′ · ${semanas(decimal(r.currentWeekExposure, 2))}`
             : null;
         const label = r.hasHistoricalReference
           ? week
@@ -507,7 +507,7 @@ function experienceColumns(): Column<TrainingExperienceRow>[] {
       key: "progress",
       header: t("entrenamiento.progreso", "Progreso"),
       value: (r) => r.progressPct ?? -1,
-      render: (r) => <ProgressCell value={r.progressPct} digits={1} />,
+      render: (r) => <ProgressCell value={r.progressPct} digits={2} />,
     },
     {
       key: "accumulated",
@@ -518,7 +518,7 @@ function experienceColumns(): Column<TrainingExperienceRow>[] {
           <span className="text-[var(--muted)]">-</span>
         ) : (
           <span className="whitespace-nowrap tabular-nums">
-            {decimal(r.points, 1)}{" "}
+            {decimal(r.points, 2)}{" "}
             <span className="text-[var(--muted)]">
               /{" "}
               {t("entrenamiento.pts", "{{n}} pts", {
@@ -559,7 +559,7 @@ function experienceColumns(): Column<TrainingExperienceRow>[] {
                 <span className="tabular-nums">
                   {"≤ "}
                   {t("entrenamiento.pts", "{{n}} pts", {
-                    n: decimal(meta, 1),
+                    n: decimal(meta, 2),
                   })}
                 </span>
               )}
@@ -573,7 +573,7 @@ function experienceColumns(): Column<TrainingExperienceRow>[] {
         return (
           <span className="whitespace-nowrap tabular-nums">
             {t("entrenamiento.pts", "{{n}} pts", {
-              n: decimal(r.remainingPoints, 1),
+              n: decimal(r.remainingPoints, 2),
             })}
             <span className="text-xs text-[var(--muted)]">
               {" "}
@@ -749,7 +749,7 @@ function staminaColumns(): Column<TrainingStaminaRow>[] {
       value: (r) => r.effectiveTrainingPct,
       render: (r) => (
         <span className="tabular-nums">
-          {decimal(r.effectiveTrainingPct, 1)}%
+          {decimal(r.effectiveTrainingPct, 2)}%
         </span>
       ),
     },
@@ -867,13 +867,13 @@ function forecastColumns(): Column<LevelForecastMilestone>[] {
       key: "weeksFor",
       header: t("entrenamiento.semanasNivel", "Semanas de este nivel"),
       value: (r) => r.weeksForThisLevel,
-      render: (r) => r.weeksForThisLevel.toFixed(1),
+      render: (r) => r.weeksForThisLevel.toFixed(2),
     },
     {
       key: "cumulative",
       header: t("entrenamiento.semanasHoy", "Semanas desde hoy"),
       value: (r) => r.weeksFromNow,
-      render: (r) => r.weeksFromNow.toFixed(1),
+      render: (r) => r.weeksFromNow.toFixed(2),
     },
     {
       key: "seasonWeek",
@@ -1869,7 +1869,7 @@ export function TrainingPage() {
                           pct: decimal(
                             development.data.stamina[0]?.effectiveTrainingPct ??
                               0,
-                            1,
+                            2,
                           ),
                         },
                       )}

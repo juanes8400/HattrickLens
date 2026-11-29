@@ -164,7 +164,7 @@ export function GraficaDelAprovechamiento({
   const etiquetas = [...puntos]
     .sort((a, b) => b.o.aprovechado - a.o.aprovechado)
     .map(({ o, cx, cy, r }) => {
-      const texto = `${nombre(o)} ${percent(o.aprovechado * 100)}`;
+      const texto = `${nombre(o)} ${percent(o.aprovechado * 100, 2)}`;
       const w = texto.length * 5.7;
       const h = 12;
       const sitios: Caja[] = [
@@ -299,7 +299,7 @@ export function GraficaDelAprovechamiento({
             stroke="#fff"
             strokeWidth={1.5}
           >
-            <title>{`${o.name}: ${percent(o.aprovechado * 100)}`}</title>
+            <title>{`${o.name}: ${percent(o.aprovechado * 100, 2)}`}</title>
           </circle>
         ))}
       {etiquetas.map(({ o, x, y, texto }) => (

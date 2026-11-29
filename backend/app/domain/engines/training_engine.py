@@ -370,7 +370,7 @@ def forecast_level_chain(
             LevelMilestone(
                 level=level,
                 weeks_for_this_level=speed.weeks_to_next_level,
-                weeks_from_now=round(cumulative_weeks, 1),
+                weeks_from_now=round(cumulative_weeks, 2),
                 age_years=int(new_ay),
                 age_days=int(round(new_ad)),
             )

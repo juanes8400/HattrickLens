@@ -267,7 +267,7 @@ function Veredicto({
   } else if (!mejor || mejor.trainingType === actual.trainingType) {
     frase = tx(
       "Tu entrenamiento actual, {{nombre}}, es el que mejor aprovecha esta semana: {{pct}}.",
-      { nombre: nombre(actual), pct: percent(actual.aprovechado * 100) },
+      { nombre: nombre(actual), pct: percent(actual.aprovechado * 100, 2) },
     );
   } else {
     frase =
@@ -275,10 +275,10 @@ function Veredicto({
         "Entrenamiento actual: {{actual}}, {{pa}}. Con {{mejor}} habrías aprovechado {{pm}}, {{veces}} veces más.",
         {
           actual: nombre(actual),
-          pa: percent(actual.aprovechado * 100),
+          pa: percent(actual.aprovechado * 100, 2),
           mejor: nombre(mejor),
-          pm: percent(mejor.aprovechado * 100),
-          veces: datos.veces != null ? decimal(datos.veces, 1) : "-",
+          pm: percent(mejor.aprovechado * 100, 2),
+          veces: datos.veces != null ? decimal(datos.veces, 2) : "-",
         },
       ) +
       " " +
@@ -411,7 +411,7 @@ function FilaConDetalle({
           )}
         </td>
         <td className="py-1.5 text-right tabular-nums">
-          {percent(o.aprovechado * 100)}
+          {percent(o.aprovechado * 100, 2)}
         </td>
         <td className="py-1.5 text-right tabular-nums">{veces}</td>
       </tr>
@@ -429,7 +429,7 @@ function FilaConDetalle({
                       htPlayerId={o.mejorJugador.htPlayerId}
                       name={o.mejorJugador.name}
                     />{" "}
-                    {percent(o.mejorJugador.pct * 100, 0)}
+                    {percent(o.mejorJugador.pct * 100, 2)}
                   </>
                 ) : (
                   "-"
@@ -444,8 +444,8 @@ function FilaConDetalle({
               </dt>
               <dd className="text-right tabular-nums">
                 {tx("{{n}} de {{total}}", {
-                  n: decimal(o.casillasQueEntrenan, 1).replace(/\.0$/, ""),
-                  total: decimal(o.casillas, 1).replace(/\.0$/, ""),
+                  n: decimal(o.casillasQueEntrenan, 2).replace(/\.00$/, ""),
+                  total: decimal(o.casillas, 2).replace(/\.00$/, ""),
                 })}
               </dd>
               <dt className="text-[var(--muted)]">
@@ -459,7 +459,7 @@ function FilaConDetalle({
               </dt>
               <dd className="text-right tabular-nums">
                 {o.semanasPorNivel != null
-                  ? decimal(o.semanasPorNivel, 1)
+                  ? decimal(o.semanasPorNivel, 2)
                   : "-"}
               </dd>
             </dl>

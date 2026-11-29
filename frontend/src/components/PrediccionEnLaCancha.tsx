@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { decimal, number, percent } from "../hooks/useFormat";
+import { decimal, percent } from "../hooks/useFormat";
 import type {
   CapaDeLaAutopsia,
   MatchAutopsy,
@@ -43,17 +43,20 @@ const nombreDelSector = (clave: string): string => {
   return terminoOficial("sectores", oficial, respaldo);
 };
 
-const valoracion = (v: number) =>
-  Number.isInteger(v) ? number(v) : decimal(v, 1);
+// Dos decimales en toda la pieza (8.14.0, pedido del usuario).
+const valoracion = (v: number) => decimal(v, 2);
 
-/** Diferencia con signo y redondeada a una décima: «+1», «−2,6», «0». */
+/** Redondeo a centésimas, el mismo que se escribe. */
+const aCentesimas = (v: number) => Math.round(v * 100) / 100;
+
+/** Diferencia con signo y a dos decimales: «+1.25», «−2.60», «0.00». */
 const diferencia = (d: number): string => {
-  const r = Math.round(d * 10) / 10;
-  if (r === 0) return "0";
+  const r = aCentesimas(d);
+  if (r === 0) return valoracion(0);
   return `${r > 0 ? "+" : "−"}${valoracion(Math.abs(r))}`;
 };
 
-const pct = (v: number) => percent(v * 100, 0);
+const pct = (v: number) => percent(v * 100, 2);
 
 // ── La escalera ──────────────────────────────────────────────────────────
 
@@ -100,8 +103,13 @@ function Paso({
   despues: CapaDeLaAutopsia;
   deQuien: "propio" | "rival";
 }) {
-  const puntos = Math.round((despues.gana - antes.gana) * 100);
-  const cifra = puntos > 0 ? `+${puntos}` : puntos < 0 ? `−${-puntos}` : "0";
+  const puntos = aCentesimas((despues.gana - antes.gana) * 100);
+  const cifra =
+    puntos > 0
+      ? `+${valoracion(puntos)}`
+      : puntos < 0
+        ? `−${valoracion(-puntos)}`
+        : valoracion(0);
   const uno = Math.abs(puntos) === 1;
   const texto =
     deQuien === "propio"
@@ -143,7 +151,7 @@ function Escalera({
       <div className="mb-2 text-xs text-[var(--muted)]">
         {tx("Tu probabilidad de ganar, paso a paso")}
       </div>
-      <div className="grid grid-cols-[minmax(0,auto)_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 text-sm">
+      <div className="grid grid-cols-[minmax(0,auto)_minmax(4rem,1fr)_auto] items-center gap-x-3 gap-y-1.5 text-sm">
         {capas.map((c, i) => {
           const anterior = capas[i - 1];
           return (
@@ -234,7 +242,7 @@ function Linea({
   bueno: "sube" | "baja";
 }) {
   const d = lado.supuesto == null ? null : lado.real - lado.supuesto;
-  const redondeada = d == null ? 0 : Math.round(d * 10) / 10;
+  const redondeada = d == null ? 0 : aCentesimas(d);
   const favorable = bueno === "sube" ? redondeada > 0 : redondeada < 0;
   return (
     // En el móvil la celda es estrecha: la diferencia baja de línea antes que

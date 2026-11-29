@@ -166,7 +166,7 @@ class ExperienceRow:
     points: float | None
     points_per_level: float
     remaining_points: float | None
-    progress_pct: int | None
+    progress_pct: float | None
     breakdown: dict[str, float]
     match_counts: dict[str, int]
     unscored_national_matches: int
@@ -610,7 +610,7 @@ class TrainingSquadQueryService:
             )
 
             progress_pct = (
-                round(weeks_elapsed / weeks_total * 100, 1)
+                round(weeks_elapsed / weeks_total * 100, 2)
                 if weeks_elapsed is not None and weeks_total > 0
                 else None
             )
@@ -801,7 +801,7 @@ class TrainingSquadQueryService:
                     age_days=player["age_days"],
                     level=stamina_level,
                     level_name=skill_name(stamina_level),
-                    effective_training_pct=round(effective_stamina_pct, 1),
+                    effective_training_pct=round(effective_stamina_pct, 2),
                     expected_level=expected,
                     expected_level_name=skill_name(expected),
                     trend=trend,
