@@ -1,11 +1,8 @@
-import { useState } from "react";
-import clsx from "clsx";
-import { MatchSectorMap } from "./MatchSectorMap";
+import { PrediccionEnLaCancha } from "./PrediccionEnLaCancha";
 import { Empty, Loading, Panel } from "./Panels";
 import { useMatchAutopsy, useMatchDetail } from "../hooks/useTeam";
-import { decimal, number, percent } from "../hooks/useFormat";
+import { decimal, percent } from "../hooks/useFormat";
 import type {
-  CapaDeLaAutopsia,
   LastMatchReport,
   MatchAutopsy,
   MatchDetail,
@@ -22,10 +19,14 @@ import { tx } from "../i18n/tx";
  * usuario: «ya haremos cambios si vale la pena»). Tres bloques:
  *
  *   · el veredicto, en una frase;
- *   · qué pasó: la cancha de duelos, posesión, ocasiones, conversión y quién
- *     jugó por debajo de su media;
+ *   · qué pasó: posesión, ocasiones, conversión y quién jugó por debajo de su
+ *     media;
  *   · la predicción desarmada: el mismo motor pasado tres veces, cuánto de la
  *     diferencia fue tuyo y cuánto del rival, y lo supuesto frente a lo real.
+ *     Desde la 8.13.0 (2026-11-29) va dibujada sobre la cancha
+ *     (`PrediccionEnLaCancha`), que es también la única cancha de la
+ *     autopsia: el mapa de sectores de «Qué pasó» salió por elección del
+ *     usuario.
  *
  * Como en el parte, el servidor manda claves y números y TODA FRASE SE
  * ESCRIBE AQUÍ, entera, para que se pueda traducir.
@@ -46,14 +47,6 @@ const nombreDelSector = (clave: string): string => {
   const [oficial, respaldo] = SECTOR[clave] ?? ["", clave];
   return terminoOficial("sectores", oficial, respaldo);
 };
-
-/** Media categoría: Hattrick parte cada nivel en cuatro escalones. */
-const DIFERENCIA_QUE_SE_ENSENA = 2;
-
-const valoracion = (v: number) =>
-  Number.isInteger(v) ? number(v) : decimal(v, 1);
-
-const conSigno = (v: number) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : "0");
 
 /** Dentro de una frase en español el sector va en minúscula; en los demás
  *  idiomas se deja como lo escribe el glosario (en alemán los sustantivos
@@ -157,13 +150,6 @@ function fraseDelVeredicto(a: MatchAutopsy): string {
   );
 }
 
-function etiquetaDeLaCapa(clave: CapaDeLaAutopsia["clave"]): string {
-  if (clave === "dicho") return tx("Lo que dijimos");
-  if (clave === "realPropio")
-    return tx("Con lo real tuyo y lo supuesto del rival");
-  return tx("Con lo real de los dos");
-}
-
 function QuePaso({
   detalle,
   autopsia,
@@ -175,7 +161,6 @@ function QuePaso({
   return (
     <div className="space-y-3">
       <div className="text-sm font-medium">{tx("1. Qué pasó")}</div>
-      {detalle && <MatchSectorMap data={detalle} />}
       {detalle && (
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
           <Cifra
@@ -227,184 +212,39 @@ function Cifra({ etiqueta, valor }: { etiqueta: string; valor: string }) {
   );
 }
 
-function LaPrediccion({ autopsia }: { autopsia: MatchAutopsy }) {
-  const [todas, setTodas] = useState(false);
-  const capas = autopsia.capas ?? [];
-  const dicho = capas.find((c) => c.clave === "dicho");
-  const intermedia = capas.find((c) => c.clave === "realPropio");
-  const real = capas.find((c) => c.clave === "real");
-  const filas = (autopsia.supuestoVsReal ?? []).filter(
-    (f) => todas || Math.abs(f.real - f.supuesto) >= DIFERENCIA_QUE_SE_ENSENA,
-  );
-  const pasa = autopsia.resultado;
-
+function LaPrediccion({
+  autopsia,
+  detalle,
+  marcadorReal,
+}: {
+  autopsia: MatchAutopsy;
+  detalle: MatchDetail | undefined;
+  marcadorReal: string;
+}) {
+  const sinSupuestos =
+    (autopsia.supuestoVsReal ?? []).length === 0 &&
+    (autopsia.capas ?? []).some((c) => c.clave === "dicho");
   return (
     <div className="space-y-3">
       <div className="text-sm font-medium">
         {tx("2. La predicción, desarmada")}
       </div>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm tabular-nums">
-          <thead>
-            <tr className="text-xs text-[var(--muted)]">
-              <th className="py-1 text-left font-medium" />
-              <th className="px-2 py-1 text-right font-medium">{tx("Gana")}</th>
-              <th className="px-2 py-1 text-right font-medium">
-                {tx("Empate")}
-              </th>
-              <th className="px-2 py-1 text-right font-medium">
-                {tx("Pierde")}
-              </th>
-              <th className="py-1 pl-2 text-right font-medium">
-                {tx("Marcador")}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {capas.map((c) => (
-              <tr
-                key={c.clave}
-                className={clsx(
-                  "border-t border-[var(--border)]",
-                  c.clave === "real" && "font-medium",
-                )}
-              >
-                <td className="py-1.5 pr-2 text-left">
-                  {etiquetaDeLaCapa(c.clave)}
-                </td>
-                {(["gana", "empate", "pierde"] as const).map((k) => (
-                  <td
-                    key={k}
-                    className={clsx(
-                      "px-2 py-1.5 text-right",
-                      k === pasa && "text-[var(--accent)]",
-                    )}
-                  >
-                    {k === "empate" && autopsia.copa
-                      ? "—"
-                      : percent(c[k] * 100, 0)}
-                  </td>
-                ))}
-                <td className="py-1.5 pl-2 text-right">{c.marcador}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <p className="text-xs text-[var(--muted)]">
-        {tx("En azul, lo que pasó.")}
-      </p>
-
-      {dicho && intermedia && real && (
-        <p className="text-sm">
-          {tx(
-            "Tu probabilidad de ganar pasó de {{v0}} a {{v1}}: {{v2}} puntos por cómo salió tu equipo y {{v3}} por cómo vino el rival.",
-            {
-              v0: percent(dicho.gana * 100, 0),
-              v1: percent(real.gana * 100, 0),
-              v2: conSigno(Math.round((intermedia.gana - dicho.gana) * 100)),
-              v3: conSigno(Math.round((real.gana - intermedia.gana) * 100)),
-            },
-          )}
+      <PrediccionEnLaCancha
+        autopsia={autopsia}
+        detalle={detalle}
+        marcadorReal={marcadorReal}
+      />
+      {sinSupuestos && (
+        <p className="text-xs text-[var(--muted)]">
+          {autopsia.fuente === "goles"
+            ? tx(
+                "Este partido se predijo con los goles de la temporada, sin valoraciones, así que no hay supuestos que comparar.",
+              )
+            : tx(
+                "Lo que suponíamos de cada lado se guarda desde la versión 7.1.0: este partido es de antes.",
+              )}
         </p>
       )}
-
-      {(autopsia.supuestoVsReal ?? []).length > 0 ? (
-        <div className="space-y-1">
-          <div className="flex items-baseline justify-between gap-2">
-            <div className="text-xs text-[var(--muted)]">
-              {tx("Lo que suponíamos frente a lo que salió")}
-            </div>
-            <button
-              type="button"
-              onClick={() => setTodas((t) => !t)}
-              className="text-xs text-[var(--accent)] hover:underline"
-            >
-              {todas ? tx("Ver sólo las grandes") : tx("Ver todas")}
-            </button>
-          </div>
-          {filas.length === 0 ? (
-            <p className="text-sm text-[var(--muted)]">
-              {tx("Nada salió a media categoría o más de lo que suponíamos.")}
-            </p>
-          ) : (
-            <table className="w-full text-sm tabular-nums">
-              <thead>
-                <tr className="text-xs text-[var(--muted)]">
-                  <th className="py-1 text-left font-medium" />
-                  <th className="px-2 py-1 text-right font-medium">
-                    {tx("Supuesto")}
-                  </th>
-                  <th className="px-2 py-1 text-right font-medium">
-                    {tx("Real")}
-                  </th>
-                  <th className="py-1 pl-2 text-right font-medium">
-                    {tx("Diferencia")}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {filas.map((f) => {
-                  const diferencia = f.real - f.supuesto;
-                  // Malo para ti: tu sector por debajo, o el suyo por encima.
-                  const malo =
-                    f.lado === "propio" ? diferencia < 0 : diferencia > 0;
-                  return (
-                    <tr
-                      key={`${f.lado}-${f.sector}`}
-                      className="border-t border-[var(--border)]"
-                    >
-                      <td className="py-1.5 pr-2 text-left">
-                        <span className="text-[var(--muted)]">
-                          {f.lado === "propio" ? tx("Tú") : tx("Rival")} ·
-                        </span>{" "}
-                        {nombreDelSector(f.sector)}
-                      </td>
-                      <td className="px-2 py-1.5 text-right">
-                        {valoracion(f.supuesto)}
-                      </td>
-                      <td className="px-2 py-1.5 text-right">
-                        {valoracion(f.real)}
-                      </td>
-                      <td
-                        className={clsx(
-                          "py-1.5 pl-2 text-right",
-                          diferencia !== 0 &&
-                            (malo
-                              ? "text-[var(--danger)]"
-                              : "text-[var(--positive)]"),
-                        )}
-                      >
-                        {conSigno(Math.round(diferencia * 10) / 10)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          )}
-          {!todas && (
-            <p className="text-xs text-[var(--muted)]">
-              {tx(
-                "Sólo las diferencias de media categoría o más. Rojo: malo para ti; verde: bueno.",
-              )}
-            </p>
-          )}
-        </div>
-      ) : (
-        dicho && (
-          <p className="text-xs text-[var(--muted)]">
-            {autopsia.fuente === "goles"
-              ? tx(
-                  "Este partido se predijo con los goles de la temporada, sin valoraciones, así que no hay supuestos que comparar.",
-                )
-              : tx(
-                  "Lo que suponíamos de cada lado se guarda desde la versión 7.1.0: este partido es de antes.",
-                )}
-          </p>
-        )
-      )}
-
       <p className="rounded-md border border-dashed border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)]">
         {tx(
           "En un solo partido no se puede separar «el motor se equivocó» de «mala suerte». Eso sólo se ve sumando muchos partidos.",
@@ -445,7 +285,15 @@ export function AutopsiaDelPartido({ parte }: { parte: LastMatchReport }) {
           {[fraseDelVeredicto(a), ...frasesDelPeso(a)].join(" ")}
         </div>
         <QuePaso detalle={detalle.data} autopsia={a} />
-        <LaPrediccion autopsia={a} />
+        <LaPrediccion
+          autopsia={a}
+          detalle={detalle.data}
+          marcadorReal={
+            parte.isHome
+              ? `${parte.homeGoals}-${parte.awayGoals}`
+              : `${parte.awayGoals}-${parte.homeGoals}`
+          }
+        />
       </div>
     </Panel>
   );
