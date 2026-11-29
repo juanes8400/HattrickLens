@@ -59,7 +59,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4134 | 25094 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 61 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1204 | libro | 0 | 1 |
 | `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4055 | 16490 | academy | 13 | 31 |
-| `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9485 | matches, partidos | 5 | 23 |
+| `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9333 | matches, partidos | 5 | 23 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1770 | 19472 | league | 13 | 75 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1104 | 16631 | cup | 16 | 82 |
 | `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 352 | 18837 | cup, league | 18 | 86 |

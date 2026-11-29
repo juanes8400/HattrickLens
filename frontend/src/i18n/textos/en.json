@@ -2497,5 +2497,21 @@
   "A qué grupo de cada clasificación se va el salario semanal de la plantilla, o su TSI.": "Which group of each classification the squad's weekly wage, or its TSI, goes to.",
   "A quién va el salario y el TSI": "Who the wage and the TSI go to",
   "Cada jugador uno a uno, en qué grupo cae y cómo cambia la plantilla semana a semana. Cinco pestañas: Tabla, Clasificación, Reparto por grupo, Evolución y Mapas.": "Each player one by one, which group they fall into and how the squad changes week by week. Five tabs: Table, Classification, Split by group, Evolution and Maps.",
-  "El salario semanal o el TSI de cada jugador, tal como los da su ficha, sumados por grupo, con lo que pesa cada grupo sobre el total. Arriba se elige qué se reparte, Salario o TSI, y la clasificación que parte la plantilla: Rentabilidad deportiva, Titularidad, Etapa de carrera o una tuya. Es una suma, no un modelo.": "Each player's weekly wage or TSI, as shown on their profile, added up by group, with each group's share of the total. At the top you choose what is split, Wage or TSI, and the classification that splits the squad: Sporting return, Starting status, Career stage or one of your own. It is a sum, not a model."
+  "El salario semanal o el TSI de cada jugador, tal como los da su ficha, sumados por grupo, con lo que pesa cada grupo sobre el total. Arriba se elige qué se reparte, Salario o TSI, y la clasificación que parte la plantilla: Rentabilidad deportiva, Titularidad, Etapa de carrera o una tuya. Es una suma, no un modelo.": "Each player's weekly wage or TSI, as shown on their profile, added up by group, with each group's share of the total. At the top you choose what is split, Wage or TSI, and the classification that splits the squad: Sporting return, Starting status, Career stage or one of your own. It is a sum, not a model.",
+  "{{v0}} punto por cómo salió tu equipo": "{{v0}} point from how your team came out",
+  "{{v0}} puntos por cómo salió tu equipo": "{{v0}} points from how your team came out",
+  "{{v0}} punto por cómo vino el rival": "{{v0}} point from how the opponent came in",
+  "{{v0}} puntos por cómo vino el rival": "{{v0}} points from how the opponent came in",
+  "Tu probabilidad de ganar, paso a paso": "Your chance of winning, step by step",
+  "Marcador más probable: {{v0}}": "Most likely score: {{v0}}",
+  "Salió: {{v0}}": "Final: {{v0}}",
+  "ganar": "win",
+  "empatar": "draw",
+  "perder": "loss",
+  "Lo que más pesó a favor": "What helped you most",
+  "Lo que más te frenó": "What held you back most",
+  "Si quedaba parejo, ganar bajaba de {{v0}} a {{v1}}.": "Had it been even, winning would have dropped from {{v0}} to {{v1}}.",
+  "Si quedaba parejo, ganar subía a {{v0}}.": "Had it been even, winning would have risen to {{v0}}.",
+  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa. En cada duelo, lo que suponíamos → lo que salió. Verde: bueno para ti; rojo: malo.": "In your half, your defence against their attack; in theirs, your attack against their defence. In each duel, what we assumed → what came out. Green: good for you; red: bad.",
+  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "In your half, your defence against their attack; in theirs, your attack against their defence."
 }
