@@ -2477,9 +2477,9 @@
   "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Dotknij słupka lub kraju, aby przefiltrować całą stronę. Dotknij ponownie, aby usunąć.",
   "{{v0}} de {{v1}} ventas": "{{v0}} z {{v1}} sprzedaży",
   "De dónde es tu plantilla": "Skąd pochodzi twoja kadra",
-  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.": "Narodowość zawodników, których masz dziś. Zawodnicy, TSI i pensja sumują się według kraju; HTMS i HTMS28 są uśredniane.",
+  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI, sueldo y valor de mercado se suman por país; HTMS y HTMS28 se promedian.": "Narodowość zawodników, których masz dziś. Zawodnicy, TSI, pensja i wartość rynkowa sumują się według kraju; HTMS i HTMS28 są uśredniane.",
   "Sueldo": "Pensja",
-  "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI i pensja zsumowane według kraju; HTMS i HTMS28 to średnia jego zawodników.",
+  "TSI, sueldo y valor, sumados por país; HTMS y HTMS28, la media de sus jugadores. * a algún jugador le falta el precio por comparables.": "TSI, pensja i wartość, zsumowane według kraju; HTMS i HTMS28, średnia ich zawodników. * któremuś zawodnikowi brakuje ceny według porównywalnych.",
   "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} zawodników · {{v1}} narodowości",
   "hoy": "dziś",
   "sin fondos": "brak środków",
@@ -2513,5 +2513,10 @@
   "Si quedaba parejo, ganar bajaba de {{v0}} a {{v1}}.": "Gdyby było wyrównane, szansa na wygraną spadłaby z {{v0}} do {{v1}}.",
   "Si quedaba parejo, ganar subía a {{v0}}.": "Gdyby było wyrównane, szansa na wygraną wzrosłaby do {{v0}}.",
   "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa. En cada duelo, lo que suponíamos → lo que salió. Verde: bueno para ti; rojo: malo.": "Na twojej połowie twoja obrona przeciw ich atakowi; na ich połowie twój atak przeciw ich obronie. W każdym pojedynku: co zakładaliśmy → co wyszło. Zielony: dobrze dla ciebie; czerwony: źle.",
-  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "Na twojej połowie twoja obrona przeciw ich atakowi; na ich połowie twój atak przeciw ich obronie."
+  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "Na twojej połowie twoja obrona przeciw ich atakowi; na ich połowie twój atak przeciw ich obronie.",
+  "Valor de mercado": "Wartość rynkowa",
+  "Valor": "Wartość",
+  "Calculando el precio por comparables…": "Obliczanie ceny według porównywalnych…",
+  "No se pudo calcular el precio por comparables.": "Nie udało się obliczyć ceny według porównywalnych.",
+  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Zakreskowane: któryś zawodnik z tego kraju nie ma ceny według porównywalnych; suma liczy tylko tych, którzy ją mają."
 }
