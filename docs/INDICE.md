@@ -40,36 +40,36 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/guia` | [GuiaPage.tsx](../frontend/src/pages/GuiaPage.tsx) | 52 | - | - | 0 | 0 |
 | `/privacidad` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
-| `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10689 | dashboard | 10 | 44 |
-| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11205 | auth_chpp, dashboard | 10 | 44 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 43806 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 130 |
+| `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10700 | dashboard | 10 | 44 |
+| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11216 | auth_chpp, dashboard | 10 | 44 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 43817 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 130 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6457 | club | 5 | 10 |
-| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 684 | 10734 | clases, plantilla | 11 | 38 |
-| `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10013 | clases | 11 | 38 |
-| `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 8490 | clases | 11 | 38 |
-| `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 506 | 12216 | clases, resumen | 12 | 40 |
-| `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 431 | 11062 | precio_comparable, plantilla | 6 | 29 |
-| `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 353 | 5897 | plantilla | 4 | 20 |
+| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 684 | 10745 | clases, plantilla | 11 | 38 |
+| `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10024 | clases | 11 | 38 |
+| `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 8501 | clases | 11 | 38 |
+| `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 506 | 12227 | clases, resumen | 12 | 40 |
+| `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 431 | 11073 | precio_comparable, plantilla | 6 | 29 |
+| `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 353 | 5908 | plantilla | 4 | 20 |
 | `/skills/depth` | [SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) | 757 | 6384 | skills | 6 | 20 |
 | `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5200 | skills | 6 | 20 |
-| `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6281 | resumen | 5 | 22 |
-| `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1571 | 22711 | clases, jugadores, player_balance, precio_comparable | 20 | 62 |
-| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11090 | alineacion, plantilla | 10 | 28 |
-| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15695 | entrenamiento, jugadores, club | 11 | 46 |
-| `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4134 | 25097 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 62 |
+| `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6292 | resumen | 5 | 22 |
+| `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1571 | 22722 | clases, jugadores, player_balance, precio_comparable | 20 | 62 |
+| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11101 | alineacion, plantilla | 10 | 28 |
+| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15706 | entrenamiento, jugadores, club | 11 | 46 |
+| `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4134 | 25108 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 62 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1207 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4055 | 16493 | academy | 13 | 31 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4055 | 16504 | academy | 13 | 31 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9351 | matches, partidos | 5 | 24 |
-| `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1770 | 19529 | league | 13 | 77 |
-| `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1104 | 16688 | cup | 16 | 84 |
-| `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 352 | 18893 | cup, league | 18 | 88 |
-| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1583 | 24864 | rivals, dashboard | 17 | 89 |
-| `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1285 | 16292 | economy, precio_comparable | 11 | 41 |
+| `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1770 | 19540 | league | 13 | 77 |
+| `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1104 | 16699 | cup | 16 | 84 |
+| `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 352 | 18904 | cup, league | 18 | 88 |
+| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1583 | 24875 | rivals, dashboard | 17 | 89 |
+| `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1285 | 16303 | economy, precio_comparable | 11 | 41 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3853 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 31621 | alertas | 30 | 109 |
-| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20018 | cambios, dashboard | 18 | 68 |
-| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23305 | clases, player_balance, cambios, partidos, plantilla | 21 | 69 |
-| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 18117 | entrenamiento, modelos, modelos | 14 | 40 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 31632 | alertas | 30 | 109 |
+| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20029 | cambios, dashboard | 18 | 68 |
+| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23316 | clases, player_balance, cambios, partidos, plantilla | 21 | 69 |
+| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 18128 | entrenamiento, modelos, modelos | 14 | 40 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
 | `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1637 | 4869 | uso | 1 | 6 |
 | `/autor` | [AutorPage.tsx](../frontend/src/pages/AutorPage.tsx) | 331 | - | - | 0 | 0 |
@@ -1107,7 +1107,7 @@ pantalla no estorba; uno mediano que leen veintiséis, sí.
 
 | Coste | Líneas | Pantallas | Fichero |
 | --: | --: | --: | --- |
-| 35352 | 1473 | 24 | [backend/app/application/queries/player_balance.py](../backend/app/application/queries/player_balance.py) |
+| 35616 | 1484 | 24 | [backend/app/application/queries/player_balance.py](../backend/app/application/queries/player_balance.py) |
 | 15080 | 520 | 29 | [backend/app/domain/value_objects/ht_constants.py](../backend/app/domain/value_objects/ht_constants.py) |
 | 14950 | 650 | 23 | [backend/app/application/queries/squad.py](../backend/app/application/queries/squad.py) |
 | 13051 | 421 | 31 | [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx) |

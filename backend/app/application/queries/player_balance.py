@@ -988,8 +988,19 @@ class PlayerBalanceQueryService:
                 continue
             p = jugador
             origen_desconocido = bool(getattr(etapa, "unknown_origin", False))
-            is_academy = (not origen_desconocido) and (
-                p.mother_club_team_id is not None and p.mother_club_team_id == team.ht_team_id
+            # CANTERA ES DE LA ETAPA, NO DEL JUGADOR (2026-11-30, Humberto
+            # Granada). El club de origen es del jugador para siempre, así que
+            # quien salió de tu cantera, se vendió y volvió COMPRADO pasaba por
+            # canterano también en la vuelta: su precio de compra se cambiaba
+            # por el coste del ascenso (a Freddy Lemus, recomprado por 13,74 M,
+            # se le contaban 2.000). Una etapa con compra no es de cantera.
+            etapa_con_compra = etapa.arrival_transfer_id is not None or (
+                etapa.arrival_price is not None
+            )
+            is_academy = (
+                (not origen_desconocido)
+                and not etapa_con_compra
+                and (p.mother_club_team_id is not None and p.mother_club_team_id == team.ht_team_id)
             )
             # p.purchase_price viene crudo de CHPP (moneda base del juego,
             # no la local), hay que convertirlo. p.purchase_price_manual
