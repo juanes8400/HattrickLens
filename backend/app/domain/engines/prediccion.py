@@ -125,7 +125,11 @@ from typing import Any
 
 import numpy as np
 
-from app.domain.engines.rival_scouting import PitchZoneMethod, resumir_ratings
+from app.domain.engines.rival_scouting import (
+    PitchZoneMethod,
+    indice_del_mejor_partido,
+    resumir_ratings,
+)
 from app.domain.value_objects.ht_constants import (
     FRIENDLY_MATCH_TYPES,
     MATCH_TYPE_CUP,
@@ -370,7 +374,8 @@ def corregir_sede(
     a base·h y fuera a base·a. Usa la mezcla REAL de cada equipo y no un 50 %
     supuesto: quien ha jugado cuatro de cinco en casa ya viene casi corregido.
 
-    Con el ÚLTIMO partido la fracción es 1 o 0, según dónde se jugó ese.
+    Con el ÚLTIMO partido la fracción es 1 o 0, según dónde se jugó ese; con
+    el MÁXIMO, igual, según dónde se jugó el mejor partido.
 
     No toca nada cuando `en_casa` es None --un partido hipotético, o en campo
     neutral-- ni cuando alguna lectura no dice dónde se jugó: la alineación
@@ -382,7 +387,13 @@ def corregir_sede(
     if any(s is None for s in crudas):
         return resumen
     sedes = [1.0 if s else 0.0 for s in crudas]
-    fraccion = sedes[-1] if metodo == PitchZoneMethod.LAST else sum(sedes) / len(sedes)
+    if metodo == PitchZoneMethod.LAST:
+        fraccion = sedes[-1]
+    elif metodo == PitchZoneMethod.MAX:
+        # «Máximo» es un partido entero desde el 2026-11-30: el de ése.
+        fraccion = sedes[indice_del_mejor_partido(lecturas)]
+    else:
+        fraccion = sum(sedes) / len(sedes)
     casa = float(np.sqrt(RAZON_MEDIO_CASA_FUERA))
     fuera = 1.0 / casa
     mezcla = fraccion * casa + (1.0 - fraccion) * fuera
