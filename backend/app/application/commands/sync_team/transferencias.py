@@ -609,7 +609,11 @@ class TransferenciasMixin(BaseDeSync):
                 # Se acabo la puja. Que siga en la plantilla es la señal de
                 # que NO se vendio: una venta lo saca del equipo.
                 abierto.ended_at = ahora
-                abierto.sold = player.left_team_at is not None or player.sold_at is not None
+                # Una venta de una etapa anterior (quien se fue y volvio) no
+                # dice nada de este intento: sólo cuenta si es posterior.
+                abierto.sold = player.left_team_at is not None or (
+                    player.sold_at is not None and player.sold_at >= abierto.detected_at
+                )
                 result.snapshots_written += 1
             else:
                 result.unchanged += 1
@@ -672,7 +676,7 @@ class TransferenciasMixin(BaseDeSync):
         respuesta directa a la pregunta.
         """
         from sqlalchemy import func as sa_func
-        from sqlalchemy import select, update
+        from sqlalchemy import or_, select, update
 
         from app.infrastructure.db import models as m
 
@@ -700,6 +704,13 @@ class TransferenciasMixin(BaseDeSync):
         # Quien ya no es nuestro no entra: para ese caso --Gabriel Cecilio
         # Acasusso, vendido en julio y aun marcado en agosto-- el borron de
         # arriba es lo correcto, y su ultima foto no debe resucitarlo.
+        #
+        # 2026-11-29. Pero tener fecha de venta no es haberse ido: quien se
+        # vendio y VOLVIO al club la conserva de su etapa anterior. Si su
+        # ultima foto es posterior a esa venta, sigue siendo nuestro (la misma
+        # prueba que `_marcar_salidas_de_vendidos`). Caso real: Humberto
+        # Granada, vendido en 2022, recomprado en agosto de 2026 y puesto en
+        # venta el 29 de noviembre sin que se le abriera el intento.
         ultima = (
             select(
                 m.PlayerSnapshot.player_id,
@@ -721,7 +732,10 @@ class TransferenciasMixin(BaseDeSync):
                 .where(
                     m.Player.team_id == team_id,
                     m.Player.left_team_at.is_(None),
-                    m.Player.sold_at.is_(None),
+                    or_(
+                        m.Player.sold_at.is_(None),
+                        ultima.c.cuando > m.Player.sold_at,
+                    ),
                 )
             )
         ).all()
@@ -874,7 +888,7 @@ class TransferenciasMixin(BaseDeSync):
         Hattrick le da un plazo nuevo, y el que se guardo con el cierre ya
         habia vencido.
         """
-        from sqlalchemy import select
+        from sqlalchemy import or_, select
 
         from app.infrastructure.db import models as m
 
@@ -887,7 +901,11 @@ class TransferenciasMixin(BaseDeSync):
                         m.Player.team_id == team_id,
                         m.Player.currently_listed.is_(True),
                         m.Player.left_team_at.is_(None),
-                        m.Player.sold_at.is_(None),
+                        # Una venta de una etapa anterior no cuenta.
+                        or_(
+                            m.Player.sold_at.is_(None),
+                            m.Player.sold_at < m.PlayerListingAttempt.detected_at,
+                        ),
                         m.PlayerListingAttempt.ended_at.is_not(None),
                         m.PlayerListingAttempt.sold.is_(False),
                         m.PlayerListingAttempt.deadline.is_not(None),

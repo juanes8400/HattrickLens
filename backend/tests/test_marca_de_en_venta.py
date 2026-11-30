@@ -22,7 +22,7 @@ AYER = datetime(2026, 8, 23, 23, 32)
 HOY = datetime(2026, 8, 24, 12, 6)
 
 
-async def _monta(**kw: Any) -> tuple[SqlAlchemyUnitOfWork, int]:
+async def _monta(foto: datetime = AYER, **kw: Any) -> tuple[SqlAlchemyUnitOfWork, int]:
     engine = create_async_engine(
         "sqlite+aiosqlite://", poolclass=StaticPool,
         connect_args={"check_same_thread": False},
@@ -51,7 +51,7 @@ async def _monta(**kw: Any) -> tuple[SqlAlchemyUnitOfWork, int]:
         # Su ultima foto es de AYER, con la marca puesta. Hoy no cambio nada,
         # asi que hoy no tiene foto.
         s.add(m.PlayerSnapshot(
-            sync_id=sync.id, player_id=jugador.id, captured_at=AYER,
+            sync_id=sync.id, player_id=jugador.id, captured_at=foto,
             is_transfer_listed=True, content_hash=b"x" * 32,
             age_years=25, age_days=100, tsi=19920, form=5, stamina=7,
             experience=9, salary=1000,
@@ -81,9 +81,86 @@ def test_sigue_en_venta_aunque_hoy_no_haya_foto_suya() -> None:
 
 
 def test_quien_ya_no_es_nuestro_no_resucita() -> None:
-    """Vendido en julio y aun marcado en agosto: el caso que trajo el borron."""
-    uow, _ = asyncio.run(_monta(sold_at=datetime(2026, 7, 1)))
+    """Vendido en julio y aun marcado en agosto: el caso que trajo el borron.
+    Su ultima foto es de ANTES de la venta."""
+    uow, _ = asyncio.run(_monta(foto=datetime(2026, 6, 20), sold_at=datetime(2026, 7, 1)))
     assert _marca(uow) is False
+
+
+def test_quien_se_vendio_y_volvio_si_esta_en_venta() -> None:
+    """2026-11-29. Humberto Granada, vendido en 2022 y recomprado en agosto de
+    2026: su fecha de venta es de la etapa anterior. Con una foto posterior a
+    ella sigue siendo nuestro, y su salida al mercado tiene que verse."""
+    uow, _ = asyncio.run(_monta(sold_at=datetime(2022, 7, 17)))
+    assert _marca(uow) is True
+
+
+def test_al_que_volvio_se_le_abre_el_intento_y_cuenta_en_su_etapa() -> None:
+    """De la marca al intento y a la columna «veces en venta»: el camino entero
+    que se le escapó a Humberto Granada. Y al cerrarse sin venderse, su venta
+    de 2022 no lo convierte en vendido."""
+    from app.application.commands.sync_team import SyncResult
+    from app.application.queries.squad import veces_en_venta_en_el_club
+
+    async def corre() -> None:
+        uow, equipo_id = await _monta(sold_at=datetime(2022, 7, 17))
+        async with uow:
+            jugador = await uow.session.scalar(select(m.Player))
+            jugador.currently_listed = False
+            jugador.listing_count = 1  # el de la venta de 2022
+            uow.session.add_all([
+                m.PlayerStint(
+                    player_id=jugador.id, ht_player_id=jugador.ht_player_id,
+                    team_id=equipo_id, left_at=datetime(2022, 7, 17),
+                ),
+                m.PlayerStint(
+                    player_id=jugador.id, ht_player_id=jugador.ht_player_id,
+                    team_id=equipo_id, arrived_at=datetime(2026, 8, 1),
+                ),
+            ])
+            await uow.commit()
+
+        handler = SyncTeamHandler(uow, None)
+        async with uow:
+            await handler._persist_currentbids(
+                uow, equipo_id, {"listed_players": []}, HOY,
+                SyncResult(sync_id=1, status="running"),
+            )
+            await uow.commit()
+        async with uow:
+            jugador = await uow.session.scalar(select(m.Player))
+            intentos = list(
+                (await uow.session.execute(select(m.PlayerListingAttempt))).scalars()
+            )
+            veces = await veces_en_venta_en_el_club(uow.session, [jugador.id])
+        assert jugador.currently_listed is True
+        assert len(intentos) == 1 and intentos[0].stint_id is not None
+        assert veces == {jugador.id: 1}
+
+        # Sale del mercado sin venderse.
+        async with uow:
+            jugador = await uow.session.scalar(select(m.Player))
+            sync = await uow.session.scalar(select(m.Sync))
+            uow.session.add(m.PlayerSnapshot(
+                sync_id=sync.id, player_id=jugador.id,
+                captured_at=datetime(2026, 8, 27, 12, 0),
+                is_transfer_listed=False, content_hash=b"y" * 32,
+                age_years=25, age_days=103, tsi=19920, form=5, stamina=7,
+                experience=9, salary=1000,
+            ))
+            await uow.commit()
+        async with uow:
+            await handler._persist_currentbids(
+                uow, equipo_id, {"listed_players": []}, datetime(2026, 8, 27, 12, 0),
+                SyncResult(sync_id=1, status="running"),
+            )
+            await uow.commit()
+        async with uow:
+            intento = await uow.session.scalar(select(m.PlayerListingAttempt))
+        assert intento.ended_at is not None
+        assert intento.sold is False, "su venta de 2022 no es la de este intento"
+
+    asyncio.run(corre())
 
 
 def test_quien_dejo_el_club_tampoco() -> None:
