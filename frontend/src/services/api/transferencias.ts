@@ -156,6 +156,9 @@ export interface PlayerBalanceRow {
   /** Lo invertido en la etapa. Los desgloses ROI suman esto y el saldo
    *  por grupo, y dividen al final. */
   totalCost: number;
+  /** Comisión perdida en los autotraspasos de la etapa (el club en los dos
+   *  lados de un movimiento): ya va dentro de `totalCost` y del saldo. */
+  selfTransferCost: number;
   destinationCountry: string;
   destinationCountryCode: string | null;
   /** La zona del mapa de países: ISO en minúscula, salvo las cuatro ligas

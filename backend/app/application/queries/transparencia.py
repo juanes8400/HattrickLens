@@ -724,7 +724,10 @@ def catalogo() -> list[Seccion]:
                     "lecturas de tu propio club, y toda cifra estimada va marcada: "
                     "cada fila dice si es medida, calculada o desconocida, y los "
                     "totales se pueden ver con todo, sin las desconocidas, o sólo "
-                    "con lo medido.",
+                    "con lo medido.\n\nCuando el club sale a la vez de comprador "
+                    "y de vendedor de un jugador (un autotraspaso), eso no abre ni "
+                    "cierra su paso por el club: la comisión que se pierde se "
+                    "cobra como gasto del paso que lo contiene.",
                 ),
                 Calculo(
                     id="partidos-que-hace",

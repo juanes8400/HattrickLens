@@ -277,6 +277,11 @@ class PlayerTransferRecord:
     # viaja marcado como estimado para que nunca se sume con lo observado sin
     # decirlo.
     estimated_salary: int = 0
+    # La comision perdida en los autotraspasos de la etapa (el club en los
+    # dos lados de un movimiento del libro), ya en moneda local. No son
+    # etapas propias desde el 2026-11-30 (decision del usuario): su coste se
+    # cobra aqui, dentro de la etapa de verdad.
+    self_transfer_cost: int = 0
 
 
 @dataclass(frozen=True)
@@ -297,6 +302,8 @@ class PlayerBalance:
     salary_known: bool = True
     #: `observado` | `estimado` | `desconocido`, de donde sale `salary_total`.
     salary_source: str = "observado"
+    #: Comision perdida en autotraspasos dentro de la etapa. Es un gasto.
+    self_transfer_cost: int = 0
 
 
 _WEEK = timedelta(days=7)
@@ -443,7 +450,7 @@ def compute_balance(record: PlayerTransferRecord) -> PlayerBalance:
 
     saldo = (
         net_sale_proceeds
-        - (purchase_price + salary_total + listing_cost)
+        - (purchase_price + salary_total + listing_cost + record.self_transfer_cost)
         + record.resale_bonus_share
     )
     # Sin EconomyDate una etapa que duró más que el instante de llegada sólo
@@ -496,4 +503,5 @@ def compute_balance(record: PlayerTransferRecord) -> PlayerBalance:
         # como desconocido en vez de presentarlo como definitivo.
         salary_known=salary_known,
         salary_source=salary_source,
+        self_transfer_cost=record.self_transfer_cost,
     )

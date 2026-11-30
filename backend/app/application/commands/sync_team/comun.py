@@ -361,7 +361,9 @@ MATCHLINEUP_ROLE_VERSION = "2.1"
 #:   1 - compra o venta por los identificadores, no por la letra del tipo.
 #:   2 - se guardan los movimientos sin identificador de jugador, y los dos
 #:       lados de los que nos tienen de comprador y de vendedor a la vez.
-VERSION_DEL_LIBRO = 2
+#:   3 - (2026-11-30) esos autotraspasos ya no son etapas ni tocan la ficha;
+#:       releer obliga a rehacer las etapas aunque no haya nada nuevo.
+VERSION_DEL_LIBRO = 3
 # Campos que definen "cambio real" (excluye derivados/ruido)
 HASH_FIELDS = (
     "age_years",

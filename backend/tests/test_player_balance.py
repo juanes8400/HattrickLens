@@ -36,6 +36,7 @@ from app.domain.engines.player_balance import (
     PlayerTransferRecord,
     SalarySnapshot,
     agent_commission_pct,
+    agent_pct_de_una_venta,
     compute_balance,
     dias_de_agente,
     salary_payment_dates,
@@ -2874,3 +2875,111 @@ def test_el_canterano_que_vuelve_comprado_no_es_cantera_en_la_vuelta() -> None:
     assert vuelta.is_academy_graduate is False
     assert vuelta.promotion_cost == 0
     assert vuelta.purchase_price == 200000  # 2.000.000 en moneda base, no el ascenso
+
+
+def test_la_comision_del_autotraspaso_se_cobra_en_su_etapa() -> None:
+    """2026-11-30, opción B del usuario: el autotraspaso no es etapa, pero la
+    comisión se pierde igual. Se cobra como gasto de la etapa que lo contiene,
+    con el porcentaje que tendría una venta ese día."""
+
+    async def go(con_autotraspaso: bool):
+        factory, team_id = await seeded_session()
+        async with factory() as s:
+            team = await s.get(m.Team, team_id)
+            player = await s.scalar(select(m.Player).where(m.Player.team_id == team_id).limit(1))
+            s.add(
+                m.PlayerStint(
+                    player_id=player.id,
+                    ht_player_id=player.ht_player_id,
+                    team_id=team_id,
+                    arrived_at=datetime(2025, 6, 7),
+                    arrival_price=8160000,
+                    arrival_transfer_id=1,
+                    left_at=datetime(2025, 7, 30),
+                    sale_price=12000000,
+                    sale_transfer_id=3,
+                )
+            )
+            if con_autotraspaso:
+                for es_compra in (True, False):
+                    s.add(
+                        m.TeamTransfer(
+                            team_id=team_id,
+                            ht_transfer_id=2,
+                            ht_player_id=player.ht_player_id,
+                            player_name="x",
+                            deadline=datetime(2025, 7, 11),
+                            price=9250000,
+                            is_buy=es_compra,
+                            counterpart_team_id=team.ht_team_id,
+                        )
+                    )
+            ht_player_id = player.ht_player_id
+            await s.commit()
+        async with factory() as s:
+            data = await PlayerBalanceQueryService(s).get(team_id)
+        return next(r for r in data.players if r.ht_player_id == ht_player_id)
+
+    sin = asyncio.run(go(False))
+    con = asyncio.run(go(True))
+    pct = agent_pct_de_una_venta(
+        datetime(2025, 6, 7), datetime(2025, 7, 11), is_academy_graduate=False
+    )
+    assert sin.self_transfer_cost == 0
+    assert con.self_transfer_cost == round(925000 * pct)
+    assert con.saldo == sin.saldo - con.self_transfer_cost
+    assert con.total_cost == sin.total_cost + con.self_transfer_cost
+
+
+def test_el_bonus_de_reventa_va_a_la_etapa_que_lo_genero() -> None:
+    """2026-11-30, José Alejandro Mora: dos etapas y una reventa. Se sumaba a
+    las dos; va sólo a la etapa cuya venta es la última anterior a ella."""
+
+    async def go():
+        factory, team_id = await seeded_session()
+        async with factory() as s:
+            player = await s.scalar(select(m.Player).where(m.Player.team_id == team_id).limit(1))
+            for llega, sale, tid in (
+                (datetime(2020, 1, 1), datetime(2020, 11, 7), 1),
+                (datetime(2021, 2, 13), datetime(2021, 6, 12), 3),
+            ):
+                s.add(
+                    m.PlayerStint(
+                        player_id=player.id,
+                        ht_player_id=player.ht_player_id,
+                        team_id=team_id,
+                        arrived_at=llega,
+                        arrival_price=100000,
+                        arrival_transfer_id=tid,
+                        left_at=sale,
+                        sale_price=900000,
+                        sale_transfer_id=tid + 1,
+                    )
+                )
+            s.add(
+                m.PreviousClubBonus(
+                    player_id=player.id,
+                    ht_player_id=player.ht_player_id,
+                    resale_transfer_id=99,
+                    resale_price=6400000,
+                    resale_deadline=datetime(2021, 8, 9),
+                    buyer_team_id=1,
+                    seller_team_id=2,
+                    games_played_with_us=17,
+                    pct_applied=0.03,
+                    amount=192000,
+                    computed_at=datetime(2026, 8, 25),
+                )
+            )
+            ht_player_id = player.ht_player_id
+            await s.commit()
+        async with factory() as s:
+            data = await PlayerBalanceQueryService(s).get(team_id)
+        return sorted(
+            (r for r in data.players if r.ht_player_id == ht_player_id),
+            key=lambda r: r.sold_at or "",
+        )
+
+    primera, segunda = asyncio.run(go())
+    assert primera.resale_bonus_share == 0
+    assert segunda.resale_bonus_share == 19200  # 192.000 en moneda base

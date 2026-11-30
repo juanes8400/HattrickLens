@@ -2518,5 +2518,8 @@
   "Valor": "Value",
   "Calculando el precio por comparables…": "Working out the comparables price…",
   "No se pudo calcular el precio por comparables.": "The comparables price could not be worked out.",
-  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Hatched: some player from that country has no comparables price; the sum only counts those who have one."
+  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Hatched: some player from that country has no comparables price; the sum only counts those who have one.",
+  "Comisión de autotraspasos": "Self-transfer commission",
+  "lo que se llevó el agente cuando el club fue comprador y vendedor a la vez": "what the agent took when the club was both buyer and seller",
+  "de autotraspasos": "in self-transfers"
 }

@@ -142,6 +142,12 @@ def _region_del_mapa(country_code: str, league_id: int) -> str | None:
     return code.lower()
 
 
+def _sin_tz(v: datetime) -> datetime:
+    """La misma fecha en UTC sin zona, para comparar lo que sale de SQLite
+    (sin zona) con lo que sale de Postgres (con zona)."""
+    return v.astimezone(UTC).replace(tzinfo=None) if v.tzinfo else v
+
+
 @dataclass
 class SalaryWeekSegment:
     """Tramo de pagos consecutivos con el mismo sueldo y temporada.
@@ -324,9 +330,14 @@ class PlayerBalanceRow:
     # ht_player_id, asi que la pantalla necesita otra cosa para
     # distinguirlas y para saber a cual apunta una edicion.
     stint_id: int | None = None
-    # Lo invertido en la etapa (compra o ascenso + salarios + listados).
-    # Lo usan los desgloses por ROI para sumar antes de dividir.
+    # Lo invertido en la etapa (compra o ascenso + salarios + listados +
+    # comision perdida en autotraspasos). Lo usan los desgloses por ROI para
+    # sumar antes de dividir.
     total_cost: int = 0
+    #: Comision perdida en los autotraspasos de la etapa (2026-11-30): los
+    #: movimientos con el club en los dos lados ya no son etapas, y lo que
+    #: costaron se cobra aqui.
+    self_transfer_cost: int = 0
 
 
 def _build_breakdowns(sold_rows: list[PlayerBalanceRow]) -> dict[str, dict[str, float]]:
@@ -586,19 +597,40 @@ class PlayerBalanceQueryService:
         # que sigue en la plantilla no deja movimiento en el libro-, para que
         # siga saliendo en la tabla con su compra en "?" como hasta ahora.
         con_etapa = {e.player_id for e in etapas}
+        # La compra y la venta de la ficha pueden venir de un AUTOTRASPASO
+        # (el club en los dos lados), escritas antes del 2026-11-30. Ésas no
+        # son ni compra ni venta: el puente no las usa (caso Arles Blandón,
+        # que sin esto volvía a salir comprado y vendido el mismo día).
+        de_autotraspaso = {
+            (ht_id, _sin_tz(cuando))
+            for ht_id, cuando in (
+                await self._s.execute(
+                    select(m.TeamTransfer.ht_player_id, m.TeamTransfer.deadline).where(
+                        m.TeamTransfer.team_id == team_id,
+                        m.TeamTransfer.counterpart_team_id == team.ht_team_id,
+                    )
+                )
+            ).all()
+        }
+
+        def _real(ht_id: int, cuando: datetime | None) -> bool:
+            return cuando is not None and (ht_id, _sin_tz(cuando)) not in de_autotraspaso
+
         for p in players:
             if p.id in con_etapa:
                 continue
+            compra_real = _real(p.ht_player_id, p.purchased_at)
+            venta_real = _real(p.ht_player_id, p.sold_at)
             etapas.append(
                 m.PlayerStint(
                     player_id=p.id,
                     ht_player_id=p.ht_player_id,
                     team_id=team_id,
-                    arrived_at=p.purchased_at,
-                    arrival_price=p.purchase_price,
-                    left_at=p.sold_at or p.left_team_at,
-                    sale_price=p.sale_price,
-                    buyer_team_id=p.buyer_team_id,
+                    arrived_at=p.purchased_at if compra_real else None,
+                    arrival_price=p.purchase_price if compra_real else None,
+                    left_at=(p.sold_at if venta_real else None) or p.left_team_at,
+                    sale_price=p.sale_price if venta_real else None,
+                    buyer_team_id=p.buyer_team_id if venta_real else None,
                     games_played_for_us=p.games_played_for_us,
                 )
             )
@@ -891,16 +923,85 @@ class PlayerBalanceQueryService:
         # `previous_club_bonuses`, calculada partido a partido cuando se
         # detecta (ver `_check_previous_club_bonus` en sync_team.py), no
         # una aproximación.
+        #
+        # A LA ETAPA, NO AL JUGADOR (2026-11-30). Se sumaba a cada etapa del
+        # jugador, así que quien pasó dos veces por el club lo cobraba dos
+        # veces (José Alejandro Mora, 19.200 de más). Cada reventa va a la
+        # etapa cuya venta es la última anterior a ella; si no hay ninguna,
+        # a la más reciente, que es lo que pasaba con una sola etapa.
         bonus_rows = (
             await self._s.execute(
-                select(m.PreviousClubBonus.ht_player_id, m.PreviousClubBonus.amount).where(
-                    m.PreviousClubBonus.player_id.in_([p.id for p in players])
-                )
+                select(
+                    m.PreviousClubBonus.ht_player_id,
+                    m.PreviousClubBonus.amount,
+                    m.PreviousClubBonus.resale_deadline,
+                ).where(m.PreviousClubBonus.player_id.in_([p.id for p in players]))
             )
         ).all()
-        resale_shares: dict[int, float] = {}
-        for ht_player_id, amount in bonus_rows:
-            resale_shares[ht_player_id] = resale_shares.get(ht_player_id, 0.0) + (conv(amount) or 0)
+        etapas_del_jugador: dict[int, list[m.PlayerStint]] = {}
+        for etapa in etapas:
+            etapas_del_jugador.setdefault(etapa.ht_player_id, []).append(etapa)
+        resale_por_etapa: dict[int, float] = {}
+        for ht_player_id, amount, reventa in bonus_rows:
+            suyas = etapas_del_jugador.get(ht_player_id, [])
+            if not suyas:
+                continue
+            antes = [
+                e
+                for e in suyas
+                if e.left_at is not None
+                and reventa is not None
+                and _sin_tz(e.left_at) <= _sin_tz(reventa)
+            ]
+            destino = (
+                max(antes, key=lambda e: _sin_tz(e.left_at))  # type: ignore[arg-type]
+                if antes
+                else max(suyas, key=stint_order_key)
+            )
+            resale_por_etapa[id(destino)] = resale_por_etapa.get(id(destino), 0.0) + (
+                conv(amount) or 0
+            )
+
+        # AUTOTRASPASOS (2026-11-30, opcion B del usuario): los movimientos del
+        # libro con el club en los dos lados no son etapas; su comision
+        # perdida se cobra dentro de la etapa que los contiene. Del lado de
+        # la venta, que es el que paga al agente.
+        autotraspasos: dict[int, list[tuple[datetime, int]]] = {}
+        for ht_player_id, deadline, price in (
+            await self._s.execute(
+                select(
+                    m.TeamTransfer.ht_player_id,
+                    m.TeamTransfer.deadline,
+                    m.TeamTransfer.price,
+                ).where(
+                    m.TeamTransfer.team_id == team_id,
+                    m.TeamTransfer.is_buy.is_(False),
+                    m.TeamTransfer.counterpart_team_id == team.ht_team_id,
+                )
+            )
+        ).all():
+            autotraspasos.setdefault(ht_player_id, []).append((deadline, price or 0))
+
+        def coste_de_autotraspasos(
+            ht_player_id: int,
+            desde: datetime | None,
+            hasta: datetime,
+            academia: bool,
+        ) -> int:
+            total = 0
+            for cuando, precio in autotraspasos.get(ht_player_id, []):
+                c = _sin_tz(cuando)
+                if desde is not None and c < _sin_tz(desde):
+                    continue
+                if c > _sin_tz(hasta):
+                    continue
+                pct = agent_pct_de_una_venta(
+                    _sin_tz(desde) if desde is not None else c,
+                    c,
+                    is_academy_graduate=academia,
+                )
+                total += round((conv(precio) or 0) * pct)
+            return total
 
         # Entrenamiento activo en la semana de cada venta (para agrupar
         # el saldo por tipo de entrenamiento, pedido explícitamente).
@@ -1127,11 +1228,14 @@ class PlayerBalanceQueryService:
                 sale_price=effective_sale_price,
                 sold_at=effective_sold_at,
                 economy_date=world.economy_date if world is not None else None,
-                resale_bonus_share=resale_shares.get(p.ht_player_id, 0.0),
+                resale_bonus_share=resale_por_etapa.get(id(etapa), 0.0),
                 # SQLite no conserva tzinfo en el viaje de ida y vuelta, así
                 # que purchased_at/sold_at llegan naive, as_of debe serlo
                 # también o la resta de fechas revienta (naive vs aware).
                 as_of=as_of,
+                self_transfer_cost=coste_de_autotraspasos(
+                    p.ht_player_id, purchased_at, stint_end, is_academy
+                ),
             )
             balance: PlayerBalance = compute_balance(record)
             # LA SERIE DE UN JUGADOR (2026-11-21, «Precio de venta vs costo» del
@@ -1158,7 +1262,10 @@ class PlayerBalanceQueryService:
                     self._serie.append(
                         PuntoDeCosto(
                             momento=t_naive.replace(tzinfo=UTC),
-                            costo=(b.purchase_price or 0) + b.salary_total + b.listing_cost,
+                            costo=(b.purchase_price or 0)
+                            + b.salary_total
+                            + b.listing_cost
+                            + b.self_transfer_cost,
                             comision=agent_pct_de_una_venta(
                                 purchased_at, t_naive, is_academy_graduate=is_academy
                             ),
@@ -1338,7 +1445,12 @@ class PlayerBalanceQueryService:
             # grupo y dividen al final. Promediar los porcentajes de cada
             # etapa daria el mismo peso a uno de 10.000 que a uno de cinco
             # millones, que no es lo que se quiere saber.
-            total_cost = (balance.purchase_price or 0) + balance.salary_total + balance.listing_cost
+            total_cost = (
+                (balance.purchase_price or 0)
+                + balance.salary_total
+                + balance.listing_cost
+                + balance.self_transfer_cost
+            )
             roi_pct: float | str = "?"
             if balance.saldo is not None and total_cost > 0:
                 roi_pct = round(balance.saldo / total_cost * 100, 2)
@@ -1409,6 +1521,7 @@ class PlayerBalanceQueryService:
                     commission_amount=commission_amount,
                     roi_pct=roi_pct,
                     total_cost=total_cost,
+                    self_transfer_cost=balance.self_transfer_cost,
                     destination_country=p.destination_country or "?",
                     destination_country_code=destination_country_code,
                     destination_region=destination_region,
