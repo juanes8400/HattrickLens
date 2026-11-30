@@ -53,7 +53,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/skills/depth` | [SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) | 757 | 6373 | skills | 6 | 20 |
 | `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5189 | skills | 6 | 20 |
 | `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6281 | resumen | 5 | 22 |
-| `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1570 | 22662 | clases, jugadores, player_balance, precio_comparable | 20 | 62 |
+| `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1571 | 22711 | clases, jugadores, player_balance, precio_comparable | 20 | 62 |
 | `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11090 | alineacion, plantilla | 10 | 28 |
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15695 | entrenamiento, jugadores, club | 11 | 46 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4134 | 25097 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 62 |
@@ -509,8 +509,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/players/:htPlayerId`
 
-- **Página:** [frontend/src/pages/PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) (1570 líneas)
-- **Componentes y hooks suyos (32):**
+- **Página:** [frontend/src/pages/PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) (1571 líneas)
+- **Componentes y hooks suyos (33):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -540,6 +540,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/i18n/tx.ts](../frontend/src/i18n/tx.ts)
   - [frontend/src/utils/abreviaturas.ts](../frontend/src/utils/abreviaturas.ts)
   - [frontend/src/utils/countryCodes.ts](../frontend/src/utils/countryCodes.ts)
+  - [frontend/src/utils/etapaMasReciente.ts](../frontend/src/utils/etapaMasReciente.ts)
   - [frontend/src/utils/etapasDeCarrera.ts](../frontend/src/utils/etapasDeCarrera.ts)
   - [frontend/src/utils/holgura.ts](../frontend/src/utils/holgura.ts)
   - [frontend/src/utils/skillLevels.ts](../frontend/src/utils/skillLevels.ts)

@@ -40,6 +40,7 @@ import { Ayuda } from "../components/Ayuda";
 import { explicacionesDeLaHolgura, holgura } from "../utils/holgura";
 import { SusClases } from "../components/clases/SusClases";
 import { ETAPAS_DE_CARRERA } from "../utils/etapasDeCarrera";
+import { etapaMasReciente } from "../utils/etapaMasReciente";
 import { nivelOficial, terminoOficial } from "../i18n/glosario";
 /** El nombre de cada habilidad sale del glosario oficial de Hattrick, no del
  *  diccionario: «Defensa» es la habilidad Defending y también el sector
@@ -1241,7 +1242,7 @@ function ExPlayerDashboard({ data }: { data: ExPlayerDetail }) {
   if (isLoading) return <Loading />;
   if (isError) return <ErrorState error={error} />;
 
-  const row = balance?.players.find((p) => p.htPlayerId === data.htPlayerId);
+  const row = etapaMasReciente(balance?.players, data.htPlayerId);
   const listingCostPerAttempt =
     row && row.listingCount > 0 ? row.listingCost / row.listingCount : 0;
   const undatedListingCount = row
