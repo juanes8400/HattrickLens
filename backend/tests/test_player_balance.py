@@ -2821,3 +2821,56 @@ def test_la_nacionalidad_se_reconoce_por_el_nombre_de_la_liga() -> None:
         assert fila.native_country_code == "DE"
 
     asyncio.run(run())
+
+
+def test_el_canterano_que_vuelve_comprado_no_es_cantera_en_la_vuelta() -> None:
+    """2026-11-30, Humberto Granada y Freddy Lemus: salieron de tu cantera, se
+    vendieron y volvieron COMPRADOS. El club de origen es del jugador para
+    siempre, y por eso la vuelta también pasaba por cantera: su precio de
+    compra se cambiaba por el coste del ascenso (a Lemus, recomprado por
+    13,74 M, se le contaban 2.000). La cantera es de la ETAPA: la primera,
+    sin compra, sí; la vuelta, con compra, no."""
+
+    async def go():
+        factory, team_id = await seeded_session()
+        async with factory() as s:
+            team = await s.get(m.Team, team_id)
+            player = await s.scalar(select(m.Player).where(m.Player.team_id == team_id).limit(1))
+            player.mother_club_team_id = team.ht_team_id
+            s.add_all(
+                [
+                    m.PlayerStint(
+                        player_id=player.id,
+                        ht_player_id=player.ht_player_id,
+                        team_id=team_id,
+                        from_academy=True,
+                        left_at=datetime(2022, 1, 1),
+                        sale_price=9000000,
+                        sale_transfer_id=2,
+                    ),
+                    m.PlayerStint(
+                        player_id=player.id,
+                        ht_player_id=player.ht_player_id,
+                        team_id=team_id,
+                        arrived_at=datetime(2026, 1, 1),
+                        arrival_price=2000000,
+                        arrival_transfer_id=3,
+                    ),
+                ]
+            )
+            ht_player_id = player.ht_player_id
+            await s.commit()
+
+        async with factory() as s:
+            return await PlayerBalanceQueryService(s).get(team_id), ht_player_id
+
+    data, ht_player_id = asyncio.run(go())
+    assert data is not None
+    filas = [r for r in data.players if r.ht_player_id == ht_player_id]
+    de_cantera = next(r for r in filas if r.is_sold)
+    vuelta = next(r for r in filas if not r.is_sold)
+    assert de_cantera.is_academy_graduate is True
+    assert de_cantera.promotion_cost > 0
+    assert vuelta.is_academy_graduate is False
+    assert vuelta.promotion_cost == 0
+    assert vuelta.purchase_price == 200000  # 2.000.000 en moneda base, no el ascenso
