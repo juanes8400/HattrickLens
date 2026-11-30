@@ -20,7 +20,7 @@ import {
 } from "../components/Panels";
 import { TsiHistogramPanel } from "../components/TsiHistogramPanel";
 import { useOrientacionDeLaCancha } from "../components/PitchField";
-import { date, number } from "../hooks/useFormat";
+import { date, metric, number } from "../hooks/useFormat";
 import { useDashboard, useRivalScouting } from "../hooks/useTeam";
 import type {
   LastPurchase,
@@ -1325,7 +1325,7 @@ function DuelCell({
               {ownPct.toFixed(2)}%
             </span>
             <span className="text-[9px] tabular-nums opacity-80">
-              ({duel.ownValue.toFixed(2)})
+              ({metric(duel.ownValue)})
             </span>
           </div>
         )}
@@ -1338,7 +1338,7 @@ function DuelCell({
               {rivalPct.toFixed(2)}%
             </span>
             <span className="text-[9px] tabular-nums opacity-80">
-              ({duel.rivalValue.toFixed(2)})
+              ({metric(duel.rivalValue)})
             </span>
           </div>
         )}

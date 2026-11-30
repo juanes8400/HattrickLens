@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { decimal, percent } from "../hooks/useFormat";
+import { decimal, metric, percent } from "../hooks/useFormat";
 import type {
   CapaDeLaAutopsia,
   MatchAutopsy,
@@ -43,16 +43,20 @@ const nombreDelSector = (clave: string): string => {
   return terminoOficial("sectores", oficial, respaldo);
 };
 
-// Dos decimales en toda la pieza (8.14.0, pedido del usuario).
-const valoracion = (v: number) => decimal(v, 2);
+// Dos decimales en toda la pieza (8.14.0, pedido del usuario), salvo las
+// valoraciones de sector que da Hattrick y las enviadas con las órdenes, que
+// son enteras por naturaleza (8.14.1): «72→73», pero «29.20→27» cuando lo
+// supuesto del rival es una estimación.
+const valoracion = (v: number) => metric(v);
 
 /** Redondeo a centésimas, el mismo que se escribe. */
 const aCentesimas = (v: number) => Math.round(v * 100) / 100;
 
-/** Diferencia con signo y a dos decimales: «+1.25», «−2.60», «0.00». */
+/** Diferencia con signo: entera entre dos valoraciones enteras («+1»), y a
+ *  dos decimales si una es estimada («−2.20»). */
 const diferencia = (d: number): string => {
   const r = aCentesimas(d);
-  if (r === 0) return valoracion(0);
+  if (r === 0) return "0";
   return `${r > 0 ? "+" : "−"}${valoracion(Math.abs(r))}`;
 };
 
@@ -106,10 +110,10 @@ function Paso({
   const puntos = aCentesimas((despues.gana - antes.gana) * 100);
   const cifra =
     puntos > 0
-      ? `+${valoracion(puntos)}`
+      ? `+${decimal(puntos, 2)}`
       : puntos < 0
-        ? `−${valoracion(-puntos)}`
-        : valoracion(0);
+        ? `−${decimal(-puntos, 2)}`
+        : decimal(0, 2);
   const uno = Math.abs(puntos) === 1;
   const texto =
     deQuien === "propio"
