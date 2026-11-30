@@ -1096,7 +1096,9 @@ export const ARTICULOS: Articulo[] = [
           tx(
             "Promedio (por defecto): cómo suele salir. Es el que menos se equivoca.",
           ),
-          tx("Máximo: de lo que es capaz en cada zona."),
+          tx(
+            "Máximo: su mejor partido entero (medio campo × 3 + defensas + ataques).",
+          ),
           tx(
             "Máximo por carril: de lo que es capaz por cualquiera de los tres carriles.",
           ),

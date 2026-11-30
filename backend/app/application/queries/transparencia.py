@@ -566,9 +566,11 @@ def _tabla_de_resumenes() -> Tabla:
             ],
             [
                 "Máximo",
-                "el valor más alto de esa zona entre todos los partidos, cada zona por su cuenta",
-                "las nueve zonas pueden venir de partidos distintos: describe "
-                "un equipo que nunca salió a la cancha",
+                "el mejor partido entero: cada uno se puntúa con medio campo × 3 + las "
+                "tres defensas + los tres ataques, y del que más suma se copian sus nueve "
+                "valoraciones, balón parado incluido; a igualdad, el más reciente",
+                "es un solo partido, su mejor día: una tarde de suerte o de "
+                "táctica extrema lo define entero",
             ],
             [
                 "Máximo por carril",
@@ -1591,7 +1593,8 @@ def catalogo() -> list[Seccion]:
                         "\n"
                         "RESUMEN, a elegir:\n"
                         "    Promedio           → la media                (por defecto)\n"
-                        "    Máximo             → el mejor registro de esa zona\n"
+                        "    Máximo             → el mejor partido entero: medio × 3 +\n"
+                        "                         defensas + ataques; sus nueve valoraciones\n"
                         "    Máximo por carril  → el mejor de los tres carriles de esa\n"
                         "                         mitad, aplicado a los tres\n"
                         "    Último partido     → el del último día, sin resumir\n"

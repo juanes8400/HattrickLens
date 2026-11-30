@@ -12,6 +12,7 @@ estado de cuenta que se esté trackeando.
 
 import math
 import statistics
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
@@ -532,6 +533,38 @@ def lecturas_completas(
     return [r for r in match_ratings if all(r.get(c) is not None for c in claves)]
 
 
+#: Cuánto pesa cada zona al elegir el mejor partido para «Máximo». Regla del
+#: usuario (2026-11-30): el medio campo cuenta triple, cada defensa y cada
+#: ataque una vez; el balón parado no puntúa.
+PESOS_DEL_MEJOR_PARTIDO: dict[str, int] = {
+    "midfield": 3,
+    "left_def": 1,
+    "central_def": 1,
+    "right_def": 1,
+    "left_att": 1,
+    "central_att": 1,
+    "right_att": 1,
+}
+
+
+def puntuacion_del_partido(lectura: Mapping[str, Any]) -> float:
+    """Medio campo × 3 + las tres defensas + los tres ataques. Una zona que
+    la lectura no trae no suma."""
+    return float(
+        sum(peso * (lectura.get(clave) or 0) for clave, peso in PESOS_DEL_MEJOR_PARTIDO.items())
+    )
+
+
+def indice_del_mejor_partido(lecturas: Sequence[Mapping[str, Any]]) -> int:
+    """Qué lectura es «el mejor partido»: la de mayor puntuación y, a
+    igualdad, la más reciente (la lista va del más viejo al más nuevo). Lo usa
+    también la corrección de sede, que con «Máximo» mira dónde se jugó ése."""
+    return max(
+        range(len(lecturas)),
+        key=lambda i: (puntuacion_del_partido(lecturas[i]), i),
+    )
+
+
 def resumir_ratings(
     match_ratings: list[dict[str, int]],
     claves: tuple[str, ...],
@@ -555,24 +588,33 @@ def resumir_ratings(
     presentes = {clave: [r[clave] for r in match_ratings] for clave in claves}
     if method == PitchZoneMethod.LAST:
         return {clave: float(vals[-1]) for clave, vals in presentes.items()}
-    if method in (PitchZoneMethod.MAX, PitchZoneMethod.MAX_PARALLEL):
+    if method == PitchZoneMethod.MAX:
+        # EL MEJOR PARTIDO, ENTERO (2026-11-30, regla del usuario). Antes era
+        # el máximo de cada zona por su cuenta, y las nueve podían salir de
+        # partidos distintos: un equipo que nunca salió a la cancha. Ahora se
+        # puntúa cada partido --medio campo × 3 + las tres defensas + los tres
+        # ataques-- y del mejor se copian todas sus valoraciones, balón parado
+        # incluido. A igualdad, el más reciente: la lista va del más viejo al
+        # más nuevo, así que gana el último con la puntuación más alta.
+        mejor = match_ratings[indice_del_mejor_partido(match_ratings)]
+        return {clave: float(mejor[clave]) for clave in claves}
+    if method == PitchZoneMethod.MAX_PARALLEL:
         valores = {clave: float(max(vals)) for clave, vals in presentes.items()}
-        if method == PitchZoneMethod.MAX_PARALLEL:
-            # El techo de un carril se contagia a los tres de su mitad: si
-            # rompió por la izquierda, puede volver a romper por la derecha
-            # cuando el rival mueva a sus hombres. El balón parado no entra
-            # en ningún carril, así que se queda con su propio máximo.
-            for carriles in PARALLEL_ZONES:
-                # Nombre propio y no `presentes`: ese ya es el diccionario de
-                # arriba, y reusarlo aquí lo convertía en una lista a mitad de
-                # función. Hoy no rompe nada porque ya no se lee después, pero
-                # es una trampa esperando a quien añada una línea.
-                del_carril = [c for c in carriles if c in valores]
-                if not del_carril:
-                    continue
-                techo = max(valores[c] for c in del_carril)
-                for c in del_carril:
-                    valores[c] = techo
+        # El techo de un carril se contagia a los tres de su mitad: si
+        # rompió por la izquierda, puede volver a romper por la derecha
+        # cuando el rival mueva a sus hombres. El balón parado no entra
+        # en ningún carril, así que se queda con su propio máximo.
+        for carriles in PARALLEL_ZONES:
+            # Nombre propio y no `presentes`: ese ya es el diccionario de
+            # arriba, y reusarlo aquí lo convertía en una lista a mitad de
+            # función. Hoy no rompe nada porque ya no se lee después, pero
+            # es una trampa esperando a quien añada una línea.
+            del_carril = [c for c in carriles if c in valores]
+            if not del_carril:
+                continue
+            techo = max(valores[c] for c in del_carril)
+            for c in del_carril:
+                valores[c] = techo
         return valores
     return {clave: round(sum(vals) / len(vals), 2) for clave, vals in presentes.items()}
 

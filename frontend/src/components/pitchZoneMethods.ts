@@ -47,13 +47,14 @@ export const PITCH_ZONE_METHODS: ResumenDeZonas[] = [
   {
     key: "max",
     label: tx("Máximo"),
-    short: tx("el mejor registro en cada zona, de todos los partidos vistos"),
+    short: tx("su mejor partido entero: medio campo × 3 + defensas + ataques"),
     long: tx(
-      "El registro más alto de esa zona entre todos los partidos vistos. No " +
-        "describe cómo suele jugar sino de lo que ha sido capaz alguna vez, y " +
-        "cada zona puede venir de un partido distinto: el techo de las siete " +
-        "zonas casi nunca ocurrió a la vez. Es el escenario pesimista cuando " +
-        "se mira a un rival.",
+      "Se puntúa cada partido visto con el medio campo × 3 más las tres " +
+        "defensas y los tres ataques, y del que más suma se copian sus " +
+        "valoraciones tal cual, balón parado incluido; a igualdad, el más " +
+        "reciente. No describe cómo suele jugar sino su mejor día, y es un " +
+        "partido que existió de verdad. Es el escenario pesimista cuando se " +
+        "mira a un rival.",
     ),
   },
   {
