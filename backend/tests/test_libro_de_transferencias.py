@@ -7,6 +7,7 @@
    se anotan las dos.
 """
 import asyncio
+from datetime import datetime
 from typing import Any
 
 from sqlalchemy import select
@@ -256,5 +257,103 @@ def test_sin_nombre_no_se_agrupa_con_nadie() -> None:
         async with uow:
             jugadores = (await uow.session.execute(select(m.Player))).scalars().all()
         assert len(jugadores) == 2, "dos anonimos no son la misma persona"
+
+    asyncio.run(corre())
+
+
+def _con_id(mov: dict[str, Any], ht_player_id: int) -> dict[str, Any]:
+    return {**mov, "ht_player_id": ht_player_id}
+
+
+def _autotraspaso(tid: int, fecha: str, precio: int, ht_player_id: int) -> dict[str, Any]:
+    return {
+        "ht_transfer_id": tid, "ht_player_id": ht_player_id, "player_name": "Sascha Warnecke",
+        "deadline": fecha, "price": precio,
+        "buyer_team_id": MI_EQUIPO, "seller_team_id": MI_EQUIPO, "tsi": 1,
+    }
+
+
+async def _warnecke(uow: SqlAlchemyUnitOfWork, team_id: int) -> None:
+    """Caso real (2026-11-30): comprado el 7-jun-2025 por 816.000, autotraspaso
+    el 11-jul por 925.000 y vendido el 30-jul por 1.200.000."""
+    uow.session.add(m.Player(
+        ht_player_id=482394227, team_id=team_id,
+        first_name="Sascha", last_name="Warnecke",
+    ))
+    await uow.session.flush()
+    h = SyncTeamHandler(uow, None)
+    for t in (
+        _con_id(_mov(1, "Sascha Warnecke", True, "2025-06-07 18:00:00", 8160000), 482394227),
+        _autotraspaso(2, "2025-07-11 12:05:00", 9250000, 482394227),
+        _con_id(_mov(3, "Sascha Warnecke", False, "2025-07-30 12:18:00", 12000000), 482394227),
+    ):
+        await h._guardar_transferencia(uow, team_id, MI_EQUIPO, t)
+
+
+def test_el_autotraspaso_no_parte_la_etapa() -> None:
+    """Opción B del usuario: el autotraspaso no es etapa. Antes la partía en
+    tres --compra abierta, fantasma y venta sin compra--."""
+    async def corre() -> None:
+        uow, team_id = await _uow()
+        async with uow:
+            await _warnecke(uow, team_id)
+            await uow.commit()
+        async with uow:
+            await SyncTeamHandler(uow, None)._reconstruir_etapas(uow, team_id)
+            await uow.commit()
+        async with uow:
+            etapas = (await uow.session.execute(select(m.PlayerStint))).scalars().all()
+            libro = (await uow.session.execute(select(m.TeamTransfer))).scalars().all()
+        assert len(etapas) == 1
+        assert etapas[0].arrival_price == 8160000
+        assert etapas[0].sale_price == 12000000
+        # En el libro sigue, con sus dos lados: Hattrick lo cuenta en sus totales.
+        assert len(libro) == 4
+
+    asyncio.run(corre())
+
+
+def test_rehacer_las_etapas_conserva_su_numero_y_el_de_los_intentos() -> None:
+    """En Postgres cada reconstrucción daba números nuevos y los intentos de
+    venta se quedaban apuntando a etapas borradas."""
+    async def corre() -> None:
+        uow, team_id = await _uow()
+        async with uow:
+            h = SyncTeamHandler(uow, None)
+            uow.session.add(m.Player(
+                ht_player_id=42, team_id=team_id, first_name="Qiu", last_name="Nanlong",
+            ))
+            await uow.session.flush()
+            await h._guardar_transferencia(
+                uow, team_id, MI_EQUIPO,
+                _con_id(_mov(50, "Qiu Nanlong", True, "2026-09-01 18:00:00", 100), 42))
+            await uow.commit()
+        async with uow:
+            await SyncTeamHandler(uow, None)._reconstruir_etapas(uow, team_id)
+            await uow.commit()
+        async with uow:
+            etapa = await uow.session.scalar(select(m.PlayerStint))
+            jugador = await uow.session.scalar(select(m.Player))
+            numero = etapa.id
+            uow.session.add_all([
+                m.PlayerListingAttempt(
+                    player_id=jugador.id, ht_player_id=42, stint_id=numero,
+                    detected_at=datetime(2026, 11, 30),
+                ),
+                # Uno que ya quedó suelto por una reconstrucción vieja.
+                m.PlayerListingAttempt(
+                    player_id=jugador.id, ht_player_id=42, stint_id=numero + 999,
+                    detected_at=datetime(2026, 10, 1),
+                ),
+            ])
+            await uow.commit()
+        async with uow:
+            await SyncTeamHandler(uow, None)._reconstruir_etapas(uow, team_id)
+            await uow.commit()
+        async with uow:
+            etapa = await uow.session.scalar(select(m.PlayerStint))
+            intentos = (await uow.session.execute(select(m.PlayerListingAttempt))).scalars().all()
+        assert etapa.id == numero, "la etapa cambió de número"
+        assert [i.stint_id for i in intentos] == [numero, numero], "un intento quedó suelto"
 
     asyncio.run(corre())

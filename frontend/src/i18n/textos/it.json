@@ -2518,5 +2518,8 @@
   "Valor": "Valore",
   "Calculando el precio por comparables…": "Calcolo del prezzo per comparabili…",
   "No se pudo calcular el precio por comparables.": "Non è stato possibile calcolare il prezzo per comparabili.",
-  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Tratteggiato: qualche giocatore di quel paese non ha prezzo per comparabili; la somma conta solo chi ce l'ha."
+  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Tratteggiato: qualche giocatore di quel paese non ha prezzo per comparabili; la somma conta solo chi ce l'ha.",
+  "Comisión de autotraspasos": "Commissione di autotrasferimenti",
+  "lo que se llevó el agente cuando el club fue comprador y vendedor a la vez": "quanto ha preso l'agente quando il club era insieme acquirente e venditore",
+  "de autotraspasos": "di autotrasferimenti"
 }

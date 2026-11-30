@@ -936,7 +936,7 @@ function SimulacionDePlantilla({
             <Kpi
               label={tx("Lo que llevas gastado")}
               value={money(gastos, currency)}
-              hint={`${money(invertido, currency)} ${tx("de llegada")} · ${money(fila.salaryTotal, currency)} ${tx("de sueldos")} · ${money(fila.listingCost, currency)} ${tx("de intentos")}`}
+              hint={`${money(invertido, currency)} ${tx("de llegada")} · ${money(fila.salaryTotal, currency)} ${tx("de sueldos")} · ${money(fila.listingCost, currency)} ${tx("de intentos")}${fila.selfTransferCost > 0 ? ` · ${money(fila.selfTransferCost, currency)} ${tx("de autotraspasos")}` : ""}`}
             />
             {!hayPrecio && (
               <div className="rounded-lg border border-dashed border-[var(--border)] p-4 text-xs text-[var(--muted)] sm:col-span-2 lg:col-span-4">
@@ -1952,7 +1952,11 @@ export function PlayerBalancePage() {
             tx("Comisiones"),
             -financialFlowRows.reduce(
               (total, r) =>
-                total + (r.commissionAmount === "?" ? 0 : r.commissionAmount),
+                total +
+                (r.commissionAmount === "?" ? 0 : r.commissionAmount) +
+                // La de los autotraspasos también es comisión, y ya resta del
+                // saldo: sin ella el flujo no cuadraría con él.
+                r.selfTransferCost,
               0,
             ),
           ],

@@ -1405,6 +1405,15 @@ function ExPlayerDashboard({ data }: { data: ExPlayerDetail }) {
                 label={tx("Costo de listados")}
                 value={money(row.listingCost, balance!.currency)}
               />
+              {row.selfTransferCost > 0 && (
+                <Kpi
+                  label={tx("Comisión de autotraspasos")}
+                  value={money(row.selfTransferCost, balance!.currency)}
+                  hint={tx(
+                    "lo que se llevó el agente cuando el club fue comprador y vendedor a la vez",
+                  )}
+                />
+              )}
               <Kpi
                 label={tx("Precio de venta")}
                 value={

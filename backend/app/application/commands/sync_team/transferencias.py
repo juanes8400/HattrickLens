@@ -29,6 +29,17 @@ from app.domain.value_objects.ht_constants import MATCH_TYPE_CUP
 from app.domain.value_objects.ht_time import ht_to_utc, ht_to_utc_naive
 
 
+def _es_autotraspaso(t: dict[str, Any], ht_team_id: int | None) -> bool:
+    """El club en los dos lados del movimiento (2026-11-30). Hattrick los
+    cuenta en sus totales y el libro los guarda, pero no son ni la compra ni
+    la venta de nadie: se paga la comisión y el jugador sigue en el club."""
+    return (
+        ht_team_id is not None
+        and t.get("buyer_team_id") == ht_team_id
+        and t.get("seller_team_id") == ht_team_id
+    )
+
+
 class TransferenciasMixin(BaseDeSync):
     """Transferencias: compras, ventas, pujas y comisiones."""
 
@@ -143,6 +154,10 @@ class TransferenciasMixin(BaseDeSync):
                 team.transfer_number_sales = stats.get("number_of_sales", 0)
 
         transfers = payload.get("transfers", [])
+        # Los autotraspasos (el club en los dos lados) no son ni compra ni
+        # venta del jugador: no tocan su ficha (2026-11-30, ver
+        # `_reconstruir_etapas`).
+        transfers = [t for t in transfers if not _es_autotraspaso(t, ht_team_id)]
         buys = [
             t
             for t in transfers
@@ -393,6 +408,10 @@ class TransferenciasMixin(BaseDeSync):
             # marca lo diga. Se relee entero una vez y se vuelve a sellar.
             and team.transfers_import_version >= VERSION_DEL_LIBRO
         )
+        # Releer por reglas nuevas también obliga a rehacer las etapas, aunque
+        # no entre ni una transferencia nueva: las reglas de las etapas son
+        # parte de las del libro (versión 3, los autotraspasos).
+        reglas_viejas = team is not None and team.transfers_import_version < VERSION_DEL_LIBRO
         watermark = team.last_transfer_id_seen if (team is not None and completa) else None
         highest_seen = watermark or 0
         recorrido_entero = False
@@ -466,7 +485,9 @@ class TransferenciasMixin(BaseDeSync):
                             )
                             player = await uow.session.get(m.Player, player_id)
                             players[ht_player_id] = player
-                        if t.get("transfer_type") == "B":
+                        if _es_autotraspaso(t, team.ht_team_id):
+                            pass  # al libro sí; a la ficha, no
+                        elif t.get("transfer_type") == "B":
                             self._apply_buy_transfer(player, t, result)
                         elif t.get("transfer_type") == "S":
                             self._apply_sell_transfer(player, t, result)
@@ -495,7 +516,7 @@ class TransferenciasMixin(BaseDeSync):
         # ahora" recorre el libro en cada pulsacion, rehacerlas siempre era
         # trabajo inutil en la inmensa mayoria de los syncs --y, peor, volvia
         # a escribir sobre etapas que ya estaban bien--.
-        if result.transfers_new:
+        if result.transfers_new or reglas_viejas:
             await self._marcar_salidas_de_vendidos(uow, team_id)
             await self._reconstruir_etapas(uow, team_id)
 

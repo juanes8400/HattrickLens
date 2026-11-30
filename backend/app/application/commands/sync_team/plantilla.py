@@ -187,8 +187,25 @@ class PlantillaMixin(BaseDeSync):
         puede recalcular -los partidos ya censados, lo que el usuario atribuyo
         a mano y las etapas que decidio excluir- se conserva emparejando por el
         identificador de la transferencia, que Hattrick no reutiliza.
+
+        LOS AUTOTRASPASOS NO SON ETAPAS (2026-11-30, decisión del usuario,
+        opción B). El libro trae movimientos con el club en los dos lados
+        --32 en esta cuenta--. Leídos como compra y venta partían en tres la
+        etapa de verdad: Warnecke, comprado por 816.000 y vendido por
+        1.200.000, quedaba con la compra abierta como si siguiera en la
+        plantilla, un fantasma de 925.000 a 925.000 y la venta sin compra. Aquí
+        se saltan; su comisión perdida la cobra el balance dentro de la etapa
+        que los contiene (`player_balance.py`). En el libro siguen, porque
+        Hattrick los cuenta en sus totales.
+
+        LAS ETAPAS CONSERVAN SU IDENTIFICADOR. Antes se borraban todas y se
+        creaban de nuevo: en SQLite salían con los mismos números por la forma
+        de reutilizarlos, pero en Postgres cada reconstrucción daba números
+        nuevos y los intentos de venta se quedaban apuntando a etapas que ya
+        no existían. Ahora la etapa que se repite se actualiza en su sitio, y
+        los intentos que aún así queden sueltos se vuelven a enlazar por fecha.
         """
-        from sqlalchemy import delete, select
+        from sqlalchemy import select
 
         from app.infrastructure.db import models as m
 
@@ -205,6 +222,11 @@ class PlantillaMixin(BaseDeSync):
         )
         if not movimientos:
             return 0
+        equipo = await uow.session.get(m.Team, team_id)
+        nuestro = equipo.ht_team_id if equipo is not None else None
+        movimientos = [
+            mov for mov in movimientos if nuestro is None or mov.counterpart_team_id != nuestro
+        ]
 
         anteriores = (
             (
@@ -243,9 +265,6 @@ class PlantillaMixin(BaseDeSync):
         # uno un numero distinto, asi que el orden que venia de la consulta los
         # dejaba separados y la compra no encontraba a su venta.
         movimientos = sorted(movimientos, key=lambda x: (a_quien_pertenece(x), x.deadline))
-
-        await uow.session.execute(delete(m.PlayerStint).where(m.PlayerStint.team_id == team_id))
-        await uow.session.flush()
 
         nuevas: list[Any] = []
         abierta: dict[int, Any] = {}
@@ -296,20 +315,98 @@ class PlantillaMixin(BaseDeSync):
             if jugador is not None and jugador.left_team_at is not None:
                 etapa.left_at = jugador.left_team_at
 
+        # La que ya existía con la misma clave se actualiza EN SU SITIO, con
+        # su identificador: lo que no se puede recalcular --partidos
+        # censados, lo atribuido a mano, la exclusión, el entrenamiento
+        # inferido-- se queda donde estaba. Lo derivado del libro se
+        # reescribe por si acaso.
+        derivados = (
+            "player_id",
+            "arrived_at",
+            "arrival_price",
+            "from_academy",
+            "unknown_origin",
+            "left_at",
+            "sale_price",
+            "buyer_team_id",
+        )
+        finales: list[Any] = []
+        nuevas_de_verdad: list[Any] = []
+        usadas: set[int] = set()
         for etapa in nuevas:
             previa = guardado.get(clave(etapa))
-            if previa is None:
+            if previa is None or id(previa) in usadas:
+                nuevas_de_verdad.append(etapa)
+                finales.append(etapa)
                 continue
-            # Lo que no se puede recalcular viaja con la etapa.
-            etapa.games_played_for_us = previa.games_played_for_us
-            etapa.games_computed_at = previa.games_computed_at
-            etapa.excluded = previa.excluded
-            etapa.training_type_manual = previa.training_type_manual
-            etapa.top_skill_manual = previa.top_skill_manual
-            etapa.age_years_manual = previa.age_years_manual
-            etapa.age_days_manual = previa.age_days_manual
-
-        uow.session.add_all(nuevas)
+            usadas.add(id(previa))
+            for campo in derivados:
+                setattr(previa, campo, getattr(etapa, campo))
+            # Las dos marcas nacen vacías en una etapa sin guardar: el «no»
+            # por defecto lo pone la base al insertar, no al actualizar.
+            previa.from_academy = bool(etapa.from_academy)
+            previa.unknown_origin = bool(etapa.unknown_origin)
+            finales.append(previa)
+        # Primero se borran las que sobran y DESPUÉS se insertan las nuevas:
+        # en un mismo flush SQLAlchemy inserta antes de borrar, y la etapa que
+        # sustituye a otra con la misma llegada chocaría con
+        # `uq_stint_player_arrival` (Warnecke: la compra abierta se cierra con
+        # la venta de verdad).
+        for vieja in anteriores:
+            if id(vieja) not in usadas:
+                await uow.session.delete(vieja)
         await uow.session.flush()
-        await self._cuadrar_fichas_prestadas(uow, team_id, nuevas, jugadores)
-        return len(nuevas)
+        uow.session.add_all(nuevas_de_verdad)
+        await uow.session.flush()
+        await self._reenlazar_intentos(uow, team_id, finales)
+        await self._cuadrar_fichas_prestadas(uow, team_id, finales, jugadores)
+        return len(finales)
+
+    async def _reenlazar_intentos(self, uow: UnitOfWork, team_id: int, etapas: list[Any]) -> None:
+        """Cada intento de venta, apuntando a una etapa que existe.
+
+        El que apunta a una etapa que ya no está se lleva a la del mismo
+        jugador que contenía el día en que se detectó; si no hay ninguna, se
+        queda sin etapa, que es lo honesto: un número de etapa borrado no
+        describe nada.
+        """
+        from sqlalchemy import select
+
+        from app.infrastructure.db import models as m
+
+        vivas = {e.id for e in etapas}
+        por_jugador: dict[int, list[Any]] = {}
+        for e in etapas:
+            por_jugador.setdefault(e.player_id, []).append(e)
+        intentos = (
+            (
+                await uow.session.execute(
+                    select(m.PlayerListingAttempt)
+                    .join(m.Player, m.Player.id == m.PlayerListingAttempt.player_id)
+                    .where(
+                        m.Player.team_id == team_id,
+                        m.PlayerListingAttempt.stint_id.is_not(None),
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+
+        def _naive(v: datetime | None) -> datetime | None:
+            return v.replace(tzinfo=None) if v is not None and v.tzinfo else v
+
+        for intento in intentos:
+            if intento.stint_id in vivas:
+                continue
+            cuando = _naive(intento.detected_at)
+            elegida = None
+            for e in por_jugador.get(intento.player_id, []):
+                desde = _naive(e.arrived_at)
+                hasta = _naive(e.left_at)
+                if cuando is None:
+                    break
+                if (desde is None or desde <= cuando) and (hasta is None or cuando <= hasta):
+                    elegida = e
+                    break
+            intento.stint_id = elegida.id if elegida is not None else None
