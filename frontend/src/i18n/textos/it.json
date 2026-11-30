@@ -2477,9 +2477,9 @@
   "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Tocca una barra o un paese per filtrare tutta la pagina. Toccalo di nuovo per toglierlo.",
   "{{v0}} de {{v1}} ventas": "{{v0}} di {{v1}} vendite",
   "De dónde es tu plantilla": "Da dove viene la tua rosa",
-  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.": "La nazionalità dei giocatori che hai oggi. Giocatori, TSI e stipendio si sommano per paese; HTMS e HTMS28 si fanno in media.",
+  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI, sueldo y valor de mercado se suman por país; HTMS y HTMS28 se promedian.": "La nazionalità dei giocatori che hai oggi. Giocatori, TSI, stipendio e valore di mercato si sommano per paese; HTMS e HTMS28 si mediano.",
   "Sueldo": "Stipendio",
-  "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI e stipendio, sommati per paese; HTMS e HTMS28, la media dei suoi giocatori.",
+  "TSI, sueldo y valor, sumados por país; HTMS y HTMS28, la media de sus jugadores. * a algún jugador le falta el precio por comparables.": "TSI, stipendio e valore, sommati per paese; HTMS e HTMS28, la media dei loro giocatori. * a qualche giocatore manca il prezzo per comparabili.",
   "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} giocatori · {{v1}} nazionalità",
   "hoy": "oggi",
   "sin fondos": "senza fondi",
@@ -2513,5 +2513,10 @@
   "Si quedaba parejo, ganar bajaba de {{v0}} a {{v1}}.": "Se fosse stato pari, la vittoria sarebbe scesa da {{v0}} a {{v1}}.",
   "Si quedaba parejo, ganar subía a {{v0}}.": "Se fosse stato pari, la vittoria sarebbe salita a {{v0}}.",
   "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa. En cada duelo, lo que suponíamos → lo que salió. Verde: bueno para ti; rojo: malo.": "Nella tua metà campo, la tua difesa contro il loro attacco; nella loro, il tuo attacco contro la loro difesa. In ogni duello, ciò che supponevamo → ciò che è uscito. Verde: buono per te; rosso: cattivo.",
-  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "Nella tua metà campo, la tua difesa contro il loro attacco; nella loro, il tuo attacco contro la loro difesa."
+  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "Nella tua metà campo, la tua difesa contro il loro attacco; nella loro, il tuo attacco contro la loro difesa.",
+  "Valor de mercado": "Valore di mercato",
+  "Valor": "Valore",
+  "Calculando el precio por comparables…": "Calcolo del prezzo per comparabili…",
+  "No se pudo calcular el precio por comparables.": "Non è stato possibile calcolare il prezzo per comparabili.",
+  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Tratteggiato: qualche giocatore di quel paese non ha prezzo per comparabili; la somma conta solo chi ce l'ha."
 }

@@ -2477,9 +2477,9 @@
   "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Tap a bar or a country to filter the whole page. Tap it again to remove it.",
   "{{v0}} de {{v1}} ventas": "{{v0}} of {{v1}} sales",
   "De dónde es tu plantilla": "Where your squad comes from",
-  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.": "The nationality of the players you have today. Players, TSI and wage are added up per country; HTMS and HTMS28 are averaged.",
+  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI, sueldo y valor de mercado se suman por país; HTMS y HTMS28 se promedian.": "The nationality of the players you have today. Players, TSI, wage and market value are added up by country; HTMS and HTMS28 are averaged.",
   "Sueldo": "Wage",
-  "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI and wage, added up per country; HTMS and HTMS28, the average of its players.",
+  "TSI, sueldo y valor, sumados por país; HTMS y HTMS28, la media de sus jugadores. * a algún jugador le falta el precio por comparables.": "TSI, wage and value, added up by country; HTMS and HTMS28, the average of their players. * some player is missing the comparables price.",
   "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} players · {{v1}} nationalities",
   "hoy": "today",
   "sin fondos": "out of cash",
@@ -2513,5 +2513,10 @@
   "Si quedaba parejo, ganar bajaba de {{v0}} a {{v1}}.": "Had it been even, winning would have dropped from {{v0}} to {{v1}}.",
   "Si quedaba parejo, ganar subía a {{v0}}.": "Had it been even, winning would have risen to {{v0}}.",
   "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa. En cada duelo, lo que suponíamos → lo que salió. Verde: bueno para ti; rojo: malo.": "In your half, your defence against their attack; in theirs, your attack against their defence. In each duel, what we assumed → what came out. Green: good for you; red: bad.",
-  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "In your half, your defence against their attack; in theirs, your attack against their defence."
+  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "In your half, your defence against their attack; in theirs, your attack against their defence.",
+  "Valor de mercado": "Market value",
+  "Valor": "Value",
+  "Calculando el precio por comparables…": "Working out the comparables price…",
+  "No se pudo calcular el precio por comparables.": "The comparables price could not be worked out.",
+  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Hatched: some player from that country has no comparables price; the sum only counts those who have one."
 }

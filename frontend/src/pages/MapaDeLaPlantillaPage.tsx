@@ -3,10 +3,15 @@
  *
  *  El mismo mapa de Transferencias (mundo y Europa ampliada, las cuatro ligas
  *  británicas por separado, Oceanía junta) con un selector de qué colorea:
- *  jugadores, TSI, sueldo, HTMS o HTMS28. Jugadores, TSI y sueldo se SUMAN por
- *  país; HTMS y HTMS28 se PROMEDIAN, porque sumarlos premiaría al país con más
- *  jugadores y no al mejor (regla del usuario). Al tocar un país, sus
- *  jugadores. */
+ *  jugadores, TSI, sueldo, valor de mercado, HTMS o HTMS28. Jugadores, TSI,
+ *  sueldo y valor de mercado se SUMAN por país; HTMS y HTMS28 se PROMEDIAN,
+ *  porque sumarlos premiaría al país con más jugadores y no al mejor (regla del
+ *  usuario). Al tocar un país, sus jugadores.
+ *
+ *  EL VALOR DE MERCADO (2026-11-30, pedido del usuario) es el precio por
+ *  comparables de cada jugador, el número grande de su ficha. Quien no tiene
+ *  ventas parecidas no tiene precio, y no se cuenta como cero: su país se pinta
+ *  RAYADO, para que una suma incompleta no pase por completa. */
 import { useMemo, useState } from "react";
 import clsx from "clsx";
 import { ErrorState, Loading, Panel, SinDatos } from "../components/Panels";
@@ -25,17 +30,21 @@ import {
 } from "../components/transferencias/zonasDelMapa";
 import { compact, decimal, money, number } from "../hooks/useFormat";
 import { useIsDarkTheme } from "../hooks/useTheme";
-import { useSquad } from "../hooks/useTeam";
+import { usePreciosComparables, useSquad } from "../hooks/useTeam";
 import { tx } from "../i18n/tx";
 import type { SquadPlayer } from "../services/api";
 
-type Metrica = "jugadores" | "tsi" | "sueldo" | "htms" | "htms28";
+type Metrica = "jugadores" | "tsi" | "sueldo" | "valor" | "htms" | "htms28";
 
 interface Pais {
   clave: string;
   jugadores: SquadPlayer[];
   tsi: number;
   sueldo: number;
+  /** Suma del precio por comparables de quienes lo tienen. */
+  valor: number;
+  /** Cuántos de sus jugadores no tienen precio por comparables. */
+  sinValor: number;
   htms: number;
   htms28: number;
 }
@@ -49,6 +58,8 @@ function valorDe(p: Pais, metrica: Metrica): number {
       return p.tsi;
     case "sueldo":
       return p.sueldo;
+    case "valor":
+      return p.valor;
     case "htms":
       return n ? p.htms / n : 0;
     case "htms28":
@@ -71,10 +82,20 @@ function mezcla(a: string, b: string, t: number): string {
 export function MapaDeLaPlantillaPage() {
   const isDark = useIsDarkTheme();
   const squad = useSquad();
+  const precios = usePreciosComparables();
   const dibujos = useLaminas();
   const [metrica, setMetrica] = useState<Metrica>("jugadores");
   const [encima, setEncima] = useState<string | null>(null);
   const [elegida, setElegida] = useState<string | null>(null);
+
+  // El precio de cada jugador; `null` si no tiene ventas parecidas o si
+  // todavía no se pudo medir. Mientras la consulta no llega, mapa vacío.
+  const precioDe = useMemo(() => {
+    const porId = new Map<number, number | null>();
+    for (const j of precios.data?.jugadores ?? [])
+      porId.set(j.htPlayerId, j.media);
+    return porId;
+  }, [precios.data]);
 
   const paises = useMemo(() => {
     const porClave = new Map<string, Pais>();
@@ -85,18 +106,23 @@ export function MapaDeLaPlantillaPage() {
         jugadores: [],
         tsi: 0,
         sueldo: 0,
+        valor: 0,
+        sinValor: 0,
         htms: 0,
         htms28: 0,
       };
       p.jugadores.push(j);
       p.tsi += j.tsi;
       p.sueldo += j.salary;
+      const precio = precioDe.get(j.htPlayerId) ?? null;
+      if (precio == null) p.sinValor += 1;
+      else p.valor += precio;
       p.htms += j.htms;
       p.htms28 += j.htms28;
       porClave.set(clave, p);
     }
     return porClave;
-  }, [squad.data]);
+  }, [squad.data, precioDe]);
 
   if (squad.isLoading) return <Loading />;
   if (squad.isError) return <ErrorState error={squad.error} />;
@@ -128,11 +154,15 @@ export function MapaDeLaPlantillaPage() {
       const p = paises.get(clave);
       return p ? tono(valorDe(p, metrica)) : paleta.tierra;
     },
-    rayada: () => false,
+    // Sólo con el valor de mercado: una suma a la que le falta alguien.
+    rayada: (clave) =>
+      metrica === "valor" &&
+      precios.data != null &&
+      (paises.get(clave)?.sinValor ?? 0) > 0,
     tiene: (clave) => paises.has(clave),
   };
   const formato = (v: number) =>
-    metrica === "sueldo"
+    metrica === "sueldo" || metrica === "valor"
       ? money(v, moneda)
       : metrica === "jugadores"
         ? number(v)
@@ -153,7 +183,7 @@ export function MapaDeLaPlantillaPage() {
     <div className="space-y-4">
       <p className="text-sm text-[var(--muted)]">
         {tx(
-          "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.",
+          "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI, sueldo y valor de mercado se suman por país; HTMS y HTMS28 se promedian.",
         )}
       </p>
       <Panel
@@ -172,6 +202,7 @@ export function MapaDeLaPlantillaPage() {
               { key: "jugadores", label: tx("Jugadores") },
               { key: "tsi", label: "TSI" },
               { key: "sueldo", label: tx("Sueldo") },
+              { key: "valor", label: tx("Valor de mercado") },
               { key: "htms", label: "HTMS" },
               { key: "htms28", label: "HTMS28" },
             ]}
@@ -227,6 +258,17 @@ export function MapaDeLaPlantillaPage() {
               />
               <span className="tabular-nums">{formato(maximo)}</span>
             </div>
+            {metrica === "valor" && (
+              <p className="text-xs text-[var(--muted)]">
+                {precios.isLoading
+                  ? tx("Calculando el precio por comparables…")
+                  : precios.isError
+                    ? tx("No se pudo calcular el precio por comparables.")
+                    : tx(
+                        "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.",
+                      )}
+              </p>
+            )}
           </div>
 
           <div className="space-y-3">
@@ -250,6 +292,9 @@ export function MapaDeLaPlantillaPage() {
                       </th>
                       <th className="py-0.5 pl-2 text-right font-normal">
                         {tx("Sueldo")}
+                      </th>
+                      <th className="py-0.5 pl-2 text-right font-normal">
+                        {tx("Valor")}
                       </th>
                       <th className="py-0.5 pl-2 text-right font-normal">
                         HTMS
@@ -280,6 +325,11 @@ export function MapaDeLaPlantillaPage() {
                             {money(j.salary, moneda)}
                           </td>
                           <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                            {precioDe.get(j.htPlayerId) != null
+                              ? money(precioDe.get(j.htPlayerId)!, moneda)
+                              : "-"}
+                          </td>
+                          <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
                             {number(j.htms)}
                           </td>
                           <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
@@ -308,6 +358,9 @@ export function MapaDeLaPlantillaPage() {
                   <th className="py-1 pl-2 text-right font-normal">TSI</th>
                   <th className="py-1 pl-2 text-right font-normal">
                     {tx("Sueldo")}
+                  </th>
+                  <th className="py-1 pl-2 text-right font-normal">
+                    {tx("Valor")}
                   </th>
                   <th className="py-1 pl-2 text-right font-normal">HTMS</th>
                   <th className="py-1 pl-2 text-right font-normal">HTMS28</th>
@@ -345,6 +398,16 @@ export function MapaDeLaPlantillaPage() {
                         {compact(p.sueldo)}
                       </td>
                       <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                        {!precios.data
+                          ? "?"
+                          : p.sinValor === n
+                            ? "-"
+                            : compact(p.valor)}
+                        {precios.data && p.sinValor > 0 && p.sinValor < n
+                          ? "*"
+                          : ""}
+                      </td>
+                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
                         {n ? decimal(p.htms / n, 2) : "-"}
                       </td>
                       <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
@@ -357,7 +420,7 @@ export function MapaDeLaPlantillaPage() {
             </table>
             <p className="text-[11px] text-[var(--muted)]">
               {tx(
-                "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.",
+                "TSI, sueldo y valor, sumados por país; HTMS y HTMS28, la media de sus jugadores. * a algún jugador le falta el precio por comparables.",
               )}
             </p>
           </div>

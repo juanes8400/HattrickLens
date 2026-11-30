@@ -2477,9 +2477,9 @@
   "Toca una barra o un país para filtrar toda la página. Vuelve a tocarlo para quitarlo.": "Tippe auf einen Balken oder ein Land, um die ganze Seite zu filtern. Tippe erneut, um es zu entfernen.",
   "{{v0}} de {{v1}} ventas": "{{v0}} von {{v1}} Verkäufen",
   "De dónde es tu plantilla": "Woher dein Kader kommt",
-  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI y sueldo se suman por país; HTMS y HTMS28 se promedian.": "Die Nationalität deiner heutigen Spieler. Spieler, TSI und Gehalt werden pro Land summiert; HTMS und HTMS28 gemittelt.",
+  "La nacionalidad de los jugadores que tienes hoy. Jugadores, TSI, sueldo y valor de mercado se suman por país; HTMS y HTMS28 se promedian.": "Die Nationalität der Spieler, die du heute hast. Spieler, TSI, Gehalt und Marktwert werden pro Land addiert; HTMS und HTMS28 werden gemittelt.",
   "Sueldo": "Gehalt",
-  "TSI y sueldo, sumados por país; HTMS y HTMS28, la media de sus jugadores.": "TSI und Gehalt pro Land summiert; HTMS und HTMS28 als Durchschnitt seiner Spieler.",
+  "TSI, sueldo y valor, sumados por país; HTMS y HTMS28, la media de sus jugadores. * a algún jugador le falta el precio por comparables.": "TSI, Gehalt und Wert, pro Land addiert; HTMS und HTMS28, der Durchschnitt ihrer Spieler. * einem Spieler fehlt der Preis nach Vergleichswerten.",
   "{{v0}} jugadores · {{v1}} nacionalidades": "{{v0}} Spieler · {{v1}} Nationalitäten",
   "hoy": "heute",
   "sin fondos": "kein Geld mehr",
@@ -2513,5 +2513,10 @@
   "Si quedaba parejo, ganar bajaba de {{v0}} a {{v1}}.": "Wäre es ausgeglichen gewesen, wäre die Siegchance von {{v0}} auf {{v1}} gefallen.",
   "Si quedaba parejo, ganar subía a {{v0}}.": "Wäre es ausgeglichen gewesen, wäre die Siegchance auf {{v0}} gestiegen.",
   "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa. En cada duelo, lo que suponíamos → lo que salió. Verde: bueno para ti; rojo: malo.": "In deiner Hälfte deine Abwehr gegen ihren Angriff; in ihrer dein Angriff gegen ihre Abwehr. In jedem Duell: was wir annahmen → was herauskam. Grün: gut für dich; rot: schlecht.",
-  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "In deiner Hälfte deine Abwehr gegen ihren Angriff; in ihrer dein Angriff gegen ihre Abwehr."
+  "En tu campo, tu defensa contra su ataque; en el suyo, tu ataque contra su defensa.": "In deiner Hälfte deine Abwehr gegen ihren Angriff; in ihrer dein Angriff gegen ihre Abwehr.",
+  "Valor de mercado": "Marktwert",
+  "Valor": "Wert",
+  "Calculando el precio por comparables…": "Preis nach Vergleichswerten wird berechnet…",
+  "No se pudo calcular el precio por comparables.": "Der Preis nach Vergleichswerten konnte nicht berechnet werden.",
+  "Rayado: algún jugador de ese país no tiene precio por comparables; la suma es sólo de los que lo tienen.": "Schraffiert: ein Spieler aus diesem Land hat keinen Preis nach Vergleichswerten; die Summe zählt nur die, die einen haben."
 }
