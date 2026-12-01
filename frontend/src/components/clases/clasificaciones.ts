@@ -118,3 +118,23 @@ export function clasificaciones(datos: ClasesDeJugador): Clasificacion[] {
     })),
   ];
 }
+
+/** Los datos de clases con el jugador ya movido, para pintarlo sin esperar. */
+export function conElJugadorMovido(
+  datos: ClasesDeJugador,
+  htPlayerId: number,
+  clasificacionId: number,
+  grupoId: number | null,
+): ClasesDeJugador {
+  const clave = String(clasificacionId);
+  return {
+    ...datos,
+    players: datos.players.map((j) => {
+      if (j.htPlayerId !== htPlayerId) return j;
+      const groupIds = { ...j.groupIds };
+      if (grupoId == null) delete groupIds[clave];
+      else groupIds[clave] = grupoId;
+      return { ...j, groupIds };
+    }),
+  };
+}

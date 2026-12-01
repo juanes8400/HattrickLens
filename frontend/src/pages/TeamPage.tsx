@@ -13,6 +13,7 @@ import { usePersistido } from "../hooks/usePersistido";
 import { FiltroDeClases } from "../components/clases/FiltroDeClases";
 import { Pastilla } from "../components/clases/comun";
 import { grupoPropioDe } from "../components/clases/clasificaciones";
+import { GrupoEnLaTabla } from "../components/clases/GrupoEnLaTabla";
 import {
   idsDelFiltro,
   SIN_FILTRO,
@@ -145,6 +146,9 @@ function columnaDeClase(
   porId: Map<number, JugadorDeClases>,
   pertenencia: (d: ClasesDeJugador, j: JugadorDeClases) => Pertenencia | null,
   orden: (j: JugadorDeClases) => number,
+  /** Si se da, la celda es esto en vez de la pastilla: las propias se
+   *  cambian desde aquí (2026-12-01). */
+  editor?: (j: JugadorDeClases) => React.ReactNode,
 ): Column<SquadPlayer> {
   const de = (p: SquadPlayer) => {
     const j = porId.get(p.htPlayerId);
@@ -161,6 +165,8 @@ function columnaDeClase(
       return x ? -orden(x.j) : -99;
     },
     render: (p) => {
+      const j = porId.get(p.htPlayerId);
+      if (editor && datos && j) return editor(j);
       const x = de(p)?.p;
       return x ? (
         <span title={x.frase}>
@@ -292,7 +298,8 @@ export function TeamPage() {
     ),
     // UNA COLUMNA POR CLASIFICACIÓN PROPIA (2026-11-18): crear «Mercado»
     // añade la columna «Mercado», borrarla la quita. Sólo las que ya tienen
-    // grupos: una columna llena de guiones no diría nada.
+    // grupos: una columna llena de guiones no diría nada. Desde el
+    // 2026-12-01 la pastilla es también donde se cambia el grupo.
     ...(datosDeClases?.classifications ?? [])
       .filter((c) => c.groups.length > 0)
       .map((c) =>
@@ -306,6 +313,7 @@ export function TeamPage() {
             const id = grupoPropioDe(j, c.id);
             return id == null ? 99 : c.groups.findIndex((g) => g.id === id);
           },
+          (j) => <GrupoEnLaTabla clasificacion={c} jugador={j} />,
         ),
       ),
     {
