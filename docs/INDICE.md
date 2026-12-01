@@ -46,7 +46,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6494 | club | 5 | 11 |
 | `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 684 | 10890 | clases, plantilla | 11 | 40 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10169 | clases | 11 | 40 |
-| `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 8646 | clases | 11 | 40 |
+| `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 8818 | clases | 11 | 40 |
 | `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 517 | 12425 | clases, resumen | 12 | 42 |
 | `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 431 | 11221 | precio_comparable, plantilla | 6 | 31 |
 | `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 353 | 6053 | plantilla | 4 | 22 |
