@@ -879,18 +879,55 @@ export function sharePieOption(
   };
 }
 
+/** Donde arranca el eje de toda gráfica de edad (2026-12-01, regla del
+ *  usuario): un jugador sénior no tiene menos de 17 años. */
+export const EDAD_MINIMA_DE_LAS_GRAFICAS = 17;
+
+/** El eje de una gráfica de edad: arranca en 17 y sus marcas cuentan desde
+ *  ahí (17, 20, 23…). Con sólo `min: 17`, ECharts dejaba las marcas en
+ *  múltiplos redondos y la primera que se leía era 18 o 20: el eje empezaba
+ *  en 17 sin que se viera. El paso es el más corto que deja como mucho seis
+ *  tramos, y el techo, el primer múltiplo que cubre al mayor. */
+export function ejeDeEdad(valores: (number | null | undefined)[]): {
+  min: number;
+  max: number;
+  interval: number;
+} {
+  const desde = EDAD_MINIMA_DE_LAS_GRAFICAS;
+  const conDato = valores.filter(
+    (v): v is number => v != null && Number.isFinite(v),
+  );
+  const tramo = Math.max(1, Math.max(desde, ...conDato) - desde);
+  const paso = [1, 2, 3, 4, 5, 10].find((p) => tramo / p <= 6) ?? 10;
+  return {
+    min: desde,
+    max: desde + Math.ceil(tramo / paso) * paso,
+    interval: paso,
+  };
+}
+
 /** Dispersión x/y con un punto propio resaltado. Cada punto viaja como
- * [x, y, nombre], `nombre` solo se usa en el tooltip. */
+ * [x, y, nombre], `nombre` solo se usa en el tooltip.
+ *
+ * `ejeX` fija los límites del eje horizontal: lo usan las de edad, que
+ * arrancan en 17 (ver `ejeDeEdad`). */
 export function highlightedScatterOption(
   points: { x: number; y: number; label: string }[],
   own: { x: number; y: number; label: string },
   xName: string,
   yName: string,
+  ejeX?: { min: number; max: number; interval: number },
 ): EChartsOption {
   const others = points.filter((p) => p.label !== own.label);
   return {
     grid: { left: 56, right: 16, top: 20, bottom: 44, containLabel: true },
-    xAxis: { type: "value", name: xName, nameLocation: "middle", nameGap: 28 },
+    xAxis: {
+      type: "value",
+      name: xName,
+      nameLocation: "middle",
+      nameGap: 28,
+      ...ejeX,
+    },
     yAxis: { type: "value", name: yName, nameLocation: "middle", nameGap: 44 },
     tooltip: {
       trigger: "item",

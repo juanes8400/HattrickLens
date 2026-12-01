@@ -129,6 +129,8 @@ COST_PER_TSI_FIELD = "cost_per_tsi"
 # la pantalla porque promediar años y días por separado da un número que no
 # existe (28 años y 90 días de media no es "28,90").
 AGE_FIELD = "avg_age"
+#: Donde arranca el eje de toda gráfica de edad: un sénior no tiene menos.
+EDAD_MINIMA_DE_LAS_GRAFICAS = 17.0
 DAYS_PER_HT_YEAR = 112
 TSI_TOTAL_FIELD = "tsi_total"
 
@@ -604,6 +606,9 @@ class TeamOverviewQueryService:
                 OverviewChart(
                     key="avg_age",
                     title="Edad promedio",
+                    # Toda gráfica de edad arranca en 17 años (2026-12-01,
+                    # regla del usuario); el techo lo decide la gráfica.
+                    scale_min=EDAD_MINIMA_DE_LAS_GRAFICAS,
                     series=[
                         OverviewSeries(
                             key=AGE_FIELD,
