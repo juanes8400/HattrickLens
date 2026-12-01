@@ -3,6 +3,8 @@ import { number } from "../hooks/useFormat";
 import {
   anchoDeKernel,
   bandBetween,
+  EDAD_MINIMA_DE_LAS_GRAFICAS,
+  highlightedScatterOption,
   histogramaDeErrorOption,
   lineasDeUnGrupo,
   puentes,
@@ -590,5 +592,31 @@ describe("lineasDeUnGrupo con varios grupos", () => {
     };
     expect(eje.axisLabel.formatter("83-10", 0)).toBe("83-10\n{f0|6}\n{f1|1}");
     expect(eje.axisLabel.rich.f1?.color).toBe("#0f0");
+  });
+});
+
+describe("las gráficas de edad", () => {
+  it("TSI vs. edad arranca en 17 años aunque el más joven tenga 19", () => {
+    const opcion = highlightedScatterOption(
+      [
+        { x: 19, y: 1000, label: "a" },
+        { x: 30, y: 5000, label: "b" },
+      ],
+      { x: 19, y: 1000, label: "a" },
+      "Edad",
+      "TSI",
+      EDAD_MINIMA_DE_LAS_GRAFICAS,
+    );
+    expect((opcion.xAxis as { min?: number }).min).toBe(17);
+  });
+
+  it("sin mínimo, el eje lo decide la gráfica", () => {
+    const opcion = highlightedScatterOption(
+      [{ x: 1, y: 1, label: "a" }],
+      { x: 1, y: 1, label: "a" },
+      "x",
+      "y",
+    );
+    expect((opcion.xAxis as { min?: number }).min).toBeUndefined();
   });
 });

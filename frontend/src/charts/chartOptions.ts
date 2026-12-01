@@ -879,18 +879,33 @@ export function sharePieOption(
   };
 }
 
+/** Donde arranca el eje de toda gráfica de edad (2026-12-01, regla del
+ *  usuario): un jugador sénior no tiene menos de 17 años. */
+export const EDAD_MINIMA_DE_LAS_GRAFICAS = 17;
+
 /** Dispersión x/y con un punto propio resaltado. Cada punto viaja como
- * [x, y, nombre], `nombre` solo se usa en el tooltip. */
+ * [x, y, nombre], `nombre` solo se usa en el tooltip.
+ *
+ * `xMin` fija dónde arranca el eje horizontal. Las gráficas de edad empiezan
+ * en 17 años (2026-12-01, regla del usuario para todas): solas, ECharts
+ * redondeaba el arranque a 16 o a 18 según la plantilla. */
 export function highlightedScatterOption(
   points: { x: number; y: number; label: string }[],
   own: { x: number; y: number; label: string },
   xName: string,
   yName: string,
+  xMin?: number,
 ): EChartsOption {
   const others = points.filter((p) => p.label !== own.label);
   return {
     grid: { left: 56, right: 16, top: 20, bottom: 44, containLabel: true },
-    xAxis: { type: "value", name: xName, nameLocation: "middle", nameGap: 28 },
+    xAxis: {
+      type: "value",
+      name: xName,
+      nameLocation: "middle",
+      nameGap: 28,
+      ...(xMin != null ? { min: xMin } : {}),
+    },
     yAxis: { type: "value", name: yName, nameLocation: "middle", nameGap: 44 },
     tooltip: {
       trigger: "item",

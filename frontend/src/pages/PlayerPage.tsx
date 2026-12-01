@@ -2,6 +2,7 @@ import { useMemo, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Chart } from "../charts/Chart";
 import {
+  EDAD_MINIMA_DE_LAS_GRAFICAS,
   highlightedScatterOption,
   radarOption,
   timelineOption,
@@ -1171,6 +1172,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                       // usuario). «TSI» no, que se llama igual en los dos idiomas.
                       tx("Edad"),
                       "TSI",
+                      EDAD_MINIMA_DE_LAS_GRAFICAS,
                     )}
                   />
                 </div>
