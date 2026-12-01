@@ -19,6 +19,12 @@ Tres detalles que importan:
     escrito, con sus números: «453.910» en español y «453,910» en inglés. Sin
     el idioma en la clave, el primero que pidiera una pantalla le dejaba sus
     números al otro.
+  · Y DOS HILOS (2026-11-30). El precalentado corre en un hilo aparte, con su
+    propio bucle y su propio motor de base (`precalentar.py`), para no dejar
+    sin respuesta al servidor de 0,15 CPU. Ese motor se declara la MISMA base
+    que el principal (`misma_base`) para que lo que guarde lo lean las
+    pantallas; esperar el cálculo de otro sólo se hace dentro del mismo bucle;
+    y los recorridos del diccionario van sobre una copia.
 """
 
 import asyncio
@@ -45,6 +51,18 @@ TTL_CON_RELOJ = 15 * 60
 
 _memoria: dict[tuple[Any, ...], tuple[float, Any]] = {}
 _en_curso: dict[tuple[Any, ...], asyncio.Future[Any]] = {}
+#: Motores que son la misma base que otro: id del de un hilo → id del principal.
+_alias: dict[int, int] = {}
+
+
+def misma_base(otro: Any, principal: Any) -> None:
+    """Lo que se guarde por `otro` cuenta como guardado por `principal`."""
+    _alias[id(otro)] = id(principal)
+
+
+def olvidar_base(otro: Any) -> None:
+    """Quita el alias: un id de un objeto liberado puede reutilizarse."""
+    _alias.pop(id(otro), None)
 
 
 async def ultimo_sync_terminado(session: AsyncSession, team_id: int) -> int | None:
@@ -73,6 +91,7 @@ async def por_sync(
     if session is None:
         return await calcular()
     base = id(getattr(session, "bind", None))
+    base = _alias.get(base, base)
     clave = (
         base,
         nombre,
@@ -86,7 +105,10 @@ async def por_sync(
         return guardado[1]
 
     pendiente = _en_curso.get(clave)
-    if pendiente is not None:
+    # Sólo se espera el cálculo de otro si vive en ESTE bucle: un futuro del
+    # hilo del precalentado no se puede esperar desde el principal. Entonces
+    # se calcula aparte, que es lo que pasaba antes de compartir.
+    if pendiente is not None and pendiente.get_loop() is asyncio.get_running_loop():
         return await asyncio.shield(pendiente)
 
     futuro: asyncio.Future[Any] = asyncio.get_running_loop().create_future()
@@ -101,7 +123,9 @@ async def por_sync(
         futuro.cancel()
         raise
     finally:
-        _en_curso.pop(clave, None)
+        # Sólo el suyo: el otro hilo puede haber dejado el de su cálculo.
+        if _en_curso.get(clave) is futuro:
+            _en_curso.pop(clave, None)
     futuro.set_result(valor)
 
     ahora = time.monotonic()
@@ -109,10 +133,10 @@ async def por_sync(
     # este mismo cálculo.
     for k in [
         k
-        for k, (t, _) in _memoria.items()
+        for k, (t, _) in list(_memoria.items())
         if ahora - t >= TTL_MAXIMO or (k[:3] == clave[:3] and k[3] != clave[3])
     ]:
-        del _memoria[k]
+        _memoria.pop(k, None)
     _memoria[clave] = (ahora, valor)
     return valor
 
@@ -123,8 +147,8 @@ def olvidar(team_id: int, nombre: str) -> None:
     Para lo que el usuario puede cambiar SIN sincronizar --sus grupos y
     clasificaciones propias (2026-11-21)--: sin esto la pantalla seguiría
     enseñando lo de antes de su cambio hasta el próximo sync."""
-    for k in [k for k in _memoria if k[1] == nombre and k[2] == team_id]:
-        del _memoria[k]
+    for k in [k for k in list(_memoria) if k[1] == nombre and k[2] == team_id]:
+        _memoria.pop(k, None)
 
 
 #: LO QUE EL USUARIO PUEDE CAMBIAR SIN SINCRONIZAR (2026-11-21): precios y
@@ -150,8 +174,8 @@ _RUTA_DE_EQUIPO = re.compile(r"^/api/v1/teams/(\d+)(?:/|$)")
 
 
 def olvidar_lo_editable(team_id: int) -> None:
-    for k in [k for k in _memoria if k[1] in EDITABLES and k[2] == team_id]:
-        del _memoria[k]
+    for k in [k for k in list(_memoria) if k[1] in EDITABLES and k[2] == team_id]:
+        _memoria.pop(k, None)
 
 
 async def olvidar_al_editar(request: Request) -> AsyncIterator[None]:
@@ -172,3 +196,4 @@ def limpiar() -> None:
     """Para las pruebas."""
     _memoria.clear()
     _en_curso.clear()
+    _alias.clear()
