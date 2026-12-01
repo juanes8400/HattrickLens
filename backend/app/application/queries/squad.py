@@ -228,7 +228,10 @@ class SquadQueryService:
         veces_en_venta = await veces_en_venta_en_el_club(self._s, [i.id for _, i in rows])
         for snap, ident in rows:
             previous = (
-                baseline_by_player.get(snap.player_id)
+                (
+                    baseline_by_player.get(snap.player_id)
+                    or await self._primer_cierre_tras(snap, baseline_at)
+                )
                 if baseline_at is not None
                 else await self._previous_snapshot(snap)
             )
@@ -476,6 +479,35 @@ class SquadQueryService:
             .limit(1)
         )
         return anterior
+
+    async def _primer_cierre_tras(
+        self, current: m.PlayerSnapshot, baseline_at: datetime
+    ) -> m.PlayerSnapshot | None:
+        """La base de quien llegó después del cierre elegido: su primera lectura.
+
+        2026-12-01, visto por el usuario: dos jugadores nuevos subieron de
+        experiencia y el +1 salía en «Último cambio» pero desaparecía en
+        «Siempre». El cierre más antiguo es anterior a su llegada, no estaban
+        en él, y sin base la fila se quedaba sin diferencias. Ahora se
+        comparan con lo primero que se les leyó en el club: «desde que
+        llegaron», que es todo lo que la ventana puede decir de ellos.
+
+        Esa primera lectura tiene que ser de una semana anterior a la actual,
+        con la misma regla de `_previous_snapshot`: un jugador que llegó esta
+        misma semana no tiene todavía nada con qué compararse.
+        """
+        antes_de_esta_semana = start_of_iso_week(current.captured_at)
+        primera: m.PlayerSnapshot | None = await self._s.scalar(
+            select(m.PlayerSnapshot)
+            .where(
+                m.PlayerSnapshot.player_id == current.player_id,
+                m.PlayerSnapshot.captured_at > baseline_at,
+                m.PlayerSnapshot.captured_at < antes_de_esta_semana,
+            )
+            .order_by(m.PlayerSnapshot.captured_at.asc(), m.PlayerSnapshot.id.asc())
+            .limit(1)
+        )
+        return primera
 
     async def _snapshots_as_of(
         self, team_id: int, captured_at: datetime
