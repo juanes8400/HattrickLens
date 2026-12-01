@@ -3,7 +3,7 @@ import { number } from "../hooks/useFormat";
 import {
   anchoDeKernel,
   bandBetween,
-  EDAD_MINIMA_DE_LAS_GRAFICAS,
+  ejeDeEdad,
   highlightedScatterOption,
   histogramaDeErrorOption,
   lineasDeUnGrupo,
@@ -596,7 +596,22 @@ describe("lineasDeUnGrupo con varios grupos", () => {
 });
 
 describe("las gráficas de edad", () => {
-  it("TSI vs. edad arranca en 17 años aunque el más joven tenga 19", () => {
+  it("arrancan en 17 y sus marcas cuentan desde ahí", () => {
+    // Una plantilla de 19 a 30 años: 13 de tramo, paso 3, techo 32.
+    expect(ejeDeEdad([19, 30, null])).toEqual({
+      min: 17,
+      max: 32,
+      interval: 3,
+    });
+    // La edad promedio, entre 28 y 30: paso 3 hasta 32 (17, 20 … 32).
+    expect(ejeDeEdad([28.4, 30.2])).toEqual({ min: 17, max: 32, interval: 3 });
+    // Un techo justo en una marca no abre otra.
+    expect(ejeDeEdad([29])).toEqual({ min: 17, max: 29, interval: 2 });
+    // Sin datos, un eje mínimo pero válido.
+    expect(ejeDeEdad([])).toEqual({ min: 17, max: 18, interval: 1 });
+  });
+
+  it("TSI vs. edad lleva ese eje", () => {
     const opcion = highlightedScatterOption(
       [
         { x: 19, y: 1000, label: "a" },
@@ -605,12 +620,12 @@ describe("las gráficas de edad", () => {
       { x: 19, y: 1000, label: "a" },
       "Edad",
       "TSI",
-      EDAD_MINIMA_DE_LAS_GRAFICAS,
+      ejeDeEdad([19, 30]),
     );
-    expect((opcion.xAxis as { min?: number }).min).toBe(17);
+    expect(opcion.xAxis).toMatchObject({ min: 17, max: 32, interval: 3 });
   });
 
-  it("sin mínimo, el eje lo decide la gráfica", () => {
+  it("sin eje dado, lo decide la gráfica", () => {
     const opcion = highlightedScatterOption(
       [{ x: 1, y: 1, label: "a" }],
       { x: 1, y: 1, label: "a" },

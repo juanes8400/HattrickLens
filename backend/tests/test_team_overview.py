@@ -224,6 +224,8 @@ def test_skills_splits_the_long_scale_from_the_short_one(
     ]
     ofensivas, defensivas, complementarias, edad, corto = skills["charts"]
     assert [s["label"] for s in edad["series"]] == ["Edad promedio"]
+    # Toda gráfica de edad arranca en 17 años (2026-12-01); el techo, libre.
+    assert (edad["scaleMin"], edad["scaleMax"]) == (17.0, None)
 
     assert [s["label"] for s in ofensivas["series"]] == ["Lateral", "Pases", "Anotación"]
     assert [s["label"] for s in defensivas["series"]] == ["Portería", "Defensa", "Jugadas"]

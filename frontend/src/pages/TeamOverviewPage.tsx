@@ -7,6 +7,7 @@ import {
   lineasDeUnGrupo,
   timelineOption,
   withoutBandInTooltip,
+  ejeDeEdad,
 } from "../charts/chartOptions";
 import {
   Empty,
@@ -236,16 +237,26 @@ function GroupLines({
                   // En la rejilla la leyenda va una vez, arriba, y no en cada
                   // gráfica pequeña.
                   ...(pestana.rejilla ? { legend: { show: false } } : {}),
-                  ...(chart.scaleMax != null
+                  // La edad arranca en 17 y cuenta sus marcas desde ahí
+                  // (2026-12-01, regla del usuario); ver `ejeDeEdad`.
+                  ...(chart.key === "avg_age"
                     ? {
                         yAxis: {
                           type: "value" as const,
-                          min: chart.scaleMin ?? 0,
-                          max: chart.scaleMax,
+                          ...ejeDeEdad(chart.series.flatMap((s) => s.values)),
                           splitLine: { lineStyle: { opacity: 0.15 } },
                         },
                       }
-                    : {}),
+                    : chart.scaleMax != null
+                      ? {
+                          yAxis: {
+                            type: "value" as const,
+                            min: chart.scaleMin ?? 0,
+                            max: chart.scaleMax,
+                            splitLine: { lineStyle: { opacity: 0.15 } },
+                          },
+                        }
+                      : {}),
                 }}
               />
             </div>
