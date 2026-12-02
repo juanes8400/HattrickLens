@@ -876,8 +876,23 @@ async def academy_training_plan(
             for sk, r in lecturas.get(a.player, {}).items()
             if r.maximum is None and not r.max_reached
         ]
+        # El nivel de la habilidad por la que entró, leído de sus siete
+        # lecturas y no de la cola: desde la tabla «Por techo» (2026-12-02)
+        # puede ocupar una plaza de una habilidad ya terminada, que no está en
+        # la cola, y entonces la asignación traía el nivel de otra habilidad.
+        propia = lecturas.get(a.player, {}).get(skill)
+        nivel = (
+            {
+                "current": propia.current,
+                "maximum": propia.maximum,
+                "max_reached": bool(propia.max_reached),
+            }
+            if propia is not None
+            else {}
+        )
         return {
             **asdict(a),
+            **nivel,
             "skill_label": etiquetas.get(skill, skill),
             # Con puesto: en «Individual» la columna «Nivel» tiene que ser
             # la de la habilidad que ESA plaza entrena, no la de una habilidad

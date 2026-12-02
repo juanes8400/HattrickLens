@@ -42,7 +42,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10845 | dashboard | 10 | 46 |
 | `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11361 | auth_chpp, dashboard | 10 | 46 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44086 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 132 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44188 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 132 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6494 | club | 5 | 11 |
 | `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 692 | 11010 | clases, plantilla | 11 | 40 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10189 | clases | 11 | 40 |
@@ -54,11 +54,11 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5200 | skills | 6 | 20 |
 | `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6442 | resumen | 5 | 24 |
 | `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1582 | 22926 | clases, jugadores, player_balance, precio_comparable | 20 | 64 |
-| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11392 | alineacion, plantilla | 10 | 30 |
+| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11494 | alineacion, plantilla | 10 | 30 |
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15851 | entrenamiento, jugadores, club | 11 | 48 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4138 | 25288 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 64 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1207 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4055 | 16739 | academy | 13 | 32 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4063 | 16864 | academy | 13 | 32 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9388 | matches, partidos | 5 | 25 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1770 | 19687 | league | 13 | 79 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1104 | 16846 | cup | 16 | 86 |
@@ -66,10 +66,10 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1583 | 25059 | rivals, dashboard | 17 | 91 |
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1285 | 16488 | economy, precio_comparable | 11 | 43 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3853 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 31901 | alertas | 30 | 111 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32003 | alertas | 30 | 111 |
 | `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20182 | cambios, dashboard | 18 | 70 |
 | `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23492 | clases, player_balance, cambios, partidos, plantilla | 21 | 71 |
-| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 18422 | entrenamiento, modelos, modelos | 14 | 41 |
+| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 18625 | entrenamiento, modelos, modelos | 14 | 42 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
 | `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1637 | 4869 | uso | 1 | 6 |
 | `/autor` | [AutorPage.tsx](../frontend/src/pages/AutorPage.tsx) | 331 | - | - | 0 | 0 |
@@ -683,7 +683,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/academy`
 
-- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4055 líneas)
+- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4063 líneas)
 - **Componentes y hooks suyos (21):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
@@ -1027,7 +1027,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 - **Endpoints:** [backend/app/api/v1/endpoints/analysis/entrenamiento.py](../backend/app/api/v1/endpoints/analysis/entrenamiento.py), [backend/app/api/v1/endpoints/analysis/modelos.py](../backend/app/api/v1/endpoints/analysis/modelos.py), [backend/app/api/v1/endpoints/teams/modelos.py](../backend/app/api/v1/endpoints/teams/modelos.py)
 - **Aplicación:** `app.application.dto.dashboard` (23 rutas), `app.application.dto.squad` (23 rutas), `app.application.queries.player_balance` (24 rutas), `app.application.queries.player_history` (15 rutas), `app.application.queries.squad` (23 rutas), `app.application.queries.training_context` (9 rutas), `app.application.queries.transparencia`, `app.application.queries.weekly` (27 rutas)
 - **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.economy_engine` (20 rutas), `app.domain.engines.experience_engine`, `app.domain.engines.loyalty_engine` (8 rutas), `app.domain.engines.metodo_ocho`, `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.prediccion` (10 rutas), `app.domain.engines.season_simulator` (5 rutas), `app.domain.engines.stats` (18 rutas), `app.domain.engines.training_engine` (9 rutas), `app.domain.engines.youth_skill_score`, `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
-- **Tests (41):** `tests/test_aprovechamiento.py`, `tests/test_autopsia_del_partido.py`, `tests/test_aviso_del_amistoso.py`, `tests/test_changes_history.py`, `tests/test_closing_the_formula.py`, `tests/test_economy_engine.py`, `tests/test_experience_calibration_api.py`, `tests/test_experience_engine.py`, `tests/test_holgura_para_vender.py`, `tests/test_ht_constants.py`, `tests/test_htms.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_lineup_optimizer.py`, `tests/test_lo_dicho_de_la_promocion.py`, `tests/test_loyalty_engine.py`, `tests/test_mapa_de_la_plantilla.py`, `tests/test_marca_de_en_venta.py`, `tests/test_match_type_helpers.py`, `tests/test_maximo_es_el_mejor_partido.py`, `tests/test_parte_del_partido.py`, `tests/test_player_balance.py`, `tests/test_player_history.py`, `tests/test_position_engine.py`, `tests/test_prediccion_engine.py`, `tests/test_proximo_partido_liga.py`, `tests/test_proximo_partido_oficial.py`, `tests/test_recien_llegados_en_la_ventana.py`, `tests/test_rival_de_promocion.py`, `tests/test_season_simulator.py`, `tests/test_sede.py`, `tests/test_squad_last_match_recency.py`, `tests/test_stats.py`, `tests/test_tacticas.py`, `tests/test_team_overview.py`, `tests/test_team_rating_engine.py`, `tests/test_training_engine.py`, `tests/test_transparencia.py`, `tests/test_ventanas_de_comparacion.py`, `tests/test_veteranos_y_deficit.py`, `tests/test_weekly.py`, `tests/test_youth_htms.py`
+- **Tests (42):** `tests/test_aprovechamiento.py`, `tests/test_autopsia_del_partido.py`, `tests/test_aviso_del_amistoso.py`, `tests/test_changes_history.py`, `tests/test_closing_the_formula.py`, `tests/test_economy_engine.py`, `tests/test_experience_calibration_api.py`, `tests/test_experience_engine.py`, `tests/test_holgura_para_vender.py`, `tests/test_ht_constants.py`, `tests/test_htms.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_lineup_optimizer.py`, `tests/test_lo_dicho_de_la_promocion.py`, `tests/test_loyalty_engine.py`, `tests/test_mapa_de_la_plantilla.py`, `tests/test_marca_de_en_venta.py`, `tests/test_match_type_helpers.py`, `tests/test_maximo_es_el_mejor_partido.py`, `tests/test_parte_del_partido.py`, `tests/test_plan_de_entrenamiento.py`, `tests/test_player_balance.py`, `tests/test_player_history.py`, `tests/test_position_engine.py`, `tests/test_prediccion_engine.py`, `tests/test_proximo_partido_liga.py`, `tests/test_proximo_partido_oficial.py`, `tests/test_recien_llegados_en_la_ventana.py`, `tests/test_rival_de_promocion.py`, `tests/test_season_simulator.py`, `tests/test_sede.py`, `tests/test_squad_last_match_recency.py`, `tests/test_stats.py`, `tests/test_tacticas.py`, `tests/test_team_overview.py`, `tests/test_team_rating_engine.py`, `tests/test_training_engine.py`, `tests/test_transparencia.py`, `tests/test_ventanas_de_comparacion.py`, `tests/test_veteranos_y_deficit.py`, `tests/test_weekly.py`, `tests/test_youth_htms.py`
 
 ### `/wiki`
 
@@ -1124,7 +1124,7 @@ pantalla no estorba; uno mediano que leen veintiséis, sí.
 | 7168 | 224 | 32 | [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts) |
 | 7042 | 1006 | 7 | [backend/app/application/queries/post_match_training.py](../backend/app/application/queries/post_match_training.py) |
 | 6760 | 260 | 26 | [backend/app/domain/engines/position_engine.py](../backend/app/domain/engines/position_engine.py) |
+| 6125 | 1225 | 5 | [backend/app/domain/engines/youth_training_plan.py](../backend/app/domain/engines/youth_training_plan.py) |
 | 5885 | 535 | 11 | [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx) |
 | 5805 | 215 | 27 | [backend/app/application/queries/weekly.py](../backend/app/application/queries/weekly.py) |
-| 5615 | 1123 | 5 | [backend/app/domain/engines/youth_training_plan.py](../backend/app/domain/engines/youth_training_plan.py) |
 | 5520 | 920 | 6 | [backend/app/application/queries/training_squad.py](../backend/app/application/queries/training_squad.py) |

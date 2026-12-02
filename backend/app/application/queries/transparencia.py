@@ -52,8 +52,12 @@ from app.domain.engines.youth_skill_score import (
 )
 from app.domain.engines.youth_training_plan import (
     CASTIGO_POR_REPETIR,
+    ORDEN_POR_TECHO,
     SECUNDARIO_DUPLICADO,
     SECUNDARIO_NORMAL,
+    TECHO_QUE_NO_SUBE,
+    TIPOS_DE_PLAZA,
+    pares_por_techo,
 )
 from app.domain.value_objects.ht_constants import TACTIC_TYPES, skill_name
 from app.domain.value_objects.stamina_reference import (
@@ -403,6 +407,30 @@ def _tramos_de_resistencia() -> list[str]:
     cortes = list(STAMINA_TRAINING_PCT_BUCKETS)
     techos = [c - 1 for c in cortes[1:]] + [int(STAMINA_TRAINING_PCT_MAX)]
     return [f"{a}–{b} %" for a, b in zip(cortes, techos, strict=True)]
+
+
+def _tabla_por_techo() -> Tabla:
+    """La tabla del reparto del once juvenil, entera: 36 pares por 9 plazas.
+
+    Se GENERA de `ORDEN_POR_TECHO`, la misma que usa el motor, así que no
+    puede contar una cosa y hacer otra."""
+
+    def techo(t: str) -> str:
+        return "≤4" if t == TECHO_QUE_NO_SUBE else t
+
+    return Tabla(
+        title="En qué paso toma cada par cada tipo de plaza",
+        columns=["Par", *(f"{t[0]}·{t[1]}" for t in TIPOS_DE_PLAZA)],
+        rows=[
+            [f"({techo(a)},{techo(b)})", *(str(ORDEN_POR_TECHO[(a, b, t)]) for t in TIPOS_DE_PLAZA)]
+            for a, b in pares_por_techo()
+        ],
+        note=(
+            "Par: techo en la habilidad del entrenamiento principal y en la del "
+            "secundario. Plaza: lo que da de cada uno, C completo, P parcial, N "
+            "nada, el principal primero. Cuanto más bajo el número, antes se elige."
+        ),
+    )
 
 
 def _tabla_de_condicion() -> Tabla:
@@ -2653,6 +2681,79 @@ def catalogo() -> list[Seccion]:
                         "Revelar sólo puede SUBIR el mejor techo. Un veredicto bueno es "
                         "firme ya; uno condenatorio necesita las siete reveladas.",
                         "Los peldaños, de más a menos: " + ", ".join(ESCALERA) + ".",
+                    ],
+                ),
+                Calculo(
+                    id="reparto-por-techo",
+                    sources=[
+                        Fuente(
+                            "Techo de cada habilidad y marca de terminado",
+                            "Lo revelado por tus ojeadores y lo que marca Hattrick",
+                        ),
+                        Fuente(
+                            "El orden de la tabla",
+                            "Decisión de diseño: hecha a mano, plaza por plaza, y "
+                            "comprobada con una academia real antes de programarla",
+                        ),
+                    ],
+                    name="Reparto del once juvenil",
+                    answers=(
+                        "Qué canterano ocupa cada plaza cuando se entrenan dos cosas a la vez."
+                    ),
+                    formula=(
+                        "par   = (techo en el principal, techo en el secundario)\n"
+                        "techo = 8 · 7 · 6 · ? · 5 · ≤4\n"
+                        "plaza = lo que da de cada entrenamiento: completo, parcial o nada\n"
+                        "\n"
+                        "para cada paso, del 1 al 324:\n"
+                        "    los chicos de ese par que sigan sin plaza,\n"
+                        "    el menor primero, ocupan las plazas libres de ese tipo"
+                    ),
+                    body=[
+                        "Cada canterano se resume en dos números: hasta dónde puede "
+                        "llegar en la habilidad del entrenamiento principal y en la "
+                        "del secundario. Cada plaza del once, en lo que da de cada "
+                        "entrenamiento. La tabla dice, para cada combinación, en qué "
+                        "paso se elige.",
+                        "Primero, par a par, las plazas que el chico aprovecha. Si "
+                        "una de sus dos habilidades ya no sube, antes las plazas que "
+                        "sólo dan la otra que las mixtas: así no ocupa una plaza que "
+                        "entrena lo que ya no le sirve mientras haya otra que no. "
+                        "Después, lo que no le sirve; quien no aprovecha ninguna de "
+                        "las dos va el último.",
+                    ],
+                    constants=[
+                        Constante(
+                            "≤4",
+                            "4 o menos",
+                            "Techo de 4 o menos, o habilidad que Hattrick ya marca como "
+                            "terminada. Sin la marca, un 7/7 cuenta por su 7.",
+                        ),
+                        Constante("?", "sin revelar", "Techo que ningún ojeador ha revelado."),
+                        Constante(
+                            "pasos",
+                            str(len(ORDEN_POR_TECHO)),
+                            "36 pares por 9 tipos de plaza: una casilla por combinación.",
+                        ),
+                    ],
+                    tables=[_tabla_por_techo()],
+                    steps=[
+                        "Techo 7 en el principal y 7 en el secundario: el par (7,7).",
+                        "Los 11 pares que llevan un 8 van antes y ocupan los pasos 1 a 84.",
+                        "(7,7) va del 85 al 92. Una plaza con el principal completo y "
+                        "el secundario parcial, C·P, es su paso 86.",
+                        "Con el principal ya terminado y techo 7 en el secundario, "
+                        "(≤4,7), pide primero las plazas que sólo dan el secundario, "
+                        "N·C y N·P (pasos 147 y 148), y después las mixtas.",
+                    ],
+                    limits=[
+                        "Cuenta el techo, no el nivel de hoy.",
+                        "Entre dos del mismo par decide la edad exacta: primero el menor.",
+                        "Con «Individual» no se usa: ese entrenamiento sortea la "
+                        "habilidad por puesto y tiene su propio reparto.",
+                        "Quién va a las plazas que no entrenan nada lo dice la tabla; "
+                        "en qué puesto, quien más habilidades ocultas pueda destapar "
+                        "ahí, y luego la edad.",
                     ],
                 ),
             ],

@@ -32,7 +32,6 @@ from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from app.domain.engines.youth_skill_score import (
-    PRIORIDAD_INSUFICIENTE,
     PlayerNote,
 )
 
@@ -610,6 +609,100 @@ def _orden_de_peldano(p: PlayerNote) -> tuple[int, int, int, int, str]:
     return (p.priority, -(p.note or 0), p.age_days_total, -(p.current or 0), p.name)
 
 
+#: LA TABLA «POR TECHO» (2026-12-02, hecha por el usuario en una hoja de
+#: cálculo, celda a celda, y simulada con su cantera antes de programarla).
+#: Cada canterano es un par: su techo en la habilidad del principal y en la
+#: del secundario. «≤4/máx» junta el techo de 4 o menos y la habilidad que
+#: Hattrick ya marca como terminada; «?» es un techo que nadie ha revelado.
+TECHOS: tuple[str, ...] = ("8", "7", "6", "?", "5", "≤4/máx")
+TECHO_QUE_NO_SUBE = "≤4/máx"
+
+#: Cada plaza, por lo que da de cada entrenamiento: C(ompleto), P(arcial) o
+#: N(inguno), principal primero. «CP» es el extremo con Lateral entero y Pases
+#: al 80 %.
+TIPOS_DE_PLAZA: tuple[str, ...] = ("CC", "CP", "CN", "PC", "PP", "PN", "NC", "NP", "NN")
+
+#: Lo que aprovecha quien tiene un lado que ya no sube, en su orden: primero
+#: las plazas que sólo dan lo que aprovecha, luego las mixtas, de las que dan
+#: más de lo suyo a las que menos desperdician de lo otro (el reparo del caso
+#: Gonzalo: con Lateral terminado no ocupa una plaza que da Lateral mientras
+#: haya una de sólo Pases).
+_UTILES_SIN_SECUNDARIO = ("CN", "PN", "CP", "CC", "PP", "PC")
+_UTILES_SIN_PRINCIPAL = ("NC", "NP", "PC", "CC", "PP", "CP")
+_UTILES_NORMALES = ("CC", "CP", "CN", "PC", "PP", "PN", "NC", "NP")
+
+
+def pares_por_techo() -> list[tuple[str, str]]:
+    """Las filas de la hoja, en su orden: para cada techo, del mejor al peor,
+    primero el par consigo mismo, luego con los peores de secundario y luego
+    con los peores de principal. (8,8), (8,7) … (8,≤4/máx), (7,8) … (≤4/máx,8),
+    (7,7) … y al final (≤4/máx,≤4/máx)."""
+    pares: list[tuple[str, str]] = []
+    for i, techo in enumerate(TECHOS):
+        pares.append((techo, techo))
+        pares.extend((techo, peor) for peor in TECHOS[i + 1 :])
+        pares.extend((peor, techo) for peor in TECHOS[i + 1 :])
+    return pares
+
+
+def orden_por_techo() -> dict[tuple[str, str, str], int]:
+    """El número de cada casilla de la hoja: (techo principal, techo
+    secundario, tipo de plaza) → paso, del 1 al 324.
+
+    Primero, par a par y en el orden de las filas, las plazas que el par
+    aprovecha. Después, en el mismo orden, las que no le dan nada: la de sin
+    entrenamiento y las que sólo dan lo que ya no le sube.
+    """
+    pares = pares_por_techo()
+    paso: dict[tuple[str, str, str], int] = {}
+    n = 0
+    for a, b in pares:
+        if a == b == TECHO_QUE_NO_SUBE:
+            utiles: tuple[str, ...] = ()
+        elif b == TECHO_QUE_NO_SUBE:
+            utiles = _UTILES_SIN_SECUNDARIO
+        elif a == TECHO_QUE_NO_SUBE:
+            utiles = _UTILES_SIN_PRINCIPAL
+        else:
+            utiles = _UTILES_NORMALES
+        for tipo in utiles:
+            n += 1
+            paso[(a, b, tipo)] = n
+    for a, b in pares:
+        for tipo in TIPOS_DE_PLAZA:
+            if (a, b, tipo) not in paso:
+                n += 1
+                paso[(a, b, tipo)] = n
+    return paso
+
+
+ORDEN_POR_TECHO = orden_por_techo()
+
+
+def techo_de(nota: PlayerNote | None, terminada: bool) -> str:
+    """El techo de un canterano en una habilidad, como lo cuenta la hoja.
+
+    Sin la marca de terminado de Hattrick, un 7/7 sigue contando por su 7 (la
+    regla de Ireneo). Sin lectura, o con el techo sin revelar, es «?».
+    """
+    if terminada or (nota is not None and nota.max_reached):
+        return TECHO_QUE_NO_SUBE
+    if nota is None or nota.note is None:
+        return "?"
+    if nota.note >= 8:
+        return "8"
+    if nota.note <= 4:
+        return TECHO_QUE_NO_SUBE
+    return str(nota.note)
+
+
+def _tipo_de_plaza(racion: float, racion_pareja: float) -> str:
+    def nivel(r: float) -> str:
+        return "C" if r >= 100 else ("P" if r > 0 else "N")
+
+    return nivel(racion) + nivel(racion_pareja)
+
+
 #: Cuánto pesa cada punto de descubrimiento frente a la edad. Separar los dos
 #: criterios en órdenes de magnitud es lo que los hace jerárquicos de verdad:
 #: ninguna diferencia de edad puede volcar un punto de descubrimiento.
@@ -815,8 +908,8 @@ def youth_training_plan(
         Dentro de un mismo peldaño, el orden de siempre: techo, edad de hoy,
         nivel actual y nombre. Ver `score_skills`.
 
-        Desde el 2026-12-02 sólo ordena a los que aprovechan LOS DOS; quién
-        más entra en la plaza doble lo decide la escalera de abajo.
+        Desde el 2026-12-02 sólo la usa «Individual»: con lo demás manda la
+        tabla «Por techo».
 
         MENOS CON «INDIVIDUAL», que se queda como estaba. Su cola no va por
         peldaños sino por cuántos topes ocultos tiene cada chico (ver
@@ -900,96 +993,102 @@ def youth_training_plan(
                 )
             )
 
-    # Quiénes van primero en las plazas sin entrenamiento: los que
-    # aprovechaban algo y no cupieron. Con «Individual», nadie.
-    sobrantes_primero: list[PlayerNote] = []
+    # Con «Individual», el reparto de siempre; con todo lo demás, la tabla
+    # «Por techo». `para_sin_entrenamiento` son los que la tabla manda a las
+    # plazas que no entrenan nada: el puesto de cada uno lo decide después el
+    # criterio de esas plazas (descubrir, y luego la edad).
+    para_sin_entrenamiento: list[PlayerNote] | None = None
     if CODIGO_INDIVIDUAL in (principal, secundaria):
         coloca(ambos, _cola_doble(), REGION_AMBOS)
         coloca(solo_a, _orden_de_cola(cola_principal), REGION_SOLO_PRINCIPAL)
         coloca(solo_b, _orden_de_cola(cola_secundaria), REGION_SOLO_SECUNDARIA)
     else:
-        # LA ESCALERA (2026-12-02, dictada por el usuario y medida con su
-        # cantera). Venía de Gonzalo Satizábal: Lateral 5/5 terminado y Pases
-        # 6/7, se llevaba un Extremo por su Pases y tiraba el Lateral de esa
-        # plaza, mientras José Miguel Rivera, que sí lo necesitaba, se quedaba
-        # de lateral a la mitad y Stefano Iriarte fuera del once.
-        #
-        # «Aprovechar» una habilidad: no estar terminada y tener techo 8, 7, 6,
-        # «?» o 5 (peldaños 1 a 8, en el orden de siempre: el que se va pronto
-        # primero). Con eso, tres clases de chicos: los que aprovechan los dos
-        # entrenamientos, sólo el principal o sólo el secundario.
-        #
-        # 1. Plazas que dan los dos, las completas primero → los que aprovechan
-        #    los dos.
-        # 2. Plazas dobles que sigan libres → quien sólo aprovecha uno de los
-        #    dos, pero SÓLO si ahí lo recibe mejor que en su mejor plaza
-        #    simple: con Lateral principal, el extremo da Lateral entero y el
-        #    lateral, la mitad; con Pases principal, el extremo y el medio dan
-        #    lo mismo, y meter ahí a Gonzalo volvería a tirar el Lateral.
-        #    Primero los del principal, después los del secundario.
-        # 3. Plazas de un solo entrenamiento → primero quien SÓLO aprovecha
-        #    ése, y después los de los dos que sobraron, que aún tienen otra
-        #    plaza donde entrenar. Al revés, Ireneo y Stefano --que ya
-        #    terminaron Pases-- se quedaban sin entrenar Lateral.
-        # 4. Las dobles que aún queden, para quien siga sin plaza y aproveche
-        #    uno de los dos: mejor eso que una plaza que entrena vacía.
-        # 5. Lo que sobre va a las plazas sin entrenamiento, con su criterio.
-        #
-        # Medido en los 42 pares básicos: 32.250 de entrenamiento útil frente
-        # a 31.567 con la regla del 9 de noviembre, y ningún par por debajo.
-        def aprovechan(cola: list[PlayerNote], tope: set[str]) -> list[PlayerNote]:
-            return [p for p in cola if p.priority <= PRIORIDAD_INSUFICIENTE and p.name not in tope]
+        # LA TABLA «POR TECHO» (2026-12-02). Sustituye a la escalera de la
+        # 8.20.0, que salió del caso de Gonzalo Satizábal (Lateral 5/5
+        # terminado, Pases 6/7) y que el usuario rehízo casilla a casilla.
+        # Se recorre por número: en cada paso, los chicos de ese par que sigan
+        # sin plaza toman las plazas libres de ese tipo. Entre dos del mismo
+        # par, el menor primero (la prisa por salir se trata en otro lado).
+        nota_a = {p.name: p for p in cola_principal}
+        nota_b = {p.name: p for p in cola_secundaria}
+        chicos: dict[str, PlayerNote] = {}
+        for p in [*cola_principal, *cola_secundaria, *cantera]:
+            chicos.setdefault(p.name, p)
+        par_de = {
+            n: (
+                techo_de(nota_a.get(n), n in tope_a),
+                techo_de(nota_b.get(n), n in tope_b),
+            )
+            for n in chicos
+        }
+        por_par: dict[tuple[str, str], list[str]] = {}
+        for n in sorted(chicos, key=lambda n: (chicos[n].age_days_total, n)):
+            por_par.setdefault(par_de[n], []).append(n)
 
-        de_a = aprovechan(cola_principal, tope_a)
-        de_b = aprovechan(cola_secundaria, tope_b)
-        nombres_a = {p.name for p in de_a}
-        nombres_b = {p.name for p in de_b}
-        los_dos = nombres_a & nombres_b
-        cola_de_los_dos = [p for p in _cola_doble() if p.name in los_dos]
-        solo_del_principal = [p for p in de_a if p.name not in nombres_b]
-        solo_del_secundario = [p for p in de_b if p.name not in nombres_a]
-        for p in solo_del_principal:
-            origen_doble[p.name] = principal
-        for p in solo_del_secundario:
-            origen_doble[p.name] = secundaria
+        libres_de: dict[str, list[tuple[Cupo, str, float, float]]] = {}
+        entrenan: dict[str, int] = {}
+        for cupo in ambos:
+            libres_de.setdefault(_tipo_de_plaza(cupo.racion, cupo.racion_pareja), []).append(
+                (cupo, REGION_AMBOS, cupo.racion, _rebajado(cupo.racion_pareja))
+            )
+            entrenan[cupo.puesto] = entrenan.get(cupo.puesto, 0) + 1
+        for cupo in solo_a:
+            libres_de.setdefault(_tipo_de_plaza(cupo.racion, 0), []).append(
+                (cupo, REGION_SOLO_PRINCIPAL, cupo.racion, 0.0)
+            )
+            entrenan[cupo.puesto] = entrenan.get(cupo.puesto, 0) + 1
+        for cupo in solo_b:
+            libres_de.setdefault(_tipo_de_plaza(0, cupo.racion), []).append(
+                (cupo, REGION_SOLO_SECUNDARIA, 0.0, _rebajado(cupo.racion))
+            )
+            entrenan[cupo.puesto] = entrenan.get(cupo.puesto, 0) + 1
+        sin_entrenamiento_libres = sum(
+            max(0, cabidas - entrenan.get(puesto, 0)) for puesto, cabidas in PUESTOS_DE_UN_ONCE
+        )
 
-        def completa(c: Cupo) -> bool:
-            return c.racion >= 100 and c.racion_pareja >= 100
-
-        dobles = sorted(ambos, key=lambda c: not completa(c))
-        coloca(dobles, cola_de_los_dos, REGION_AMBOS, con_relleno=False)
-        mejor_simple_a = max((c.racion for c in solo_a), default=0)
-        mejor_simple_b = max((c.racion for c in solo_b), default=0)
-        coloca(
-            [c for c in dobles if c.racion > mejor_simple_a],
-            solo_del_principal,
-            REGION_AMBOS,
-            con_relleno=False,
-        )
-        coloca(
-            [c for c in dobles if c.racion_pareja > mejor_simple_b],
-            solo_del_secundario,
-            REGION_AMBOS,
-            con_relleno=False,
-        )
-        coloca(solo_a, solo_del_principal, REGION_SOLO_PRINCIPAL, con_relleno=False)
-        coloca(solo_b, solo_del_secundario, REGION_SOLO_SECUNDARIA, con_relleno=False)
-        coloca(
-            solo_a, [p for p in de_a if p.name in los_dos], REGION_SOLO_PRINCIPAL, con_relleno=False
-        )
-        coloca(
-            solo_b,
-            [p for p in de_b if p.name in los_dos],
-            REGION_SOLO_SECUNDARIA,
-            con_relleno=False,
-        )
-        coloca(dobles, solo_del_principal + solo_del_secundario, REGION_AMBOS, con_relleno=False)
-        # Una plaza que entrena no se queda vacía habiendo gente libre: la
-        # regla de siempre, para cuando ya no queda nadie que la aproveche.
-        coloca(dobles, _cola_doble(), REGION_AMBOS)
-        coloca(solo_a, _orden_de_cola(cola_principal), REGION_SOLO_PRINCIPAL)
-        coloca(solo_b, _orden_de_cola(cola_secundaria), REGION_SOLO_SECUNDARIA)
-        sobrantes_primero = cola_de_los_dos + solo_del_principal + solo_del_secundario
+        para_sin_entrenamiento = []
+        for (techo_a, techo_b, tipo), _ in sorted(ORDEN_POR_TECHO.items(), key=lambda x: x[1]):
+            for n in por_par.get((techo_a, techo_b), []):
+                if len(plan.asignaciones) + len(para_sin_entrenamiento) >= plazas:
+                    break
+                if n in ya_puestos:
+                    continue
+                if tipo == "NN":
+                    if len(para_sin_entrenamiento) >= sin_entrenamiento_libres:
+                        break
+                    ya_puestos.add(n)
+                    para_sin_entrenamiento.append(chicos[n])
+                    continue
+                if not libres_de.get(tipo):
+                    break
+                cupo, region, r_principal, r_secundaria = libres_de[tipo].pop(0)
+                ya_puestos.add(n)
+                # Se enseña la habilidad por la que la plaza le sirve: de las
+                # que la plaza da, la de mejor techo; a igualdad, la principal.
+                lados = []
+                if r_principal > 0:
+                    lados.append((TECHOS.index(techo_a), 0, principal, nota_a.get(n)))
+                if r_secundaria > 0:
+                    lados.append((TECHOS.index(techo_b), 1, secundaria, nota_b.get(n)))
+                _, _, elegido_por, nota = min(lados, key=lambda x: (x[0], x[1]))
+                quien = nota or chicos[n]
+                plan.asignaciones.append(
+                    Asignacion(
+                        player=n,
+                        puesto=cupo.puesto,
+                        region=region,
+                        racion_principal=r_principal,
+                        racion_secundaria=r_secundaria,
+                        peldano=quien.priority,
+                        elegido_por=elegido_por,
+                        age_days_total=quien.age_days_total,
+                        htms28_min=quien.htms28_min,
+                        htms28_max=quien.htms28_max,
+                        current=quien.current,
+                        maximum=quien.maximum,
+                        max_reached=quien.max_reached or n in (tope_a | tope_b),
+                    )
+                )
 
     # Las plazas que no entrena ninguno de los dos: se deducen de lo que las
     # regiones NO ocuparon. Sin esto, quien cae ahi se quedaba sin puesto y en
@@ -1011,9 +1110,12 @@ def youth_training_plan(
     # puesto destapa lo que ese puesto usa, aunque no se esté entrenando. Así
     # que se reparten por lo que pueden iluminar, y entre los que iluminan lo
     # mismo manda la edad.
-    restantes = _candidatos_de_relleno(
-        sobrantes_primero + list(cola_principal), cola_secundaria, cantera, ya_puestos
-    )
+    if para_sin_entrenamiento is not None:
+        for p in para_sin_entrenamiento:
+            ya_puestos.discard(p.name)
+        restantes = para_sin_entrenamiento
+    else:
+        restantes = _candidatos_de_relleno(cola_principal, cola_secundaria, cantera, ya_puestos)
     for jugador, puesto in _relleno_con_criterio(
         libres, restantes, sin_revelar, principal, secundaria
     ):

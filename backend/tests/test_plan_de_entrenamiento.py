@@ -227,18 +227,18 @@ def test_en_la_doble_cuenta_TAMBIEN_lo_que_necesita_del_secundario() -> None:
         ("winger", "passing"),
     ],
 )
-def test_la_doble_es_primero_de_quien_aprovecha_LOS_DOS_en_CUALQUIER_par(
-    principal: str, secundaria: str
-) -> None:
-    """La escalera del 2026-12-02 vale para todo par con plazas dobles: quien
-    aprovecha los dos entra antes que quien sólo aprovecha uno, por mucho
-    mejor peldaño que tenga ése."""
-    uno = _nota_de("Uno", techo=8, nivel=None, dias=1000, prioridad=1)
-    los_dos = _nota_de("Los dos", techo=5, nivel=None, dias=1800, prioridad=8)
-    plan = youth_training_plan(principal, secundaria, [uno, los_dos], [los_dos], plazas=1)
+def test_la_tabla_por_techo_manda_en_CUALQUIER_par(principal: str, secundaria: str) -> None:
+    """La tabla «Por techo» (2026-12-02) vale para todo par con plazas
+    dobles: un 8 en el principal con el secundario sin revelar, (8,?), va en
+    la fila 4; un 5 en los dos, (5,5), en la 33. Entra el primero, en la
+    plaza que su fila pone antes (con Jugadas + Lateral, el medio, que da
+    Jugadas entera, antes que el extremo, que la da a medias)."""
+    ocho = _nota_de("Ocho", techo=8, nivel=None, dias=1000, prioridad=1)
+    cinco = _nota_de("Cinco", techo=5, nivel=None, dias=1800, prioridad=8)
+    plan = youth_training_plan(principal, secundaria, [ocho, cinco], [cinco], plazas=1)
     (unica,) = plan.asignaciones
-    assert unica.region == REGION_AMBOS
-    assert unica.player == "Los dos"
+    assert unica.player == "Ocho"
+    assert unica.racion_principal == 100
 
 
 def test_con_INDIVIDUAL_la_doble_sigue_la_cola_de_descubrimiento() -> None:
@@ -315,16 +315,73 @@ def test_doble_libre_con_pases_principal_NO_es_para_quien_solo_aprovecha_pases()
     assert region_de["Gonzalo Satizábal"] == REGION_SOLO_PRINCIPAL
 
 
-def test_doble_libre_con_lateral_principal_SI_es_para_quien_solo_aprovecha_lateral() -> None:
-    """Con Lateral de principal, el extremo da Lateral entero y el lateral sólo
-    la mitad: ahí sí gana la plaza doble quien sólo aprovecha Lateral."""
+def test_quien_no_aprovecha_el_secundario_va_primero_a_la_plaza_pura() -> None:
+    """(7,≤4/máx) con Lateral + Pases: primero las plazas que sólo dan
+    Lateral (el lateral, a la mitad), antes que el extremo, que también da
+    Pases y se los tiraría. Así el extremo queda para quien aprovecha los dos."""
     ireneo = _nota_de("Ireneo Rodríguez", techo=7, nivel=7, dias=1900, prioridad=3)
     plan = youth_training_plan(
         "winger", "passing", [ireneo], [], tope_secundaria={"Ireneo Rodríguez"}
     )
     (suya,) = [a for a in plan.asignaciones if a.player == "Ireneo Rodríguez"]
-    assert suya.region == REGION_AMBOS
-    assert suya.racion_principal == 100
+    assert suya.region == REGION_SOLO_PRINCIPAL
+    assert suya.puesto == "wingback"
+    assert suya.racion_principal == 50
+
+
+def test_la_tabla_es_la_de_la_hoja_del_usuario() -> None:
+    """Las 324 casillas de la hoja «Por techo», sin huecos ni repetidos, y
+    las que se comprobaron a mano al simular con su cantera."""
+    from app.domain.engines.youth_training_plan import ORDEN_POR_TECHO, TIPOS_DE_PLAZA
+
+    assert sorted(ORDEN_POR_TECHO.values()) == list(range(1, 325))
+    fila = lambda a, b: [ORDEN_POR_TECHO[(a, b, t)] for t in TIPOS_DE_PLAZA]  # noqa: E731
+    assert fila("8", "8") == [1, 2, 3, 4, 5, 6, 7, 8, 261]
+    assert fila("8", "≤4/máx") == [44, 43, 41, 46, 45, 42, 266, 267, 268]
+    assert fila("≤4/máx", "8") == [82, 84, 273, 81, 83, 274, 79, 80, 275]
+    assert ORDEN_POR_TECHO[("7", "7", "CP")] == 86
+    assert fila("≤4/máx", "≤4/máx") == list(range(316, 325))
+
+
+def test_dentro_del_mismo_par_va_primero_el_menor() -> None:
+    """Desempate del usuario (2026-12-02): edad exacta, y primero el menor.
+    La prisa por salir de la academia se trata en otro lado."""
+    joven = _nota_de("Joven", techo=7, nivel=None, dias=15 * 112 + 10, prioridad=3)
+    mayor = _nota_de("Mayor", techo=7, nivel=None, dias=16 * 112 + 50, prioridad=3)
+    plan = youth_training_plan("winger", "passing", [joven, mayor], [joven, mayor], plazas=1)
+    assert [a.player for a in plan.asignaciones] == ["Joven"]
+
+
+def test_la_cantera_del_usuario_con_lateral_y_pases_de_defensas() -> None:
+    """La simulación que el usuario revisó en la hoja «Once Lateral+Pases»:
+    Santiago e Ireneo de extremos, José Miguel y Stefano de laterales (el 6
+    antes que el 5 de Serafín), Gonzalo, Serafín y Adolfo con Pases desde el
+    centro, y nadie con Lateral desperdiciado."""
+    n = _nota_de
+    santiago_l = n("Santiago Paz", techo=7, nivel=7, dias=1890, prioridad=2)
+    ireneo_l = n("Ireneo Rodríguez", techo=7, nivel=7, dias=1900, prioridad=2)
+    jose_l = n("José Miguel Rivera", techo=6, nivel=None, dias=1880, prioridad=4)
+    stefano_l = n("Stefano Iriarte", techo=6, nivel=5, dias=1700, prioridad=5)
+    serafin_l = n("Serafín Cueto", techo=5, nivel=4, dias=1870, prioridad=8)
+    adolfo_l = n("Adolfo Velásquez", techo=5, nivel=5, dias=1885, prioridad=8)
+    santiago_p = n("Santiago Paz", techo=7, nivel=6, dias=1890, prioridad=2)
+    gonzalo_p = n("Gonzalo Satizábal", techo=7, nivel=6, dias=1895, prioridad=2)
+    jose_p = n("José Miguel Rivera", techo=None, nivel=3, dias=1880, prioridad=6)
+    serafin_p = n("Serafín Cueto", techo=None, nivel=3, dias=1870, prioridad=6)
+    adolfo_p = n("Adolfo Velásquez", techo=5, nivel=5, dias=1885, prioridad=8)
+    plan = youth_training_plan(
+        "winger",
+        "passing_defenders",
+        [santiago_l, ireneo_l, jose_l, stefano_l, serafin_l, adolfo_l],
+        [santiago_p, gonzalo_p, jose_p, serafin_p, adolfo_p],
+        tope_principal={"Gonzalo Satizábal"},
+        tope_secundaria={"Ireneo Rodríguez", "Stefano Iriarte"},
+    )
+    puesto = {a.player: a.puesto for a in plan.asignaciones}
+    assert {puesto["Santiago Paz"], puesto["Ireneo Rodríguez"]} == {"winger"}
+    assert {puesto["José Miguel Rivera"], puesto["Stefano Iriarte"]} == {"wingback"}
+    for chico in ("Gonzalo Satizábal", "Serafín Cueto", "Adolfo Velásquez"):
+        assert puesto[chico] in {"central_defender", "inner_midfield"}
 
 
 def test_en_la_plaza_simple_va_antes_quien_SOLO_aprovecha_esa() -> None:
@@ -470,7 +527,9 @@ def test_el_que_toco_techo_no_ocupa_una_plaza_de_esa_habilidad() -> None:
     assert "Tapado" in en_secundaria
 
 
-def test_tapado_en_las_dos_no_entra_en_ninguna_plaza_que_entrene() -> None:
+def test_tapado_en_las_dos_no_le_quita_la_plaza_a_nadie() -> None:
+    """(≤4/máx,≤4/máx) es la última fila de la tabla: sólo entra si sobra
+    sitio, nunca en lugar de quien aprovecha algo."""
     plan = youth_training_plan(
         "winger",
         "passing",
@@ -478,9 +537,9 @@ def test_tapado_en_las_dos_no_entra_en_ninguna_plaza_que_entrene() -> None:
         _cola("Tapado", "B", "C", "D"),
         tope_principal={"Tapado"},
         tope_secundaria={"Tapado"},
+        plazas=4,
     )
-    entrenan = [a.player for a in plan.asignaciones if a.region != REGION_SIN_ENTRENAMIENTO]
-    assert "Tapado" not in entrenan
+    assert "Tapado" not in [a.player for a in plan.asignaciones]
 
 
 # ── La variante de la secundaria se elige por el solape ────────────────────
