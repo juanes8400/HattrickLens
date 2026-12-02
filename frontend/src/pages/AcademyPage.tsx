@@ -2199,7 +2199,15 @@ function TrainingPlan({
         "juveniles.comoRepartir",
         "Cómo repartir los dos entrenamientos",
       )}
-      meta={t("juveniles.principalYSecundario", "principal y secundario")}
+      meta={
+        <span className="flex items-center gap-2">
+          {t("juveniles.principalYSecundario", "principal y secundario")}
+          <EnlaceATransparencia
+            seccion="juveniles"
+            calculo="reparto-por-techo"
+          />
+        </span>
+      }
     >
       <div className="flex flex-wrap gap-3 border-b border-[var(--border)] p-4">
         {selector(
