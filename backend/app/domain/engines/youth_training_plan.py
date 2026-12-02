@@ -32,6 +32,7 @@ from collections.abc import Container, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from app.domain.engines.youth_skill_score import (
+    PRIORIDAD_INSUFICIENTE,
     PlayerNote,
 )
 
@@ -814,6 +815,9 @@ def youth_training_plan(
         Dentro de un mismo peldaño, el orden de siempre: techo, edad de hoy,
         nivel actual y nombre. Ver `score_skills`.
 
+        Desde el 2026-12-02 sólo ordena a los que aprovechan LOS DOS; quién
+        más entra en la plaza doble lo decide la escalera de abajo.
+
         MENOS CON «INDIVIDUAL», que se queda como estaba. Su cola no va por
         peldaños sino por cuántos topes ocultos tiene cada chico (ver
         `cola_de_descubrimiento`), y el peldaño que traen sus notas es el de
@@ -840,13 +844,29 @@ def youth_training_plan(
 
         return sorted(mejor.values(), key=clave_doble)
 
-    def coloca(cupos: list[Cupo], cola: list[PlayerNote], region: str) -> None:
+    #: Las plazas ya ocupadas, por identidad: dos plazas iguales (los dos
+    #: extremos) son plazas distintas.
+    ocupadas: set[int] = set()
+
+    def coloca(
+        cupos: list[Cupo], cola: list[PlayerNote], region: str, *, con_relleno: bool = True
+    ) -> None:
         for cupo in cupos:
             if len(plan.asignaciones) >= plazas:
                 return
-            elegido = siguiente(cola, vetados(region))
+            if id(cupo) in ocupadas:
+                continue
+            fuera = vetados(region)
+            if con_relleno:
+                elegido = siguiente(cola, fuera)
+            else:
+                elegido = next(
+                    (p for p in cola if p.name not in ya_puestos and p.name not in fuera),
+                    None,
+                )
             if elegido is None:
                 return
+            ocupadas.add(id(cupo))
             ya_puestos.add(elegido.name)
             if region == REGION_AMBOS:
                 elegido_por = origen_doble.get(elegido.name, principal)
@@ -880,9 +900,96 @@ def youth_training_plan(
                 )
             )
 
-    coloca(ambos, _cola_doble(), REGION_AMBOS)
-    coloca(solo_a, _orden_de_cola(cola_principal), REGION_SOLO_PRINCIPAL)
-    coloca(solo_b, _orden_de_cola(cola_secundaria), REGION_SOLO_SECUNDARIA)
+    # Quiénes van primero en las plazas sin entrenamiento: los que
+    # aprovechaban algo y no cupieron. Con «Individual», nadie.
+    sobrantes_primero: list[PlayerNote] = []
+    if CODIGO_INDIVIDUAL in (principal, secundaria):
+        coloca(ambos, _cola_doble(), REGION_AMBOS)
+        coloca(solo_a, _orden_de_cola(cola_principal), REGION_SOLO_PRINCIPAL)
+        coloca(solo_b, _orden_de_cola(cola_secundaria), REGION_SOLO_SECUNDARIA)
+    else:
+        # LA ESCALERA (2026-12-02, dictada por el usuario y medida con su
+        # cantera). Venía de Gonzalo Satizábal: Lateral 5/5 terminado y Pases
+        # 6/7, se llevaba un Extremo por su Pases y tiraba el Lateral de esa
+        # plaza, mientras José Miguel Rivera, que sí lo necesitaba, se quedaba
+        # de lateral a la mitad y Stefano Iriarte fuera del once.
+        #
+        # «Aprovechar» una habilidad: no estar terminada y tener techo 8, 7, 6,
+        # «?» o 5 (peldaños 1 a 8, en el orden de siempre: el que se va pronto
+        # primero). Con eso, tres clases de chicos: los que aprovechan los dos
+        # entrenamientos, sólo el principal o sólo el secundario.
+        #
+        # 1. Plazas que dan los dos, las completas primero → los que aprovechan
+        #    los dos.
+        # 2. Plazas dobles que sigan libres → quien sólo aprovecha uno de los
+        #    dos, pero SÓLO si ahí lo recibe mejor que en su mejor plaza
+        #    simple: con Lateral principal, el extremo da Lateral entero y el
+        #    lateral, la mitad; con Pases principal, el extremo y el medio dan
+        #    lo mismo, y meter ahí a Gonzalo volvería a tirar el Lateral.
+        #    Primero los del principal, después los del secundario.
+        # 3. Plazas de un solo entrenamiento → primero quien SÓLO aprovecha
+        #    ése, y después los de los dos que sobraron, que aún tienen otra
+        #    plaza donde entrenar. Al revés, Ireneo y Stefano --que ya
+        #    terminaron Pases-- se quedaban sin entrenar Lateral.
+        # 4. Las dobles que aún queden, para quien siga sin plaza y aproveche
+        #    uno de los dos: mejor eso que una plaza que entrena vacía.
+        # 5. Lo que sobre va a las plazas sin entrenamiento, con su criterio.
+        #
+        # Medido en los 42 pares básicos: 32.250 de entrenamiento útil frente
+        # a 31.567 con la regla del 9 de noviembre, y ningún par por debajo.
+        def aprovechan(cola: list[PlayerNote], tope: set[str]) -> list[PlayerNote]:
+            return [p for p in cola if p.priority <= PRIORIDAD_INSUFICIENTE and p.name not in tope]
+
+        de_a = aprovechan(cola_principal, tope_a)
+        de_b = aprovechan(cola_secundaria, tope_b)
+        nombres_a = {p.name for p in de_a}
+        nombres_b = {p.name for p in de_b}
+        los_dos = nombres_a & nombres_b
+        cola_de_los_dos = [p for p in _cola_doble() if p.name in los_dos]
+        solo_del_principal = [p for p in de_a if p.name not in nombres_b]
+        solo_del_secundario = [p for p in de_b if p.name not in nombres_a]
+        for p in solo_del_principal:
+            origen_doble[p.name] = principal
+        for p in solo_del_secundario:
+            origen_doble[p.name] = secundaria
+
+        def completa(c: Cupo) -> bool:
+            return c.racion >= 100 and c.racion_pareja >= 100
+
+        dobles = sorted(ambos, key=lambda c: not completa(c))
+        coloca(dobles, cola_de_los_dos, REGION_AMBOS, con_relleno=False)
+        mejor_simple_a = max((c.racion for c in solo_a), default=0)
+        mejor_simple_b = max((c.racion for c in solo_b), default=0)
+        coloca(
+            [c for c in dobles if c.racion > mejor_simple_a],
+            solo_del_principal,
+            REGION_AMBOS,
+            con_relleno=False,
+        )
+        coloca(
+            [c for c in dobles if c.racion_pareja > mejor_simple_b],
+            solo_del_secundario,
+            REGION_AMBOS,
+            con_relleno=False,
+        )
+        coloca(solo_a, solo_del_principal, REGION_SOLO_PRINCIPAL, con_relleno=False)
+        coloca(solo_b, solo_del_secundario, REGION_SOLO_SECUNDARIA, con_relleno=False)
+        coloca(
+            solo_a, [p for p in de_a if p.name in los_dos], REGION_SOLO_PRINCIPAL, con_relleno=False
+        )
+        coloca(
+            solo_b,
+            [p for p in de_b if p.name in los_dos],
+            REGION_SOLO_SECUNDARIA,
+            con_relleno=False,
+        )
+        coloca(dobles, solo_del_principal + solo_del_secundario, REGION_AMBOS, con_relleno=False)
+        # Una plaza que entrena no se queda vacía habiendo gente libre: la
+        # regla de siempre, para cuando ya no queda nadie que la aproveche.
+        coloca(dobles, _cola_doble(), REGION_AMBOS)
+        coloca(solo_a, _orden_de_cola(cola_principal), REGION_SOLO_PRINCIPAL)
+        coloca(solo_b, _orden_de_cola(cola_secundaria), REGION_SOLO_SECUNDARIA)
+        sobrantes_primero = cola_de_los_dos + solo_del_principal + solo_del_secundario
 
     # Las plazas que no entrena ninguno de los dos: se deducen de lo que las
     # regiones NO ocuparon. Sin esto, quien cae ahi se quedaba sin puesto y en
@@ -904,7 +1011,9 @@ def youth_training_plan(
     # puesto destapa lo que ese puesto usa, aunque no se esté entrenando. Así
     # que se reparten por lo que pueden iluminar, y entre los que iluminan lo
     # mismo manda la edad.
-    restantes = _candidatos_de_relleno(cola_principal, cola_secundaria, cantera, ya_puestos)
+    restantes = _candidatos_de_relleno(
+        sobrantes_primero + list(cola_principal), cola_secundaria, cantera, ya_puestos
+    )
     for jugador, puesto in _relleno_con_criterio(
         libres, restantes, sin_revelar, principal, secundaria
     ):

@@ -227,16 +227,18 @@ def test_en_la_doble_cuenta_TAMBIEN_lo_que_necesita_del_secundario() -> None:
         ("winger", "passing"),
     ],
 )
-def test_la_doble_mira_las_dos_colas_en_CUALQUIER_par(principal: str, secundaria: str) -> None:
-    """No es una regla de Pases + Lateral: vale para todo par que tenga
-    plazas dobles. Quien sólo destaca en el secundario entra antes que quien
-    sólo es flojo en el primario."""
-    flojo = [_nota_de("Flojo", techo=5, nivel=None, dias=1000, prioridad=8)]
-    necesita = [_nota_de("Necesita", techo=7, nivel=7, dias=1800, prioridad=3)]
-    plan = youth_training_plan(principal, secundaria, flojo, necesita, plazas=1)
+def test_la_doble_es_primero_de_quien_aprovecha_LOS_DOS_en_CUALQUIER_par(
+    principal: str, secundaria: str
+) -> None:
+    """La escalera del 2026-12-02 vale para todo par con plazas dobles: quien
+    aprovecha los dos entra antes que quien sólo aprovecha uno, por mucho
+    mejor peldaño que tenga ése."""
+    uno = _nota_de("Uno", techo=8, nivel=None, dias=1000, prioridad=1)
+    los_dos = _nota_de("Los dos", techo=5, nivel=None, dias=1800, prioridad=8)
+    plan = youth_training_plan(principal, secundaria, [uno, los_dos], [los_dos], plazas=1)
     (unica,) = plan.asignaciones
     assert unica.region == REGION_AMBOS
-    assert unica.player == "Necesita"
+    assert unica.player == "Los dos"
 
 
 def test_con_INDIVIDUAL_la_doble_sigue_la_cola_de_descubrimiento() -> None:
@@ -265,6 +267,90 @@ def test_en_la_doble_tocar_techo_en_UNA_no_basta_para_quedarse_fuera() -> None:
     )
     assert [a.player for a in plan.asignaciones] == ["Ireneo Rodríguez"]
     assert plan.asignaciones[0].region == REGION_AMBOS
+
+
+@pytest.mark.parametrize(
+    ("principal", "secundaria"), [("winger", "passing"), ("passing", "winger")]
+)
+def test_en_la_doble_quien_termino_UNA_va_detras_de_quien_aprovecha_las_dos(
+    principal: str, secundaria: str
+) -> None:
+    """El caso del usuario, 2026-12-02: Gonzalo Satizábal, Lateral 5/5
+    terminado y Pases 6/7, se llevaba un Extremo por su Pases y tiraba el
+    Lateral. Los dos extremos son para quienes aprovechan Lateral y Pases;
+    sus Pases los entrena igual en una plaza que sólo da Pases."""
+    santiago = _nota_de("Santiago Paz", techo=7, nivel=7, dias=1800, prioridad=3)
+    jose = _nota_de("José Miguel Rivera", techo=6, nivel=None, dias=1700, prioridad=4)
+    gonzalo = _nota_de("Gonzalo Satizábal", techo=7, nivel=6, dias=1839, prioridad=2)
+    lateral = [santiago, jose]
+    pases = [gonzalo, santiago, jose]
+    colas = (lateral, pases) if principal == "winger" else (pases, lateral)
+    topes = {
+        "tope_principal" if principal == "winger" else "tope_secundaria": {"Gonzalo Satizábal"}
+    }
+    plan = youth_training_plan(principal, secundaria, *colas, **topes)
+
+    region_de = {a.player: a.region for a in plan.asignaciones}
+    assert region_de["Santiago Paz"] == REGION_AMBOS
+    assert region_de["José Miguel Rivera"] == REGION_AMBOS
+    assert region_de["Gonzalo Satizábal"] != REGION_AMBOS
+    # Y sus Pases los sigue entrenando, con la misma ración que tendría en el
+    # extremo.
+    (suya,) = [a for a in plan.asignaciones if a.player == "Gonzalo Satizábal"]
+    pases_de_gonzalo = suya.racion_principal if principal == "passing" else suya.racion_secundaria
+    assert pases_de_gonzalo == (100 if principal == "passing" else pytest.approx(66.67))
+
+
+def test_doble_libre_con_pases_principal_NO_es_para_quien_solo_aprovecha_pases() -> None:
+    """Sin nadie que aproveche los dos, el extremo libre no se le da a quien
+    sólo aprovecha Pases: un medio le da los mismos Pases. Se lo lleva quien
+    sólo aprovecha Lateral, que de lateral recibiría la mitad."""
+    gonzalo = _nota_de("Gonzalo Satizábal", techo=7, nivel=6, dias=1839, prioridad=2)
+    jose = _nota_de("José Miguel Rivera", techo=6, nivel=None, dias=1700, prioridad=4)
+    plan = youth_training_plan(
+        "passing", "winger", [gonzalo], [jose], tope_secundaria={"Gonzalo Satizábal"}
+    )
+    region_de = {a.player: a.region for a in plan.asignaciones}
+    assert region_de["José Miguel Rivera"] == REGION_AMBOS
+    assert region_de["Gonzalo Satizábal"] == REGION_SOLO_PRINCIPAL
+
+
+def test_doble_libre_con_lateral_principal_SI_es_para_quien_solo_aprovecha_lateral() -> None:
+    """Con Lateral de principal, el extremo da Lateral entero y el lateral sólo
+    la mitad: ahí sí gana la plaza doble quien sólo aprovecha Lateral."""
+    ireneo = _nota_de("Ireneo Rodríguez", techo=7, nivel=7, dias=1900, prioridad=3)
+    plan = youth_training_plan(
+        "winger", "passing", [ireneo], [], tope_secundaria={"Ireneo Rodríguez"}
+    )
+    (suya,) = [a for a in plan.asignaciones if a.player == "Ireneo Rodríguez"]
+    assert suya.region == REGION_AMBOS
+    assert suya.racion_principal == 100
+
+
+def test_en_la_plaza_simple_va_antes_quien_SOLO_aprovecha_esa() -> None:
+    """Lateral + Pases con los extremos ya llenos: los laterales son para
+    quien sólo aprovecha Lateral (Ireneo, Stefano), no para los que aprovechan
+    los dos y aún pueden entrenar Pases de medio (Adolfo, Serafín)."""
+    santiago = _nota_de("Santiago Paz", techo=7, nivel=7, dias=1800, prioridad=3)
+    jose = _nota_de("José Miguel Rivera", techo=6, nivel=None, dias=1700, prioridad=4)
+    adolfo = _nota_de("Adolfo Velásquez", techo=5, nivel=5, dias=1785, prioridad=8)
+    serafin = _nota_de("Serafín Cueto", techo=5, nivel=4, dias=1750, prioridad=8)
+    ireneo = _nota_de("Ireneo Rodríguez", techo=7, nivel=7, dias=1900, prioridad=3)
+    stefano = _nota_de("Stefano Iriarte", techo=6, nivel=5, dias=1600, prioridad=5)
+    lateral = [santiago, ireneo, jose, stefano, adolfo, serafin]
+    pases = [santiago, jose, adolfo, serafin]
+    plan = youth_training_plan(
+        "winger",
+        "passing",
+        lateral,
+        pases,
+        tope_secundaria={"Ireneo Rodríguez", "Stefano Iriarte"},
+    )
+    region_de = {a.player: a.region for a in plan.asignaciones}
+    assert region_de["Ireneo Rodríguez"] == REGION_SOLO_PRINCIPAL
+    assert region_de["Stefano Iriarte"] == REGION_SOLO_PRINCIPAL
+    assert region_de["Adolfo Velásquez"] == REGION_SOLO_SECUNDARIA
+    assert region_de["Serafín Cueto"] == REGION_SOLO_SECUNDARIA
 
 
 def test_solo_principal_sigue_bajando_por_la_misma_cola() -> None:
