@@ -2707,7 +2707,7 @@ def catalogo() -> list[Seccion]:
                         "\n"
                         "para cada paso, del 1 al 324:\n"
                         "    los chicos de ese par que sigan sin plaza,\n"
-                        "    el mayor primero, ocupan las plazas libres de ese tipo"
+                        "    el menor primero, ocupan las plazas libres de ese tipo"
                     ),
                     body=[
                         "Cada canterano se resume en dos números: hasta dónde puede "
@@ -2748,8 +2748,7 @@ def catalogo() -> list[Seccion]:
                     ],
                     limits=[
                         "Cuenta el techo, no el nivel de hoy.",
-                        "Entre dos del mismo par decide la edad exacta: primero el "
-                        "mayor, que se va antes.",
+                        "Entre dos del mismo par decide la edad exacta: primero el menor.",
                         "Con «Individual» no se usa: ese entrenamiento sortea la "
                         "habilidad por puesto y tiene su propio reparto.",
                         "Quién va a las plazas que no entrenan nada lo dice la tabla; "

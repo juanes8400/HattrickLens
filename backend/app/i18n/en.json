@@ -2129,7 +2129,6 @@
   "Decisión de diseño: hecha a mano, plaza por plaza, y comprobada con una academia real antes de programarla": "Design decision: made by hand, slot by slot, and checked against a real youth academy before being coded",
   "El orden de la tabla": "The order of the table",
   "En qué paso toma cada par cada tipo de plaza": "At which step each pair takes each kind of slot",
-  "Entre dos del mismo par decide la edad exacta: primero el mayor, que se va antes.": "Between two of the same pair, exact age decides: the older first, since he leaves sooner.",
   "Lo revelado por tus ojeadores y lo que marca Hattrick": "What your scouts revealed and what Hattrick marks",
   "Los 11 pares que llevan un 8 van antes y ocupan los pasos 1 a 84.": "The 11 pairs with an 8 go first and take steps 1 to 84.",
   "Par: techo en la habilidad del entrenamiento principal y en la del secundario. Plaza: lo que da de cada uno, C completo, P parcial, N nada, el principal primero. Cuanto más bajo el número, antes se elige.": "Pair: ceiling in the skill of the main training and in that of the secondary. Slot: what it gives of each, C in full, P in part, N nothing, the main one first. The lower the number, the earlier it is chosen.",
@@ -2141,7 +2140,8 @@
   "Techo de 4 o menos, o habilidad que Hattrick ya marca como terminada. Sin la marca, un 7/7 cuenta por su 7.": "Ceiling of 4 or less, or a skill Hattrick already marks as maxed. Without the mark, a 7/7 counts as its 7.",
   "Techo de cada habilidad y marca de terminado": "Ceiling of each skill and the maxed mark",
   "Techo que ningún ojeador ha revelado.": "Ceiling no scout has revealed.",
-  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el mayor primero, ocupan las plazas libres de ese tipo": "pair    = (ceiling in the main skill, ceiling in the secondary)\nceiling = 8 · 7 · 6 · ? · 5 · ≤4\nslot    = what it gives of each training: in full, in part or nothing\n\nfor each step, from 1 to 324:\n    the players of that pair still without a slot,\n    the older first, take the free slots of that kind",
   "sin revelar": "not revealed",
-  "≤4/máx": "≤4/max"
+  "≤4/máx": "≤4/max",
+  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "pair    = (ceiling in the main skill, ceiling in the secondary)\nceiling = 8 · 7 · 6 · ? · 5 · ≤4\nslot    = what it gives of each training: in full, in part or nothing\n\nfor each step, from 1 to 324:\n    the players of that pair still without a slot,\n    the younger first, take the free slots of that kind",
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Between two of the same pair, exact age decides: the younger first."
 }

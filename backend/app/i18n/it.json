@@ -2129,7 +2129,6 @@
   "Decisión de diseño: hecha a mano, plaza por plaza, y comprobada con una academia real antes de programarla": "Decisione di progetto: fatta a mano, posto per posto, e verificata su un vivaio reale prima di programmarla",
   "El orden de la tabla": "L'ordine della tabella",
   "En qué paso toma cada par cada tipo de plaza": "A quale passo ogni coppia prende ogni tipo di posto",
-  "Entre dos del mismo par decide la edad exacta: primero el mayor, que se va antes.": "Tra due della stessa coppia decide l'età esatta: prima il più grande, che se ne va prima.",
   "Lo revelado por tus ojeadores y lo que marca Hattrick": "Quello che hanno rivelato i tuoi osservatori e quello che segna Hattrick",
   "Los 11 pares que llevan un 8 van antes y ocupan los pasos 1 a 84.": "Le 11 coppie con un 8 vanno prima e occupano i passi da 1 a 84.",
   "Par: techo en la habilidad del entrenamiento principal y en la del secundario. Plaza: lo que da de cada uno, C completo, P parcial, N nada, el principal primero. Cuanto más bajo el número, antes se elige.": "Coppia: tetto nell'abilità dell'allenamento principale e in quella del secondario. Posto: quello che dà di ciascuno, C completo, P parziale, N niente, prima il principale. Più basso è il numero, prima viene scelto.",
@@ -2141,7 +2140,8 @@
   "Techo de 4 o menos, o habilidad que Hattrick ya marca como terminada. Sin la marca, un 7/7 cuenta por su 7.": "Tetto di 4 o meno, o abilità che Hattrick segna già come al massimo. Senza il segno, un 7/7 conta per il suo 7.",
   "Techo de cada habilidad y marca de terminado": "Tetto di ogni abilità e segno di massimo raggiunto",
   "Techo que ningún ojeador ha revelado.": "Tetto che nessun osservatore ha rivelato.",
-  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el mayor primero, ocupan las plazas libres de ese tipo": "coppia = (tetto nella principale, tetto nella secondaria)\ntetto  = 8 · 7 · 6 · ? · 5 · ≤4\nposto  = quello che dà di ciascun allenamento: completo, parziale o niente\n\nper ogni passo, da 1 a 324:\n    i ragazzi di quella coppia ancora senza posto,\n    prima il più grande, occupano i posti liberi di quel tipo",
   "sin revelar": "non rivelato",
-  "≤4/máx": "≤4/max"
+  "≤4/máx": "≤4/max",
+  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "coppia = (tetto nella principale, tetto nella secondaria)\ntetto  = 8 · 7 · 6 · ? · 5 · ≤4\nposto  = quello che dà di ciascun allenamento: completo, parziale o niente\n\nper ogni passo, da 1 a 324:\n    i ragazzi di quella coppia ancora senza posto,\n    prima il più giovane, occupano i posti liberi di quel tipo",
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Tra due della stessa coppia decide l'età esatta: prima il più giovane."
 }

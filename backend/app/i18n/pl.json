@@ -2129,7 +2129,6 @@
   "Decisión de diseño: hecha a mano, plaza por plaza, y comprobada con una academia real antes de programarla": "Decyzja projektowa: zrobiona ręcznie, miejsce po miejscu, i sprawdzona na prawdziwej akademii przed zaprogramowaniem",
   "El orden de la tabla": "Kolejność tabeli",
   "En qué paso toma cada par cada tipo de plaza": "W którym kroku każda para bierze każdy rodzaj miejsca",
-  "Entre dos del mismo par decide la edad exacta: primero el mayor, que se va antes.": "Między dwoma z tej samej pary decyduje dokładny wiek: najpierw starszy, bo odchodzi wcześniej.",
   "Lo revelado por tus ojeadores y lo que marca Hattrick": "Co odkryli twoi skauci i co oznacza Hattrick",
   "Los 11 pares que llevan un 8 van antes y ocupan los pasos 1 a 84.": "11 par z ósemką idzie pierwszych i zajmuje kroki od 1 do 84.",
   "Par: techo en la habilidad del entrenamiento principal y en la del secundario. Plaza: lo que da de cada uno, C completo, P parcial, N nada, el principal primero. Cuanto más bajo el número, antes se elige.": "Para: pułap w umiejętności treningu głównego i w umiejętności drugiego. Miejsce: co daje z każdego, C w pełni, P częściowo, N nic, najpierw główny. Im niższa liczba, tym wcześniej jest wybierane.",
@@ -2141,7 +2140,8 @@
   "Techo de 4 o menos, o habilidad que Hattrick ya marca como terminada. Sin la marca, un 7/7 cuenta por su 7.": "Pułap 4 lub mniej albo umiejętność, którą Hattrick oznacza już jako maksymalną. Bez oznaczenia 7/7 liczy się jako 7.",
   "Techo de cada habilidad y marca de terminado": "Pułap każdej umiejętności i oznaczenie maksimum",
   "Techo que ningún ojeador ha revelado.": "Pułap, którego żaden skaut nie odkrył.",
-  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el mayor primero, ocupan las plazas libres de ese tipo": "para    = (pułap w głównej, pułap w drugiej)\npułap   = 8 · 7 · 6 · ? · 5 · ≤4\nmiejsce = co daje z każdego treningu: w pełni, częściowo albo nic\n\nw każdym kroku, od 1 do 324:\n    chłopcy z tej pary, którzy nie mają jeszcze miejsca,\n    najpierw starszy, zajmują wolne miejsca tego rodzaju",
   "sin revelar": "nieodkryty",
-  "≤4/máx": "≤4/maks"
+  "≤4/máx": "≤4/maks",
+  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "para    = (pułap w głównej, pułap w drugiej)\npułap   = 8 · 7 · 6 · ? · 5 · ≤4\nmiejsce = co daje z każdego treningu: w pełni, częściowo albo nic\n\nw każdym kroku, od 1 do 324:\n    chłopcy z tej pary, którzy nie mają jeszcze miejsca,\n    najpierw młodszy, zajmują wolne miejsca tego rodzaju",
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Między dwoma z tej samej pary decyduje dokładny wiek: najpierw młodszy."
 }

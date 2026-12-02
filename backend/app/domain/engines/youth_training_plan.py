@@ -1008,7 +1008,7 @@ def youth_training_plan(
         # terminado, Pases 6/7) y que el usuario rehízo casilla a casilla.
         # Se recorre por número: en cada paso, los chicos de ese par que sigan
         # sin plaza toman las plazas libres de ese tipo. Entre dos del mismo
-        # par, el mayor primero, que es el que se va antes.
+        # par, el menor primero (la prisa por salir se trata en otro lado).
         nota_a = {p.name: p for p in cola_principal}
         nota_b = {p.name: p for p in cola_secundaria}
         chicos: dict[str, PlayerNote] = {}
@@ -1022,7 +1022,7 @@ def youth_training_plan(
             for n in chicos
         }
         por_par: dict[tuple[str, str], list[str]] = {}
-        for n in sorted(chicos, key=lambda n: (-chicos[n].age_days_total, n)):
+        for n in sorted(chicos, key=lambda n: (chicos[n].age_days_total, n)):
             por_par.setdefault(par_de[n], []).append(n)
 
         libres_de: dict[str, list[tuple[Cupo, str, float, float]]] = {}

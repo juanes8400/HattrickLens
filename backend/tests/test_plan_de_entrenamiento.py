@@ -343,13 +343,13 @@ def test_la_tabla_es_la_de_la_hoja_del_usuario() -> None:
     assert fila("≤4/máx", "≤4/máx") == list(range(316, 325))
 
 
-def test_dentro_del_mismo_par_va_primero_el_mayor() -> None:
-    """Desempate del usuario (2026-12-02): edad exacta, y primero el mayor,
-    que es el que se va antes."""
+def test_dentro_del_mismo_par_va_primero_el_menor() -> None:
+    """Desempate del usuario (2026-12-02): edad exacta, y primero el menor.
+    La prisa por salir de la academia se trata en otro lado."""
     joven = _nota_de("Joven", techo=7, nivel=None, dias=15 * 112 + 10, prioridad=3)
     mayor = _nota_de("Mayor", techo=7, nivel=None, dias=16 * 112 + 50, prioridad=3)
     plan = youth_training_plan("winger", "passing", [joven, mayor], [joven, mayor], plazas=1)
-    assert [a.player for a in plan.asignaciones] == ["Mayor"]
+    assert [a.player for a in plan.asignaciones] == ["Joven"]
 
 
 def test_la_cantera_del_usuario_con_lateral_y_pases_de_defensas() -> None:

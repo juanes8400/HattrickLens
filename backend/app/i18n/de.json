@@ -2129,7 +2129,6 @@
   "Decisión de diseño: hecha a mano, plaza por plaza, y comprobada con una academia real antes de programarla": "Designentscheidung: von Hand gemacht, Platz für Platz, und vor der Umsetzung an einer echten Jugendakademie geprüft",
   "El orden de la tabla": "Die Reihenfolge der Tabelle",
   "En qué paso toma cada par cada tipo de plaza": "In welchem Schritt jedes Paar jede Platzart nimmt",
-  "Entre dos del mismo par decide la edad exacta: primero el mayor, que se va antes.": "Zwischen zweien desselben Paares entscheidet das genaue Alter: zuerst der Ältere, der früher geht.",
   "Lo revelado por tus ojeadores y lo que marca Hattrick": "Was deine Talentspäher aufgedeckt haben und was Hattrick markiert",
   "Los 11 pares que llevan un 8 van antes y ocupan los pasos 1 a 84.": "Die 11 Paare mit einer 8 kommen zuerst und belegen die Schritte 1 bis 84.",
   "Par: techo en la habilidad del entrenamiento principal y en la del secundario. Plaza: lo que da de cada uno, C completo, P parcial, N nada, el principal primero. Cuanto más bajo el número, antes se elige.": "Paar: Obergrenze in der Fähigkeit des Haupttrainings und in der des Zweittrainings. Platz: was er von jedem gibt, C voll, P teilweise, N nichts, das Haupttraining zuerst. Je niedriger die Zahl, desto früher wird gewählt.",
@@ -2141,7 +2140,8 @@
   "Techo de 4 o menos, o habilidad que Hattrick ya marca como terminada. Sin la marca, un 7/7 cuenta por su 7.": "Obergrenze 4 oder weniger, oder eine Fähigkeit, die Hattrick schon als ausgereizt markiert. Ohne die Markierung zählt ein 7/7 als seine 7.",
   "Techo de cada habilidad y marca de terminado": "Obergrenze jeder Fähigkeit und die Ausgereizt-Markierung",
   "Techo que ningún ojeador ha revelado.": "Obergrenze, die kein Talentspäher aufgedeckt hat.",
-  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el mayor primero, ocupan las plazas libres de ese tipo": "Paar      = (Obergrenze Hauptfähigkeit, Obergrenze Zweittraining)\nObergrenze = 8 · 7 · 6 · ? · 5 · ≤4\nPlatz     = was er von jedem Training gibt: voll, teilweise oder nichts\n\nfür jeden Schritt, von 1 bis 324:\n    die Spieler dieses Paares, die noch keinen Platz haben,\n    der Ältere zuerst, belegen die freien Plätze dieser Art",
   "sin revelar": "nicht aufgedeckt",
-  "≤4/máx": "≤4/max"
+  "≤4/máx": "≤4/max",
+  "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "Paar      = (Obergrenze Hauptfähigkeit, Obergrenze Zweittraining)\nObergrenze = 8 · 7 · 6 · ? · 5 · ≤4\nPlatz     = was er von jedem Training gibt: voll, teilweise oder nichts\n\nfür jeden Schritt, von 1 bis 324:\n    die Spieler dieses Paares, die noch keinen Platz haben,\n    der Jüngere zuerst, belegen die freien Plätze dieser Art",
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Zwischen zweien desselben Paares entscheidet das genaue Alter: zuerst der Jüngere."
 }
