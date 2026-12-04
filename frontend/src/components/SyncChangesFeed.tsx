@@ -299,11 +299,17 @@ function nivelDeMetrica(
   return null;
 }
 
-function numericFromDetail(
+export function numericFromDetail(
   detail: SyncChangeDetail | null | undefined,
 ): NumericDelta | null {
   if (!detail || detail.before == null || detail.after == null) return null;
   if (detail.kind === "event") return null;
+  // EL TIPO DE ENTRENAMIENTO ES UN NOMBRE, NO UNA CANTIDAD (2026-12-04,
+  // captura del usuario: «Tipo 10 +5»). Su número es el código que usa
+  // Hattrick para cada entrenamiento, y restarlos no significa nada. Las filas
+  // guardadas antes de hoy lo traen como `count`, así que se decide por la
+  // métrica: cae a la frase del servidor, «Entrenamiento: Pases (…) -> Lateral».
+  if (detail.metric === "training_type") return null;
   // Lesionarse o recuperarse no es un número que suba o baje: -1 es «sano».
   // Pintado como par salía «Lesión −1 ▲ −1» (2026-09-13); así cae a la
   // frase del servidor, «se recuperó de la lesión».
