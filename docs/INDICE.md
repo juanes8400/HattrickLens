@@ -42,7 +42,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10845 | dashboard | 10 | 46 |
 | `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11361 | auth_chpp, dashboard | 10 | 46 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44188 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 132 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44246 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 132 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6494 | club | 5 | 11 |
 | `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 692 | 11010 | clases, plantilla | 11 | 40 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10189 | clases | 11 | 40 |
@@ -54,11 +54,11 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5200 | skills | 6 | 20 |
 | `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6442 | resumen | 5 | 24 |
 | `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1582 | 22926 | clases, jugadores, player_balance, precio_comparable | 20 | 64 |
-| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11494 | alineacion, plantilla | 10 | 30 |
+| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 1019 | 11552 | alineacion, plantilla | 10 | 30 |
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15851 | entrenamiento, jugadores, club | 11 | 48 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4138 | 25288 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 64 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1207 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4068 | 16869 | academy | 13 | 32 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4068 | 16954 | academy | 13 | 32 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9388 | matches, partidos | 5 | 25 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1770 | 19687 | league | 13 | 79 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1104 | 16846 | cup | 16 | 86 |
@@ -66,10 +66,10 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1583 | 25059 | rivals, dashboard | 17 | 91 |
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1285 | 16488 | economy, precio_comparable | 11 | 43 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3853 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32003 | alertas | 30 | 111 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32061 | alertas | 30 | 111 |
 | `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20182 | cambios, dashboard | 18 | 70 |
 | `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23492 | clases, player_balance, cambios, partidos, plantilla | 21 | 71 |
-| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 18625 | entrenamiento, modelos, modelos | 14 | 42 |
+| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 18721 | entrenamiento, modelos, modelos | 14 | 42 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
 | `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1637 | 4869 | uso | 1 | 6 |
 | `/autor` | [AutorPage.tsx](../frontend/src/pages/AutorPage.tsx) | 331 | - | - | 0 | 0 |
@@ -1124,7 +1124,7 @@ pantalla no estorba; uno mediano que leen veintiséis, sí.
 | 7168 | 224 | 32 | [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts) |
 | 7042 | 1006 | 7 | [backend/app/application/queries/post_match_training.py](../backend/app/application/queries/post_match_training.py) |
 | 6760 | 260 | 26 | [backend/app/domain/engines/position_engine.py](../backend/app/domain/engines/position_engine.py) |
-| 6125 | 1225 | 5 | [backend/app/domain/engines/youth_training_plan.py](../backend/app/domain/engines/youth_training_plan.py) |
+| 6415 | 1283 | 5 | [backend/app/domain/engines/youth_training_plan.py](../backend/app/domain/engines/youth_training_plan.py) |
 | 5885 | 535 | 11 | [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx) |
 | 5805 | 215 | 27 | [backend/app/application/queries/weekly.py](../backend/app/application/queries/weekly.py) |
 | 5520 | 920 | 6 | [backend/app/application/queries/training_squad.py](../backend/app/application/queries/training_squad.py) |

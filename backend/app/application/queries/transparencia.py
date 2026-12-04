@@ -2756,6 +2756,44 @@ def catalogo() -> list[Seccion]:
                         "ahí, y luego la edad.",
                     ],
                 ),
+                Calculo(
+                    id="formas-de-entrenamiento",
+                    sources=[
+                        Fuente(
+                            "El once de cada pareja de formas",
+                            "El cálculo «Reparto del once juvenil»",
+                        ),
+                    ],
+                    name="Qué forma de cada entrenamiento",
+                    answers=(
+                        "Entre las formas de las dos habilidades elegidas, por ejemplo "
+                        "Pases o Pases de defensas y centro del campo, cuál se sugiere."
+                    ),
+                    formula=(
+                        "útil = suma, por cada chico del once:\n"
+                        "         ración del principal,  si ahí su techo no es ≤4\n"
+                        "       + ración del secundario, si ahí su techo no es ≤4\n"
+                        "\n"
+                        "se prueban todas las parejas de formas;\n"
+                        "gana la de más útil, y a igualdad la de siempre"
+                    ),
+                    steps=[
+                        "Con 4 chicos que aún suben Pases, Pases normal les da 100 a "
+                        "cada uno: 400.",
+                        "Pases de defensas y centro del campo comparte más plazas con "
+                        "Defensa, pero les da 80: 320.",
+                        "Si las plazas que gana se las llevan chicos que ya no suben "
+                        "Pases, no suman, y se queda la normal.",
+                    ],
+                    limits=[
+                        "No distingue subir un 5 de subir un 7: quién entra en cada "
+                        "plaza lo decide la tabla del reparto.",
+                        "La ración del secundario ya va rebajada: dos tercios, o un "
+                        "tercio si se repite el mismo entrenamiento.",
+                        "Con «Individual», o cuando se dobla la misma habilidad, no se "
+                        "prueban formas.",
+                    ],
+                ),
             ],
         ),
         Seccion(

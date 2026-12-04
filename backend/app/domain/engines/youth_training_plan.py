@@ -28,7 +28,7 @@ Los cupos a media ración cuentan como plazas normales; lo único que cambia es
 que se llenan al final de su región.
 """
 
-from collections.abc import Container, Mapping, Sequence
+from collections.abc import Callable, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from app.domain.engines.youth_skill_score import (
@@ -694,6 +694,64 @@ def techo_de(nota: PlayerNote | None, terminada: bool) -> str:
     if nota.note <= 4:
         return TECHO_QUE_NO_SUBE
     return str(nota.note)
+
+
+def entrenamiento_util(
+    plan: PlanDeEntrenamiento,
+    cola_principal: Sequence[PlayerNote],
+    cola_secundaria: Sequence[PlayerNote],
+    *,
+    tope_principal: Container[str] = frozenset(),
+    tope_secundaria: Container[str] = frozenset(),
+) -> float:
+    """La función objetivo de la sugerencia (2026-12-03): cuánto entrenamiento
+    cae en habilidades que todavía pueden subir.
+
+    Por cada chico del once, la ración del principal que recibe si en esa
+    habilidad su techo no es «≤4/máx», más la del secundario (ya rebajada a
+    2/3, o a 1/3 si se repite) con la misma condición. No distingue subir un 5
+    de subir un 7: eso lo decide la tabla «Por techo» al elegir quién entra.
+    """
+    nota_a = {p.name: p for p in cola_principal}
+    nota_b = {p.name: p for p in cola_secundaria}
+    total = 0.0
+    for a in plan.asignaciones:
+        n = a.player
+        sube_a = techo_de(nota_a.get(n), n in tope_principal) != TECHO_QUE_NO_SUBE
+        sube_b = techo_de(nota_b.get(n), n in tope_secundaria) != TECHO_QUE_NO_SUBE
+        if a.racion_principal > 0 and sube_a:
+            total += a.racion_principal
+        if a.racion_secundaria > 0 and sube_b:
+            total += a.racion_secundaria
+    return round(total, 2)
+
+
+def elegir_formas(
+    principal: str,
+    secundaria: str,
+    util_de: Callable[[str, str], float],
+) -> tuple[str, str]:
+    """Qué forma de cada habilidad entrenar: la pareja que más entrenamiento
+    útil da (2026-12-03, pedido del usuario).
+
+    Hasta ese día el principal iba siempre en su forma normal y sólo se
+    elegía la del secundario, la que más plazas compartía; «Pases (defensas y
+    centro del campo completo)» de principal no se probaba nunca. Ahora se
+    prueban todas, y a igualdad se queda la de siempre.
+    """
+    de_siempre = (principal, mejor_variante(principal, secundaria))
+    candidatos = [de_siempre] + [
+        (vp, vs)
+        for vp in VARIANTES_POR_HABILIDAD.get(principal, [principal])
+        for vs in VARIANTES_POR_HABILIDAD.get(secundaria, [secundaria])
+        if vp != vs and (vp, vs) != de_siempre
+    ]
+    mejor, mejor_util = de_siempre, util_de(*de_siempre)
+    for vp, vs in candidatos[1:]:
+        util = util_de(vp, vs)
+        if util > mejor_util:
+            mejor, mejor_util = (vp, vs), util
+    return mejor
 
 
 def _tipo_de_plaza(racion: float, racion_pareja: float) -> str:

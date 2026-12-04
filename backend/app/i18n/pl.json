@@ -2143,5 +2143,16 @@
   "sin revelar": "nieodkryty",
   "≤4/máx": "≤4/maks",
   "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "para    = (pułap w głównej, pułap w drugiej)\npułap   = 8 · 7 · 6 · ? · 5 · ≤4\nmiejsce = co daje z każdego treningu: w pełni, częściowo albo nic\n\nw każdym kroku, od 1 do 324:\n    chłopcy z tej pary, którzy nie mają jeszcze miejsca,\n    najpierw młodszy, zajmują wolne miejsca tego rodzaju",
-  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Między dwoma z tej samej pary decyduje dokładny wiek: najpierw młodszy."
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Między dwoma z tej samej pary decyduje dokładny wiek: najpierw młodszy.",
+  "El once de cada pareja de formas": "Skład dla każdej pary form",
+  "El cálculo «Reparto del once juvenil»": "Obliczenie «Podział składu juniorów»",
+  "Qué forma de cada entrenamiento": "Która forma każdego treningu",
+  "Entre las formas de las dos habilidades elegidas, por ejemplo Pases o Pases de defensas y centro del campo, cuál se sugiere.": "Którą z form dwóch wybranych umiejętności się proponuje, na przykład Podania albo Podania (obrońcy, pomocnicy i skrzydłowi).",
+  "útil = suma, por cada chico del once:\n         ración del principal,  si ahí su techo no es ≤4\n       + ración del secundario, si ahí su techo no es ≤4\n\nse prueban todas las parejas de formas;\ngana la de más útil, y a igualdad la de siempre": "użyteczne = suma, dla każdego chłopaka w składzie:\n               porcja głównego, jeśli jego pułap tam nie wynosi ≤4\n             + porcja drugiego, jeśli jego pułap tam nie wynosi ≤4\n\nsprawdza się wszystkie pary form;\nwygrywa najbardziej użyteczna, a przy remisie ta co zwykle",
+  "Con 4 chicos que aún suben Pases, Pases normal les da 100 a cada uno: 400.": "Przy 4 chłopakach, którym Podania jeszcze rosną, zwykłe Podania dają każdemu 100: 400.",
+  "Pases de defensas y centro del campo comparte más plazas con Defensa, pero les da 80: 320.": "Podania (obrońcy, pomocnicy i skrzydłowi) dzielą więcej miejsc z Defensywą, ale dają im 80: 320.",
+  "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "Jeśli dodatkowe miejsca trafiają do chłopaków, którym Podania już nie rosną, nic nie dodają i zostają zwykłe Podania.",
+  "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "Nie odróżnia podnoszenia 5 od podnoszenia 7: kto zajmuje każde miejsce, decyduje tabela podziału.",
+  "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "Porcja drugiego treningu jest już obniżona: dwie trzecie albo jedna trzecia, jeśli powtarza się ten sam trening.",
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Przy treningu Indywidualnym albo gdy podwaja się tę samą umiejętność, nie sprawdza się form."
 }

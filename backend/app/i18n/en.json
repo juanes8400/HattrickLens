@@ -2143,5 +2143,16 @@
   "sin revelar": "not revealed",
   "≤4/máx": "≤4/max",
   "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "pair    = (ceiling in the main skill, ceiling in the secondary)\nceiling = 8 · 7 · 6 · ? · 5 · ≤4\nslot    = what it gives of each training: in full, in part or nothing\n\nfor each step, from 1 to 324:\n    the players of that pair still without a slot,\n    the younger first, take the free slots of that kind",
-  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Between two of the same pair, exact age decides: the younger first."
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Between two of the same pair, exact age decides: the younger first.",
+  "El once de cada pareja de formas": "The lineup for each pair of forms",
+  "El cálculo «Reparto del once juvenil»": "The “Youth lineup distribution” calculation",
+  "Qué forma de cada entrenamiento": "Which form of each training",
+  "Entre las formas de las dos habilidades elegidas, por ejemplo Pases o Pases de defensas y centro del campo, cuál se sugiere.": "Among the forms of the two chosen skills, for example Passing or Passing (Defenders + All Midfielders), which one is suggested.",
+  "útil = suma, por cada chico del once:\n         ración del principal,  si ahí su techo no es ≤4\n       + ración del secundario, si ahí su techo no es ≤4\n\nse prueban todas las parejas de formas;\ngana la de más útil, y a igualdad la de siempre": "useful = sum, for each player in the lineup:\n           main ration,      if his ceiling there is not ≤4\n         + secondary ration, if his ceiling there is not ≤4\n\nevery pair of forms is tried;\nthe most useful wins, and on a tie the usual one",
+  "Con 4 chicos que aún suben Pases, Pases normal les da 100 a cada uno: 400.": "With 4 players who can still improve Passing, plain Passing gives each of them 100: 400.",
+  "Pases de defensas y centro del campo comparte más plazas con Defensa, pero les da 80: 320.": "Passing (Defenders + All Midfielders) shares more slots with Defending, but gives them 80: 320.",
+  "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "If the extra slots go to players who no longer improve Passing, they add nothing, and plain Passing stays.",
+  "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "It does not tell raising a 5 from raising a 7 apart: who takes each slot is decided by the distribution table.",
+  "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "The secondary ration is already reduced: two thirds, or one third if the same training is repeated.",
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "With Individual, or when the same skill is doubled, forms are not tried."
 }

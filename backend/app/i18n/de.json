@@ -2143,5 +2143,16 @@
   "sin revelar": "nicht aufgedeckt",
   "≤4/máx": "≤4/max",
   "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "Paar      = (Obergrenze Hauptfähigkeit, Obergrenze Zweittraining)\nObergrenze = 8 · 7 · 6 · ? · 5 · ≤4\nPlatz     = was er von jedem Training gibt: voll, teilweise oder nichts\n\nfür jeden Schritt, von 1 bis 324:\n    die Spieler dieses Paares, die noch keinen Platz haben,\n    der Jüngere zuerst, belegen die freien Plätze dieser Art",
-  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Zwischen zweien desselben Paares entscheidet das genaue Alter: zuerst der Jüngere."
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Zwischen zweien desselben Paares entscheidet das genaue Alter: zuerst der Jüngere.",
+  "El once de cada pareja de formas": "Die Aufstellung für jedes Paar von Formen",
+  "El cálculo «Reparto del once juvenil»": "Die Berechnung «Verteilung der Jugendaufstellung»",
+  "Qué forma de cada entrenamiento": "Welche Form jedes Trainings",
+  "Entre las formas de las dos habilidades elegidas, por ejemplo Pases o Pases de defensas y centro del campo, cuál se sugiere.": "Welche der Formen der beiden gewählten Fähigkeiten vorgeschlagen wird, zum Beispiel Passspiel oder Passkombinationen (VT, ZM, FL).",
+  "útil = suma, por cada chico del once:\n         ración del principal,  si ahí su techo no es ≤4\n       + ración del secundario, si ahí su techo no es ≤4\n\nse prueban todas las parejas de formas;\ngana la de más útil, y a igualdad la de siempre": "nützlich = Summe, für jeden Spieler der Aufstellung:\n             Anteil Haupttraining, wenn seine Obergrenze dort nicht ≤4 ist\n           + Anteil Zweittraining, wenn seine Obergrenze dort nicht ≤4 ist\n\nalle Paare von Formen werden geprüft;\ndas nützlichste gewinnt, bei Gleichstand das übliche",
+  "Con 4 chicos que aún suben Pases, Pases normal les da 100 a cada uno: 400.": "Mit 4 Spielern, die Passspiel noch steigern können, gibt normales Passspiel jedem 100: 400.",
+  "Pases de defensas y centro del campo comparte más plazas con Defensa, pero les da 80: 320.": "Passkombinationen (VT, ZM, FL) teilt mehr Plätze mit Verteidigung, gibt ihnen aber 80: 320.",
+  "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "Wenn die zusätzlichen Plätze an Spieler gehen, die Passspiel nicht mehr steigern, zählen sie nicht, und das normale bleibt.",
+  "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "Es unterscheidet nicht, ob eine 5 oder eine 7 steigt: Wer welchen Platz bekommt, entscheidet die Verteilungstabelle.",
+  "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "Der Anteil des Zweittrainings ist schon verringert: zwei Drittel, oder ein Drittel, wenn dasselbe Training wiederholt wird.",
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Bei Einzeltraining oder wenn dieselbe Fähigkeit doppelt trainiert wird, werden keine Formen geprüft."
 }

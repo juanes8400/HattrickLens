@@ -885,3 +885,45 @@ def test_sin_saber_que_esta_tapado_se_reparte_como_siempre() -> None:
     candidatos = [_nota("Primero"), _nota("Segundo")]
     pares = _relleno_con_criterio(["forward"], candidatos, None, "defending", "winger")
     assert pares[0][0].name == "Primero"
+
+
+# ── Las formas de las dos habilidades (2026-12-03) ─────────────────────────
+
+
+def _util(principal: str, secundaria: str, cola: list[PlayerNote]) -> float:
+    from app.domain.engines.youth_training_plan import entrenamiento_util
+
+    return entrenamiento_util(youth_training_plan(principal, secundaria, cola, cola), cola, cola)
+
+
+def test_el_util_solo_cuenta_lo_que_aun_puede_subir() -> None:
+    """La función objetivo: un chico que ya terminó el principal no suma la
+    ración del principal, aunque la reciba."""
+    from app.domain.engines.youth_training_plan import entrenamiento_util
+
+    cola = [_nota_de("Sube", techo=7, nivel=None, dias=1800, prioridad=3)]
+    plan = youth_training_plan("passing", "defending", cola, [], plazas=1)
+    assert entrenamiento_util(plan, cola, []) == 100
+    assert entrenamiento_util(plan, cola, [], tope_principal={"Sube"}) == 0
+
+
+def test_con_muchos_que_aprovechan_las_dos_gana_pases_de_defensas() -> None:
+    """El caso del usuario: con diez chicos que aprovechan Pases y Defensa,
+    «Pases (defensas y centro)» + «Defensa (todo)» comparte diez plazas y da
+    más que Pases normal, que sólo comparte cinco."""
+    from app.domain.engines.youth_training_plan import elegir_formas
+
+    cola = [
+        _nota_de(f"Chico {i}", techo=8, nivel=None, dias=1700 + i, prioridad=1) for i in range(12)
+    ]
+    elegida = elegir_formas("passing", "defending", lambda vp, vs: _util(vp, vs, cola))
+    assert elegida == ("passing_defenders", "defending_wide")
+
+
+def test_a_igualdad_se_queda_la_forma_de_siempre() -> None:
+    """Si nada da más, se queda lo de antes: el principal normal y el
+    secundario que más solapa con él."""
+    from app.domain.engines.youth_training_plan import elegir_formas, mejor_variante
+
+    elegida = elegir_formas("passing", "defending", lambda vp, vs: 0.0)
+    assert elegida == ("passing", mejor_variante("passing", "defending"))
