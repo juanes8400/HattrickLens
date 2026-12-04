@@ -2143,5 +2143,16 @@
   "sin revelar": "non rivelato",
   "≤4/máx": "≤4/max",
   "par   = (techo en el principal, techo en el secundario)\ntecho = 8 · 7 · 6 · ? · 5 · ≤4\nplaza = lo que da de cada entrenamiento: completo, parcial o nada\n\npara cada paso, del 1 al 324:\n    los chicos de ese par que sigan sin plaza,\n    el menor primero, ocupan las plazas libres de ese tipo": "coppia = (tetto nella principale, tetto nella secondaria)\ntetto  = 8 · 7 · 6 · ? · 5 · ≤4\nposto  = quello che dà di ciascun allenamento: completo, parziale o niente\n\nper ogni passo, da 1 a 324:\n    i ragazzi di quella coppia ancora senza posto,\n    prima il più giovane, occupano i posti liberi di quel tipo",
-  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Tra due della stessa coppia decide l'età esatta: prima il più giovane."
+  "Entre dos del mismo par decide la edad exacta: primero el menor.": "Tra due della stessa coppia decide l'età esatta: prima il più giovane.",
+  "El once de cada pareja de formas": "La formazione per ogni coppia di forme",
+  "El cálculo «Reparto del once juvenil»": "Il calcolo «Ripartizione della formazione giovanile»",
+  "Qué forma de cada entrenamiento": "Quale forma di ogni allenamento",
+  "Entre las formas de las dos habilidades elegidas, por ejemplo Pases o Pases de defensas y centro del campo, cuál se sugiere.": "Tra le forme delle due abilità scelte, per esempio Passaggi o Passaggi lunghi, quale si suggerisce.",
+  "útil = suma, por cada chico del once:\n         ración del principal,  si ahí su techo no es ≤4\n       + ración del secundario, si ahí su techo no es ≤4\n\nse prueban todas las parejas de formas;\ngana la de más útil, y a igualdad la de siempre": "utile = somma, per ogni ragazzo della formazione:\n          razione del principale,  se lì il suo tetto non è ≤4\n        + razione del secondario,  se lì il suo tetto non è ≤4\n\nsi provano tutte le coppie di forme;\nvince quella più utile, e a parità quella di sempre",
+  "Con 4 chicos que aún suben Pases, Pases normal les da 100 a cada uno: 400.": "Con 4 ragazzi che possono ancora salire in Passaggi, Passaggi normale dà 100 a ciascuno: 400.",
+  "Pases de defensas y centro del campo comparte más plazas con Defensa, pero les da 80: 320.": "Passaggi lunghi condivide più posti con Difesa, ma dà loro 80: 320.",
+  "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "Se i posti in più vanno a ragazzi che non salgono più in Passaggi, non contano, e resta quello normale.",
+  "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "Non distingue far salire un 5 da far salire un 7: chi entra in ogni posto lo decide la tabella della ripartizione.",
+  "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "La razione del secondario è già ridotta: due terzi, o un terzo se si ripete lo stesso allenamento.",
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Con «Individuale», o quando si raddoppia la stessa abilità, non si provano forme."
 }

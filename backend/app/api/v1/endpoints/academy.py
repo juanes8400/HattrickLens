@@ -24,8 +24,9 @@ from app.domain.engines.youth_training_plan import (
     RITMO_INDIVIDUAL_DUDOSO,
     VARIANTES_POR_HABILIDAD,
     Asignacion,
+    elegir_formas,
+    entrenamiento_util,
     factor_secundario,
-    mejor_variante,
     youth_training_plan,
 )
 from app.domain.value_objects.formations import LINE_COUNTS
@@ -582,32 +583,58 @@ def _pareja_sugerida(
 
     principal, secundaria = veredicto.principal, veredicto.secundaria
 
-    # La FORMA del secundario. Tres casos:
+    def plan_con(codigo_p: str, codigo_s: str) -> Any:
+        return youth_training_plan(
+            codigo_p,
+            codigo_s,
+            _cola_para(codigo_p, por_skill.get(principal), rows),
+            _cola_para(codigo_s, por_skill.get(secundaria), rows),
+            tope_principal=_topes(por_skill.get(principal)),
+            tope_secundaria=_topes(por_skill.get(secundaria)),
+            cantera=_toda_la_cantera(rows),
+            sin_revelar=_sin_revelar_cuales(rows),
+        )
+
+    # LAS FORMAS. Tres casos:
     #  - doblar: la OTRA forma de la misma habilidad, nunca el mismo codigo.
     #    Es lo que estira el alcance de cuatro sillas a siete.
     #  - Individual: no tiene variantes.
-    #  - lo demas: la variante que mas solapa con el principal.
+    #  - lo demas: TODAS las formas de las dos habilidades, y gana la que más
+    #    entrenamiento útil da (2026-12-03, pedido del usuario: hasta hoy el
+    #    principal iba siempre en su forma normal y sólo se buscaba la del
+    #    secundario, así que «Pases (defensas y centro del campo completo)»
+    #    con «Defensa (porteros, defensas y centro del campo completo)» no se
+    #    probaba nunca). A igualdad, la de siempre: principal normal y el
+    #    secundario que más solapa.
     if veredicto.camino == m8.DOBLAR:
-        codigo_sec = _otra_forma(principal)
+        codigo_principal, codigo_sec = principal, _otra_forma(principal)
+        plan = plan_con(codigo_principal, codigo_sec)
     elif secundaria != m8.INDIVIDUAL and principal != m8.INDIVIDUAL:
-        codigo_sec = mejor_variante(principal, secundaria)
-    else:
-        codigo_sec = secundaria
-    variante = ENTRENAMIENTOS.get(codigo_sec)
 
-    plan = youth_training_plan(
-        principal,
-        codigo_sec,
-        _cola_para(principal, por_skill.get(principal), rows),
-        _cola_para(codigo_sec, por_skill.get(secundaria), rows),
-        tope_principal=_topes(por_skill.get(principal)),
-        tope_secundaria=_topes(por_skill.get(secundaria)),
-        cantera=_toda_la_cantera(rows),
-        sin_revelar=_sin_revelar_cuales(rows),
-    )
+        def util_de(vp: str, vs: str) -> float:
+            return entrenamiento_util(
+                plan_con(vp, vs),
+                _cola_para(vp, por_skill.get(principal), rows),
+                _cola_para(vs, por_skill.get(secundaria), rows),
+                tope_principal=_topes(por_skill.get(principal)),
+                tope_secundaria=_topes(por_skill.get(secundaria)),
+            )
+
+        codigo_principal, codigo_sec = elegir_formas(principal, secundaria, util_de)
+        plan = plan_con(codigo_principal, codigo_sec)
+    else:
+        codigo_principal, codigo_sec = principal, secundaria
+        plan = plan_con(codigo_principal, codigo_sec)
+    variante = ENTRENAMIENTOS.get(codigo_sec)
+    forma_principal = ENTRENAMIENTOS.get(codigo_principal)
+
     return {
-        "main": principal,
-        "mainLabel": etiqueta(principal),
+        "main": codigo_principal,
+        "mainLabel": (
+            forma_principal.label
+            if forma_principal is not None and codigo_principal != principal
+            else etiqueta(principal)
+        ),
         "secondary": codigo_sec,
         "secondaryLabel": variante.label if variante else etiqueta(secundaria),
         "secondarySkill": "" if secundaria == m8.INDIVIDUAL else secundaria,
