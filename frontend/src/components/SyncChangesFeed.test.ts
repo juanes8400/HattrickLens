@@ -9,7 +9,7 @@
  * la UI mostró "TSI 202" para un jugador de 202 mil.
  */
 import { describe, expect, it } from "vitest";
-import { parseNumericDelta } from "./SyncChangesFeed";
+import { numericFromDetail, parseNumericDelta } from "./SyncChangesFeed";
 
 describe("parseNumericDelta · separador de miles", () => {
   it("lee el formato de la app (punto de miles), que fue el que rompió", () => {
@@ -92,5 +92,23 @@ describe("parseNumericDelta · formas de frase", () => {
     expect(parseNumericDelta("se unió a la plantilla")).toBeNull();
     expect(parseNumericDelta("puesto en mercado")).toBeNull();
     expect(parseNumericDelta("")).toBeNull();
+  });
+});
+
+describe("el tipo de entrenamiento no es una cantidad", () => {
+  it("no se pinta como número aunque la fila vieja lo traiga como «count»", () => {
+    // Captura del usuario, 2026-12-04: «Tipo 10 +5». 10 y 5 son los códigos
+    // de Hattrick de Pases (defensas y centrocampistas) y Lateral.
+    expect(
+      numericFromDetail({
+        metric: "training_type",
+        label: "Tipo",
+        before: 10,
+        after: 5,
+        kind: "count",
+        beforeLabel: "Pases (defensas y centrocampistas)",
+        afterLabel: "Lateral",
+      }),
+    ).toBeNull();
   });
 });
