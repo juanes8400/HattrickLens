@@ -717,14 +717,12 @@ function StandingsTable({ data }: { data: League }) {
       header: "GF",
       align: "right",
       value: (r) => r.goalsFor,
-      optional: true,
     },
     {
       key: "ga",
       header: "GC",
       align: "right",
       value: (r) => r.goalsAgainst,
-      optional: true,
     },
     {
       key: "gd",
@@ -767,7 +765,6 @@ function StandingsTable({ data }: { data: League }) {
         rowKey={(r) => r.htTeamId}
         initialSort="position"
         initialDescending={false}
-        csvName={`clasificacion-${mode}`}
         filterPlaceholder={tx("Filtrar equipos…")}
       />
     </div>
@@ -1362,7 +1359,6 @@ function OutlookTable({ data }: { data: League }) {
         rowKey={(r) => r.htTeamId}
         initialSort="now"
         initialDescending={false}
-        csvName="pronostico"
         filterPlaceholder={tx("Filtrar equipos…")}
       />
     </>
@@ -1471,7 +1467,6 @@ function LeagueTsiComparison() {
       key: "topPlayerLastPosition",
       header: tx("Última posición"),
       align: "left",
-      optional: true,
       value: (r) => r.topPlayerLastPosition ?? "",
       render: (r) =>
         r.topPlayerLastPosition ? (
@@ -1484,7 +1479,6 @@ function LeagueTsiComparison() {
       key: "avgForm",
       header: tx("Forma"),
       align: "right",
-      optional: true,
       value: (r) => r.avgForm ?? -1,
       render: (r) =>
         r.avgForm != null ? (
@@ -1497,7 +1491,6 @@ function LeagueTsiComparison() {
       key: "avgStamina",
       header: tx("Resistencia"),
       align: "right",
-      optional: true,
       value: (r) => r.avgStamina ?? -1,
       render: (r) =>
         r.avgStamina != null ? (
@@ -1543,7 +1536,6 @@ function LeagueTsiComparison() {
           columns={columns}
           rowKey={(r) => r.teamHtId}
           initialSort="totalTsi"
-          csvName="comparativa-rivales"
         />
         <p className="prosa border-t border-[var(--border)] px-4 py-3 text-xs text-[var(--muted)]">
           {tx(

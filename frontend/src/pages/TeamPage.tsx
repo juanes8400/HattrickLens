@@ -136,9 +136,8 @@ const ORDEN_RENTABILIDAD = ["estrellas", "gangas", "caros", "economicos"];
 const ORDEN_ETAPA = ETAPAS_DE_CARRERA.map((e) => e.clave as string);
 
 /** Una columna de clase (2026-11-18): la pastilla del grupo, el mismo nombre
- *  y color que la tarjeta «Sus clases» de la ficha. Nace `optional` para que
- *  en un móvil empiece oculta, como el resto de columnas que no son las
- *  esenciales. */
+ *  y color que la tarjeta «Sus clases» de la ficha. Desde el 2026-12-04 se ve
+ *  siempre, también en el móvil: ya no hay selector de columnas. */
 function columnaDeClase(
   key: string,
   header: string,
@@ -158,7 +157,6 @@ function columnaDeClase(
     key,
     header,
     align: "left",
-    optional: true,
     value: (p) => de(p)?.p?.grupo ?? "",
     sortValue: (p) => {
       const x = de(p);
@@ -216,9 +214,8 @@ export function TeamPage() {
     ? data.players.filter((p) => ids.has(p.htPlayerId))
     : data.players;
   // 2026-08-16, pedido explícito: aquí NINGUNA columna nace oculta. Es la tabla
-  // maestra de la plantilla y quien la abre quiere verlo todo; el selector
-  // "Columnas" sigue estando para quitar lo que estorbe. Por eso ninguna lleva
-  // `optional`, que en `DataTable` significa "oculta de salida".
+  // maestra de la plantilla y quien la abre quiere verlo todo. Desde el
+  // 2026-12-04 no hay selector «Columnas» en ninguna tabla: se ven todas.
   const columns: Column<SquadPlayer>[] = [
     {
       key: "name",
@@ -236,7 +233,6 @@ export function TeamPage() {
     },
     {
       key: "origin",
-      optional: true,
       header: t("jugadores.origen", "Origen"),
       align: "left",
       value: (player) => player.nativeLeagueName ?? String(player.countryId),
@@ -318,7 +314,6 @@ export function TeamPage() {
       ),
     {
       key: "lastMatch",
-      optional: true,
       header: t("jugadores.ultPartido", "Últ. partido"),
       align: "left",
       value: (player) => player.lastMatchRating ?? -1,
@@ -334,7 +329,6 @@ export function TeamPage() {
     },
     {
       key: "market",
-      optional: true,
       header: t("jugadores.mercado", "Mercado"),
       align: "left",
       value: (player) => Number(player.isTransferListed),
@@ -476,7 +470,6 @@ export function TeamPage() {
     },
     {
       key: "htms28",
-      optional: true,
       header: "HTMS28",
       value: (player) => player.htms28,
       render: (player) => (
@@ -485,7 +478,6 @@ export function TeamPage() {
     },
     {
       key: "salary",
-      optional: true,
       header: t("jugadores.salario", "Salario"),
       value: (player) => player.salary,
       render: (player) => (
@@ -494,7 +486,6 @@ export function TeamPage() {
     },
     {
       key: "purchase",
-      optional: true,
       header: t("jugadores.precioCompra", "Precio compra"),
       value: (player) => player.purchasePrice ?? -1,
       render: (player) =>
@@ -511,7 +502,6 @@ export function TeamPage() {
     // sola frontera entre la banda numérica y la de texto.
     {
       key: "leadership",
-      optional: true,
       header: t("club.liderazgo", "Liderazgo"),
       value: (player) => player.leadership,
       render: (player) => (
@@ -523,7 +513,6 @@ export function TeamPage() {
     },
     {
       key: "leagueGoals",
-      optional: true,
       header: t("jugadores.golesLiga", "G. liga"),
       value: (player) => player.leagueGoals,
       render: (player) => (
@@ -535,7 +524,6 @@ export function TeamPage() {
     },
     {
       key: "character",
-      optional: true,
       header: t("jugadores.caracter", "Carácter"),
       align: "left",
       value: (player) => player.agreeability,
@@ -548,7 +536,6 @@ export function TeamPage() {
     },
     {
       key: "aggressiveness",
-      optional: true,
       header: t("jugadores.agresividad", "Agresividad"),
       align: "left",
       value: (player) => player.aggressiveness,
@@ -561,7 +548,6 @@ export function TeamPage() {
     },
     {
       key: "honesty",
-      optional: true,
       header: t("jugadores.honestidad", "Honestidad"),
       align: "left",
       value: (player) => player.honesty,
@@ -574,7 +560,6 @@ export function TeamPage() {
     },
     {
       key: "trainer",
-      optional: true,
       header: t("entrenamiento.entrenador", "Entrenador"),
       align: "left",
       value: (player) => player.playerTrainerSkillLevel,
@@ -661,6 +646,7 @@ export function TeamPage() {
       )}
 
       <DataTable
+        conFiltro
         emptyMessage={t(
           "jugadores.vacia",
           "Sin jugadores en la plantilla. Sincroniza para traerlos.",
@@ -669,7 +655,6 @@ export function TeamPage() {
         columns={columns}
         rowKey={(player) => player.htPlayerId}
         initialSort="tsi"
-        csvName="jugadores"
         filterPlaceholder={t(
           "jugadores.filtrar",
           "Filtrar por jugador, posición o habilidad…",

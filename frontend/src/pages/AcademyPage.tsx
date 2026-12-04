@@ -2548,14 +2548,12 @@ function columnasDeCanteranos(
       key: "yaTiene",
       header: t("juveniles.yaTiene", "Ya tiene (HTMS28)"),
       align: "right",
-      optional: true,
       value: (p) => p.htms28Min,
     },
     {
       key: "porSaber",
       header: t("juveniles.porSaber", "Por saber (HTMS28)"),
       align: "right",
-      optional: true,
       // La horquilla: cuánto depende todavía del ojeador.
       value: (p) => p.htms28Max - p.htms28Min,
     },
@@ -2689,7 +2687,6 @@ function columnasDeCanteranos(
       key: "limite",
       header: t("juveniles.seVaEn", "Se va en"),
       align: "right",
-      optional: true,
       value: (p) => p.daysUntilDeadline,
       render: (p) => `${p.daysUntilDeadline} d`,
     },
@@ -2697,7 +2694,6 @@ function columnasDeCanteranos(
       key: "minutos",
       header: t("jugadores.ultPartido", "Últ. partido"),
       align: "right",
-      optional: true,
       value: (p) => p.minutesLastMatch,
       render: (p) =>
         p.minutesLastMatch > 0
@@ -2708,14 +2704,12 @@ function columnasDeCanteranos(
       key: "margen",
       header: t("juveniles.margen", "Margen por ganar"),
       align: "right",
-      optional: true,
       value: (p) => margenPorGanar(p),
     },
     {
       key: "consejo",
       header: t("juveniles.consejo", "Consejo"),
       align: "left",
-      optional: true,
       value: (p) => p.promoteAdvice,
       // La única columna que es una frase. Se le pone tope para que no
       // estire la tabla ella sola; el texto completo queda en el title.
@@ -3129,7 +3123,6 @@ function SkillDetail({ data }: { data: Academy }) {
         // aquí: en qué se puede convertir, de mayor a menor.
         initialSort="puedeLlegar"
         filterPlaceholder={t("juveniles.buscarNombre", "Buscar por nombre…")}
-        csvName="canteranos"
         emptyMessage={t(
           "juveniles.ningunoFiltro",
           "Ningún canterano cumple ese filtro.",
@@ -4047,7 +4040,6 @@ function GraduatesTable({ data }: { data: Academy }) {
       header: "TSI",
       align: "right",
       value: (r) => r.currentTsi ?? 0,
-      optional: true,
     },
   ];
   return (
@@ -4060,7 +4052,6 @@ function GraduatesTable({ data }: { data: Academy }) {
         rows={filas}
         columns={columns}
         rowKey={(r) => r.name}
-        csvName="canteranos"
         filterPlaceholder={t("tabla.filtrar", "Filtrar…")}
       />
     </>

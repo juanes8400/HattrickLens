@@ -253,7 +253,6 @@ export function RivalPickerPage() {
       raw: true,
       align: "right",
       value: (r) => r.htTeamId,
-      optional: true,
     },
   ];
 

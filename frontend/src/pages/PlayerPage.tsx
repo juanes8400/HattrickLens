@@ -799,7 +799,6 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                 columns={positionColumns}
                 rowKey={(r) => r.position}
                 initialSort="rating"
-                csvName={`${data.name}-posiciones`}
                 emptyMessage={tx("Sin datos de posición.")}
               />
             </Panel>

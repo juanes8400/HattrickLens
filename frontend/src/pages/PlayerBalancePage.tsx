@@ -775,11 +775,9 @@ function TablaDeLaPlantilla({
               columns={columnas}
               rowKey={(f) => f.id}
               initialSort="saldo"
-              csvName="plantilla-precio"
               emptyMessage={tx(
                 "Sin jugadores comprados o ascendidos en la plantilla de hoy.",
               )}
-              sinFiltro
             />
           </div>
         </>
@@ -4075,6 +4073,7 @@ function BalanceTable({
   return (
     <>
       <DataTable
+        conFiltro
         emptyMessage={tx("Ninguna venta registrada todavía.")}
         rows={data}
         columns={columns}
@@ -4082,7 +4081,6 @@ function BalanceTable({
         // dos filas y compartirian identificador.
         rowKey={(r) => r.stintId ?? r.htPlayerId}
         initialSort="soldAt"
-        csvName="saldo-por-jugador"
         filterPlaceholder={tx("Filtrar jugadores…")}
         sinPartir
       />

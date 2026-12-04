@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { number } from "../hooks/useFormat";
@@ -6,14 +6,21 @@ import { nombreLargo } from "../utils/abreviaturas";
 
 /**
  * Table component meeting the UI_GUIDELINES.md requirements:
- * sorting, filtering, sticky headers, column selector, CSV export and
- * keyboard navigation.
+ * sorting, optional filtering, sticky headers and keyboard navigation.
+ *
+ * SIN «COLUMNAS» NI «CSV» (2026-12-04, pedido del usuario: «quitar
+ * "Columnas" y "CSV" de todas partes»). Todas las columnas se ven siempre,
+ * también en el teléfono, donde la tabla se desplaza de lado con la primera
+ * columna fija: el selector era la única forma de llegar en el móvil a las
+ * que arrancaban escondidas, así que al quitarlo se enseñan todas. Y el
+ * filtro sólo donde se pide (`conFiltro`): Jugadores, Puestos y el saldo por
+ * jugador de Transferencias.
  */
 export interface Column<T> {
   key: string;
   header: string;
   align?: "left" | "right";
-  /** Value used for sorting, filtering and CSV export. */
+  /** Value used for sorting and filtering. */
   value: (row: T) => string | number;
   /** Con qué se ordena, cuando no es lo mismo que se enseña y se exporta.
    *  2026-09-14, pedido del usuario: «Mejor TSI (jugador)» enseña el nombre
@@ -21,8 +28,6 @@ export interface Column<T> {
   sortValue?: (row: T) => string | number;
   /** Optional rich rendering. Falls back to `value`. */
   render?: (row: T) => React.ReactNode;
-  /** Hidden by default but offered in the column selector. */
-  optional?: boolean;
   /** La columna guarda un IDENTIFICADOR, no una cantidad: se pinta tal cual.
    *
    *  Sin `render`, una celda numérica entera se formatea con separador de
@@ -55,16 +60,6 @@ const FIJA = `${FIJA_BASE} max-sm:z-[1] max-sm:bg-[var(--surface)]`;
 const FIJA_RESALTADA = `${FIJA_BASE} max-sm:z-[1] max-sm:[background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--surface)]`;
 const FIJA_CABECERA = `${FIJA_BASE} max-sm:z-[2] max-sm:bg-[var(--surface-2)]`;
 
-/** Se exige un ancho POSITIVO antes de concluir que la pantalla es estrecha.
- *  Un cero no es un móvil: es "todavía no se sabe" -- pasa con la pestaña
- *  oculta, en una captura de miniatura o al pintar en el servidor -- y
- *  tomarlo por móvil escondía doce columnas en un escritorio. Ante la duda se
- *  enseñan todas, que es lo que pidió el usuario. */
-function pantallaEstrecha(): boolean {
-  const ancho = typeof window === "undefined" ? 0 : window.innerWidth;
-  return ancho > 0 && ancho < 768;
-}
-
 /** Lo que se pinta en una celda que no trae `render` propio.
  *
  *  Sólo se tocan los enteros: un decimal formateado se redondearía, y `value`
@@ -87,9 +82,10 @@ interface Props<T> {
    * contrario: 1º arriba, no 8º. */
   initialDescending?: boolean;
   filterPlaceholder?: string;
-  /** Sin la caja de buscar. Para una tabla corta y ya ordenada --el comparador
-   *  enseña seis filas-- donde filtrar no ahorra nada y el hueco pesa. */
-  sinFiltro?: boolean;
+  /** Con la caja de buscar y el recuento «n de total» (2026-12-04: sólo
+   *  Jugadores, Puestos y el saldo por jugador de Transferencias). Sin ella
+   *  no se pinta la barra: el recuento sólo dice algo cuando se filtra. */
+  conFiltro?: boolean;
   /** Una fila de REFERENCIA, clavada arriba y sombreada.
    *
    *  No se ordena, no se filtra y no entra en el recuento: no es un dato de
@@ -97,21 +93,6 @@ interface Props<T> {
    *  transferencias pone ahí tu propio jugador, para no tener que buscarlo
    *  entre las ventas para compararlo (2026-10-09). */
   filaFijada?: T | null;
-  /** Sin los botones «Columnas» y «CSV» (2026-11-08, pedido del usuario para
-   *  el comparador y su tabla de stand-by).
-   *
-   *  Son útiles en una tabla de exploración --Jugadores, Partidos-- donde uno
-   *  esconde columnas y se lleva los datos. En el comparador no: las columnas
-   *  las eligió él una por una y en el orden que dictó, así que un selector
-   *  que las apague invita a deshacer esa decisión, y la descarga exportaba
-   *  los valores de ORDENACIÓN en vez de lo que se lee --el peso como 100 en
-   *  vez de «clavado», la edad como 2289 en vez de «20;49»-- que es un
-   *  fichero que miente.
-   *
-   *  Se apaga por tabla y no para todas: el resto de la aplicación las sigue
-   *  teniendo, que es lo que él pidió. */
-  sinHerramientas?: boolean;
-  csvName?: string;
   /** Qué poner cuando no hay ni una fila. OBLIGATORIO a propósito.
    *
    *  Era opcional con «Sin datos todavía.» de reserva, y 14 de 23 tablas se
@@ -140,10 +121,8 @@ export function DataTable<T>({
   initialSort,
   initialDescending = true,
   filterPlaceholder: placeholderPedido,
-  sinFiltro = false,
+  conFiltro = false,
   filaFijada = null,
-  sinHerramientas = false,
-  csvName = "export",
   emptyMessage,
   selectedRowKey,
   onRowClick,
@@ -154,65 +133,6 @@ export function DataTable<T>({
   const [sortKey, setSortKey] = useState(initialSort ?? columns[0]?.key);
   const [descending, setDescending] = useState(initialDescending);
   const [filter, setFilter] = useState("");
-  // Todas las columnas visibles de entrada (2026-09-01, pedido del usuario:
-  // «que todas las tablas tengan como default en columnas: Todas»). Antes,
-  // las marcadas `optional` nacían ocultas, y en varias tablas eso dejaba
-  // fuera justo lo que se había ido añadiendo: había que abrir «Columnas» y
-  // saber que faltaba algo para llegar a ello.
-  //
-  // MENOS EN UNA PANTALLA ESTRECHA (2026-09-02). Ahí «todas» se paga en
-  // desplazamiento lateral: en Jugadores son 29 columnas y 2.589px, siete
-  // arrastres para llegar al final, y la tabla deja de servir para mirar algo
-  // rápido. En móvil se arranca con las esenciales y el selector sigue
-  // estando para pedir el resto -- que es justo lo contrario de esconder algo
-  // sin decirlo.
-  //
-  // Se decide UNA VEZ, al montar: una tabla que se reordena sola al girar el
-  // teléfono sorprende más de lo que ayuda.
-  const [hidden, setHidden] = useState<Set<string>>(() =>
-    pantallaEstrecha()
-      ? new Set(columns.filter((c) => c.optional).map((c) => c.key))
-      : new Set(),
-  );
-  // LAS COLUMNAS QUE LLEGAN DESPUÉS (2026-11-18). Las de las clasificaciones
-  // propias del usuario aparecen cuando responde su petición, con la tabla
-  // ya montada: sin esto se saltaban la regla de arriba y en un móvil salían
-  // siempre. Se les aplica la misma regla, una vez, al aparecer.
-  const conocidas = useRef(new Set(columns.map((c) => c.key)));
-  const claves = columns.map((c) => c.key).join("|");
-  useEffect(() => {
-    const nuevas = columns.filter((c) => !conocidas.current.has(c.key));
-    if (nuevas.length === 0) return;
-    for (const c of nuevas) conocidas.current.add(c.key);
-    const ocultar = nuevas.filter((c) => c.optional).map((c) => c.key);
-    if (pantallaEstrecha() && ocultar.length > 0)
-      setHidden((h) => new Set([...h, ...ocultar]));
-    // `columns` es otra lista en cada render; lo que cuenta son sus claves.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [claves]);
-  const [showPicker, setShowPicker] = useState(false);
-
-  // El selector de columnas sólo se cerraba volviendo a pulsar «Columnas»:
-  // ni Escape ni pinchar fuera lo cerraban, que es lo que todo el mundo
-  // intenta primero con un desplegable (2026-08-31).
-  useEffect(() => {
-    if (!showPicker) return;
-    const alPulsar = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setShowPicker(false);
-    };
-    const alPinchar = (e: MouseEvent) => {
-      // `data-picker` marca lo que pertenece al desplegable --el botón que lo
-      // abre y el panel--, que están en ramas distintas del árbol.
-      const dentro = (e.target as Element | null)?.closest?.("[data-picker]");
-      if (!dentro) setShowPicker(false);
-    };
-    document.addEventListener("keydown", alPulsar);
-    document.addEventListener("mousedown", alPinchar);
-    return () => {
-      document.removeEventListener("keydown", alPulsar);
-      document.removeEventListener("mousedown", alPinchar);
-    };
-  }, [showPicker]);
   const [focused, setFocused] = useState(0);
   // EL CURSOR SOLO SE PINTA CUANDO HAY TECLADO (2026-10-09). `focused`
   // arranca en 0 y la fila 0 salia sombreada SIEMPRE, en todas las tablas de
@@ -222,7 +142,7 @@ export function DataTable<T>({
   // Con dos sombreados iguales no se sabe cual significa que.
   const [conFoco, setConFoco] = useState(false);
 
-  const visible = columns.filter((c) => !hidden.has(c.key));
+  const visible = columns;
 
   const processed = useMemo(() => {
     const needle = filter.trim().toLowerCase();
@@ -257,31 +177,6 @@ export function DataTable<T>({
     }
   }
 
-  function exportCsv() {
-    const header = visible.map((c) => c.header).join(",");
-    const body = processed
-      .map((r) =>
-        visible
-          .map((c) => {
-            const v = String(c.value(r));
-            return v.includes(",") || v.includes('"')
-              ? `"${v.replace(/"/g, '""')}"`
-              : v;
-          })
-          .join(","),
-      )
-      .join("\n");
-    const blob = new Blob([`${header}\n${body}`], {
-      type: "text/csv;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `${csvName}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
   function onKeyDown(e: React.KeyboardEvent<HTMLTableSectionElement>) {
     if (e.key === "ArrowDown") {
       e.preventDefault();
@@ -302,8 +197,8 @@ export function DataTable<T>({
     // desbordamiento de Partidos en móvil --medido: sigue en 110 px-- pero es
     // correcto y quita una de las causas posibles (2026-08-31).
     <div className="min-w-0 rounded-lg border border-[var(--border)] bg-[var(--surface)]">
-      <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-[var(--border)] p-3">
-        {!sinFiltro && (
+      {conFiltro && (
+        <div className="flex min-w-0 flex-wrap items-center gap-2 border-b border-[var(--border)] p-3">
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
@@ -311,64 +206,12 @@ export function DataTable<T>({
             aria-label={filterPlaceholder}
             className="w-full min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-sm sm:w-auto sm:min-w-48"
           />
-        )}
-        <span className="mr-auto text-xs text-[var(--muted)]">
-          {t("comun.nDeTotal", "{{n}} de {{total}}", {
-            n: processed.length,
-            total: rows.length,
-          })}
-        </span>
-        {!sinHerramientas && (
-          <>
-            <button
-              data-picker=""
-              onClick={() => setShowPicker((s) => !s)}
-              className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm"
-              aria-expanded={showPicker}
-            >
-              {t("tabla.columnas", "Columnas")}
-            </button>
-            <button
-              onClick={exportCsv}
-              className="rounded-md border border-[var(--border)] px-3 py-1.5 text-sm"
-            >
-              CSV
-            </button>
-          </>
-        )}
-      </div>
-
-      {showPicker && (
-        <div
-          data-picker=""
-          className="flex flex-wrap gap-3 border-b border-[var(--border)] bg-[var(--surface-2)] p-3"
-        >
-          {columns.map((c) => (
-            <label key={c.key} className="flex items-center gap-1.5 text-sm">
-              <input
-                type="checkbox"
-                checked={!hidden.has(c.key)}
-                onChange={() =>
-                  setHidden((h) => {
-                    const next = new Set(h);
-                    if (next.has(c.key)) {
-                      next.delete(c.key);
-                    } else {
-                      next.add(c.key);
-                    }
-                    return next;
-                  })
-                }
-              />
-              {c.header}
-              {nombreLargo(c.header) && (
-                <span className="text-[var(--muted)]">
-                  {" "}
-                  · {nombreLargo(c.header)}
-                </span>
-              )}
-            </label>
-          ))}
+          <span className="mr-auto text-xs text-[var(--muted)]">
+            {t("comun.nDeTotal", "{{n}} de {{total}}", {
+              n: processed.length,
+              total: rows.length,
+            })}
+          </span>
         </div>
       )}
 
