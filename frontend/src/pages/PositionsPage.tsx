@@ -258,7 +258,6 @@ export function PositionsPage() {
       key: "tsi",
       header: "TSI",
       value: (player) => player.tsi,
-      optional: true,
     },
   ];
 
@@ -337,12 +336,12 @@ export function PositionsPage() {
         </label>
       )}
       <DataTable
+        conFiltro
         emptyMessage={t("posiciones.vacia", "Sin jugadores en la plantilla.")}
         rows={visibles}
         columns={columns}
         rowKey={(player) => player.htPlayerId}
         initialSort="roleRating"
-        csvName={`posiciones-${activeOrder.key}`}
         filterPlaceholder={t(
           "posiciones.filtrar",
           "Filtrar jugador o habilidad…",

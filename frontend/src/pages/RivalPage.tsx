@@ -661,7 +661,6 @@ export function RivalPage() {
             columns={rosterColumns}
             rowKey={(r) => r.name}
             initialSort="tsi"
-            csvName={`${rivalLabel}-jugadores`}
             emptyMessage={tx("Sin jugadores identificados.")}
           />
         )}

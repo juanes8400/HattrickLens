@@ -1046,7 +1046,6 @@ function HistoryTable({ data }: { data: Cup }) {
       rows={data.history}
       columns={columns}
       rowKey={(row) => row.htMatchId}
-      csvName="copa"
       filterPlaceholder={tx("Filtrar por rival…")}
     />
   );

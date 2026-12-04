@@ -360,7 +360,6 @@ function ResumenPanel({ data }: { data: Matches }) {
           rows={data.homeAway}
           columns={homeAwayColumns}
           rowKey={(r) => r.scope}
-          csvName="local-visitante"
           initialSort="label"
           initialDescending={false}
           filterPlaceholder={tx("Filtrar…")}
@@ -387,7 +386,6 @@ function ResumenPanel({ data }: { data: Matches }) {
             rows={data.bestRatings}
             columns={bestColumns}
             rowKey={(r) => r.metric}
-            csvName="mejores-calificaciones"
             initialSort="value"
             filterPlaceholder={tx("Filtrar…")}
           />
@@ -637,7 +635,6 @@ function MatchTable({
       rows={data.matches}
       columns={columns}
       rowKey={(r) => r.htMatchId}
-      csvName="partidos"
       filterPlaceholder={tx("Filtrar por rival…")}
     />
   );

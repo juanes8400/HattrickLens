@@ -927,7 +927,6 @@ function PanelDeSubidasConfirmadas({ datos }: { datos: PlayerTrainingLevels }) {
           rowKey={(r) => r.seasonWeek}
           initialSort="seasonWeek"
           initialDescending={false}
-          csvName="entrenamiento-mejoras"
         />
       )}
     </>
@@ -957,7 +956,6 @@ function PanelDePrevision({ datos }: { datos: PlayerTrainingLevels }) {
         rowKey={(r) => r.level}
         initialSort="level"
         initialDescending={false}
-        csvName="entrenamiento-prevision"
       />
     </ProjectionPanel>
   );
@@ -1637,7 +1635,6 @@ export function TrainingPage() {
                 columns={squadColumns()}
                 rowKey={(r) => r.htPlayerId}
                 initialSort="progress"
-                csvName="entrenamiento-plantilla"
                 selectedRowKey={selectedPlayerId}
                 onRowClick={(r) => setSelectedPlayerId(r.htPlayerId)}
                 emptyMessage={t(
@@ -1669,7 +1666,6 @@ export function TrainingPage() {
                   columns={weeklyLogColumns()}
                   rowKey={(r) => r.date}
                   initialSort="date"
-                  csvName="entrenamiento-historial-semanal"
                 />
               </Panel>
             )}
@@ -1805,7 +1801,6 @@ export function TrainingPage() {
                     columns={experienceColumns()}
                     rowKey={(r) => r.htPlayerId}
                     initialSort="progress"
-                    csvName="entrenamiento-experiencia"
                     emptyMessage={t(
                       "entrenamiento.sinExperiencia",
                       "Sin jugadores para calcular experiencia.",
@@ -1836,7 +1831,6 @@ export function TrainingPage() {
                     columns={loyaltyColumns()}
                     rowKey={(r) => r.htPlayerId}
                     initialSort="progress"
-                    csvName="entrenamiento-fidelidad"
                     emptyMessage={t(
                       "entrenamiento.sinFidelidad",
                       "Sin jugadores para calcular fidelidad.",
@@ -1885,7 +1879,6 @@ export function TrainingPage() {
                     columns={staminaColumns()}
                     rowKey={(r) => r.htPlayerId}
                     initialSort="level"
-                    csvName="entrenamiento-resistencia"
                     emptyMessage={t(
                       "entrenamiento.sinResistencia",
                       "Sin jugadores para calcular resistencia.",

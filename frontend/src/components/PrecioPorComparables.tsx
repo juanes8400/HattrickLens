@@ -1136,10 +1136,7 @@ export function PrecioPorComparables({
             columns={columnasDe(datos.perfil, datos.moneda)}
             rowKey={(f) => f.htPlayerId}
             initialSort="peso"
-            csvName="comparables"
             emptyMessage={tx("Sin ventas de jugadores parecidos todavía.")}
-            sinFiltro
-            sinHerramientas
             filaFijada={datos.jugador}
           />
         </div>
@@ -1177,8 +1174,6 @@ export function PrecioPorComparables({
             initialSort="cierra"
             initialDescending={false}
             emptyMessage={tx("Nada esperando su precio ahora mismo.")}
-            sinFiltro
-            sinHerramientas
           />
         </div>
       )}
