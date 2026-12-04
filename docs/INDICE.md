@@ -58,7 +58,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1911 | 15851 | entrenamiento, jugadores, club | 11 | 48 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4138 | 25288 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 64 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1207 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4063 | 16864 | academy | 13 | 32 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4068 | 16869 | academy | 13 | 32 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 748 | 9388 | matches, partidos | 5 | 25 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1770 | 19687 | league | 13 | 79 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1104 | 16846 | cup | 16 | 86 |
@@ -683,7 +683,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/academy`
 
-- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4063 líneas)
+- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4068 líneas)
 - **Componentes y hooks suyos (21):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)

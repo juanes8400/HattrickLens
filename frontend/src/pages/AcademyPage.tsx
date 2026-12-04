@@ -1329,17 +1329,22 @@ function WhoToTrain({ data }: { data: Academy }) {
         </select>
       </label>
 
+      {/* EN EL MÓVIL LA FILA SE PARTE EN DOS (2026-12-03, captura del
+          usuario). El nivel de la derecha mide unos 240 px fijos y en un
+          teléfono no dejaba sitio: el nombre se encogía hasta desaparecer y la
+          pastilla del peldaño se montaba sobre la palabra del nivel. Ahora,
+          si no caben, el nivel baja a una segunda línea, a la derecha. */}
       <ul className="divide-y divide-[var(--border)]">
         {chosen.players.map((p, i) => (
           <li
             key={p.name}
-            className="flex items-center justify-between gap-3 px-4 py-2 text-sm"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 text-sm"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-[min(100%,14rem)] flex-1 items-center gap-2">
               <span className="w-5 shrink-0 text-right text-xs tabular-nums text-[var(--muted)]">
                 {i + 1}
               </span>
-              <span className="truncate">{p.name}</span>
+              <span className="min-w-0 truncate">{p.name}</span>
               <span
                 className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-sm text-[var(--text)]"
                 title={t("juveniles.peldanoDe", "Peldaño {{n}} de 9", {
@@ -1360,7 +1365,7 @@ function WhoToTrain({ data }: { data: Academy }) {
                 </span>
               )}
             </span>
-            <span className="shrink-0">
+            <span className="ml-auto shrink-0">
               {/* La misma pieza que en Techos y en la plantilla: una sola
                   forma de pintar un nivel en toda la pantalla. */}
               <NivelDeHabilidad
@@ -1377,11 +1382,11 @@ function WhoToTrain({ data }: { data: Academy }) {
         {chosen.atMax.map((p) => (
           <li
             key={p.name}
-            className="flex items-center justify-between gap-3 px-4 py-2 text-sm opacity-60"
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-2 text-sm opacity-60"
           >
-            <span className="flex min-w-0 items-center gap-2">
+            <span className="flex min-w-[min(100%,14rem)] flex-1 items-center gap-2">
               <span className="w-5 shrink-0" />
-              <span className="truncate">{p.name}</span>
+              <span className="min-w-0 truncate">{p.name}</span>
               {/* La misma etiqueta que llevan los de la cola, para que la fila
                   mida lo mismo y la lista no dé un salto al llegar aquí. */}
               <span className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-sm text-[var(--text)]">
@@ -1396,7 +1401,7 @@ function WhoToTrain({ data }: { data: Academy }) {
                 </span>
               )}
             </span>
-            <span className="shrink-0">
+            <span className="ml-auto shrink-0">
               <NivelDeHabilidad
                 current={p.current}
                 maximum={p.maximum}
