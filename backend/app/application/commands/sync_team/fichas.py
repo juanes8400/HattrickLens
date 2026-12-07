@@ -102,6 +102,15 @@ class FichasMixin(BaseDeSync):
         if name and player.mother_club_team_name != name:
             player.mother_club_team_name = name
             changed = True
+        # EL NÚMERO DEL CLUB MADRE, TAMBIÉN AQUÍ (2026-12-07, reporte del
+        # usuario con Ireneo Rodríguez, recién ascendido). Es lo que decide si
+        # es canterano, y sólo lo escribía el relleno de fichas, que va por
+        # turnos: el chico salía «de Pulgas Arrechas» sin contar como canterano,
+        # y el simulador de venta decía que no se sabía cuándo llegó.
+        club_madre = payload.get("mother_club_team_id")
+        if player.mother_club_team_id is None and club_madre is not None:
+            player.mother_club_team_id = club_madre
+            changed = True
         league_name = payload.get("native_league_name", "")
         if league_name and player.native_league_name != league_name:
             player.native_league_name = league_name

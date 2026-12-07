@@ -872,6 +872,9 @@ def test_player_details_persists_last_match_and_mother_club() -> None:
             )
             assert player is not None
             assert player.mother_club_team_name == "Otro Equipo FC"
+            # Y su número, que es lo que decide si es canterano (2026-12-07:
+            # Ireneo Rodríguez, recién ascendido, tenía el nombre y no el número).
+            assert player.mother_club_team_id == 999999
 
             snap = await u.session.scalar(
                 select(m.PlayerSnapshot)
