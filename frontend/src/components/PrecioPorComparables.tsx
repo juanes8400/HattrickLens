@@ -217,7 +217,7 @@ function CriteriosDeHattrick({ datos }: { datos: PrecioComparable }) {
         {tx("Con qué filtros buscó Hattrick")}
         <Ayuda
           texto={tx(
-            "Los filtros que el propio juego usa en su Comparador de Transferencias para este jugador. No son nuestros: salen de sondear su pantalla y el motor los reproduce con un 98% de acierto fuera de muestra. Una venta sólo entra en la lista si los cumple o si es idéntica.",
+            "Los filtros que el propio juego usa en su Comparador de Transferencias para este jugador. Una venta sólo entra en la lista si los cumple o si es idéntica.",
           )}
         />
       </div>

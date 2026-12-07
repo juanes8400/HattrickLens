@@ -78,7 +78,7 @@
     "haceD": "{{n}} d ago"
   },
   "bienvenida": {
-    "errorServicio": "Couldn't reach the local service. Check that the backend is running.",
+    "errorServicio": "Couldn't reach Hattrick Lens. Try again in a moment.",
     "errorInicio": "Couldn't start the connection. Try again in a few seconds.",
     "recuperando": "Restoring your session…",
     "comprobando": "Checking whether you've already connected…",
@@ -148,7 +148,7 @@
     "reintentando": "Retrying…",
     "reintentar": "Retry",
     "sinDatosTitulo": "Nothing arrived here",
-    "sinDatos": "This screen asked for its data and got no answer. Usually the Hattrick Lens local connection is down.",
+    "sinDatos": "This screen asked for its data and got no answer. It's usually a passing glitch: try again.",
     "defensaCentral": "Central defenders",
     "medioCentral": "Inner midfielders",
     "enCasa": "at home",

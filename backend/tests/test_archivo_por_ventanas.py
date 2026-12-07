@@ -112,7 +112,7 @@ def test_si_hattrick_ignora_el_rango_no_se_sella() -> None:
             await u.commit()
 
         assert result.status == "partial"
-        assert any("ignoró el rango" in e for e in result.errors)
+        assert any("partidos de otras fechas" in e for e in result.errors)
         async with uow as u:
             team = await u.session.get(m.Team, team_id)
             assert team.matches_history_complete is False

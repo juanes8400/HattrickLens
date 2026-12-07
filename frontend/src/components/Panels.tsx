@@ -390,7 +390,7 @@ export function SinDatos() {
       <p className="prosa mt-1 text-sm text-[var(--muted)]">
         {t(
           "comun.sinDatos",
-          "La pantalla pidió sus datos y se quedó sin respuesta. Suele ser que la conexión local de Hattrick Lens no está en pie.",
+          "La pantalla pidió sus datos y se quedó sin respuesta. Suele ser un corte pasajero: vuelve a intentarlo.",
         )}
       </p>
       <button

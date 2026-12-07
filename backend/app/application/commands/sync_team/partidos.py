@@ -733,9 +733,11 @@ class PartidosMixin(BaseDeSync):
                 <= jugado
                 <= until + MATCH_ARCHIVE_RANGE_TOLERANCE
             ):
+                # Texto de pantalla (cartel de sincronización parcial): en
+                # lenguaje de usuario, sin rangos ni fechas técnicas (2026-12-07).
                 raise RuntimeError(
-                    f"Hattrick ignoró el rango {since:%Y-%m-%d} → {until:%Y-%m-%d} "
-                    f"(devolvió un partido del {jugado:%Y-%m-%d})"
+                    "Hattrick devolvió partidos de otras fechas; "
+                    "se vuelven a pedir en la próxima sincronización"
                 )
         if len(matches) < MATCH_ARCHIVE_RESPONSE_LIMIT or until - since <= MATCH_ARCHIVE_MIN_WINDOW:
             return matches

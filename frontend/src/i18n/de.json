@@ -78,7 +78,7 @@
     "haceD": "vor {{n}} T"
   },
   "bienvenida": {
-    "errorServicio": "Der lokale Dienst war nicht erreichbar. Prüf, ob das Backend läuft.",
+    "errorServicio": "Hattrick Lens war nicht erreichbar. Versuch es gleich noch einmal.",
     "errorInicio": "Die Verbindung konnte nicht gestartet werden. Versuch es in ein paar Sekunden noch einmal.",
     "recuperando": "Deine Sitzung wird wiederhergestellt…",
     "comprobando": "Wird geprüft, ob du schon verbunden bist…",
@@ -148,7 +148,7 @@
     "reintentando": "Neuer Versuch…",
     "reintentar": "Noch einmal versuchen",
     "sinDatosTitulo": "Hier kam nichts an",
-    "sinDatos": "Die Seite hat ihre Daten angefragt und keine Antwort bekommen. Meistens steht die lokale Verbindung von Hattrick Lens nicht.",
+    "sinDatos": "Die Seite hat ihre Daten angefragt und keine Antwort bekommen. Meistens ist das nur eine kurze Störung: versuch es noch einmal.",
     "defensaCentral": "Innenverteidiger",
     "medioCentral": "Zentraler Mittelfeldspieler",
     "enCasa": "zu Hause",

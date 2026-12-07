@@ -32,5 +32,5 @@ def decrypt_token(value: bytes) -> str:
         return _fernet().decrypt(value).decode()
     except InvalidToken as exc:
         raise TokenDecryptionError(
-            "no se pudo descifrar el token, TOKEN_ENCRYPTION_KEY no coincide con la que lo cifró"
+            "la conexión guardada con Hattrick ya no sirve: vuelve a conectar con Hattrick"
         ) from exc
