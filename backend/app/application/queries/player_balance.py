@@ -1487,11 +1487,17 @@ class PlayerBalanceQueryService:
                     listing_attempts=listing_attempts_by_player.get(p.id, []),
                     listing_cost=balance.listing_cost,
                     agent_pct=balance.agent_pct if balance.is_sold else None,
+                    # Un canterano no necesita fecha: su primera venta paga al
+                    # agente un porcentaje fijo (2026-12-07, reporte del
+                    # usuario: «se le debe dar tratamiento de canterano»).
+                    # Casi ninguno la tiene, y sin esto el simulador decía de
+                    # todos que no se sabía cuándo llegaron.
                     agent_pct_if_sold_now=(
                         None
-                        if balance.is_sold or purchased_at is None
+                        if balance.is_sold or (purchased_at is None and not is_academy)
                         else agent_pct_de_una_venta(
-                            purchased_at,
+                            # Al canterano no le cuenta: cualquier fecha vale.
+                            purchased_at or as_of,
                             as_of,
                             is_academy_graduate=is_academy,
                         )

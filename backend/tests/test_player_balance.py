@@ -2983,3 +2983,32 @@ def test_el_bonus_de_reventa_va_a_la_etapa_que_lo_genero() -> None:
     primera, segunda = asyncio.run(go())
     assert primera.resale_bonus_share == 0
     assert segunda.resale_bonus_share == 19200  # 192.000 en moneda base
+
+
+def test_el_canterano_de_la_plantilla_se_puede_simular_sin_fecha_de_llegada() -> None:
+    """Reporte del usuario, 2026-12-07 (Ireneo Rodríguez, recién ascendido):
+    el simulador de venta decía «no se sabe cuándo llegó». A un canterano no
+    le hace falta: su primera venta paga al agente un porcentaje fijo."""
+    from app.domain.engines.player_balance import ACADEMY_FIRST_SALE_PCT
+
+    async def go():
+        uow, team_id = await _setup_roster([111, 222])
+        async with uow as u:
+            team = await u.session.get(m.Team, team_id)
+            team.ht_team_id = 537758
+            canterano = await u.session.scalar(select(m.Player).where(m.Player.ht_player_id == 111))
+            canterano.mother_club_team_id = 537758  # sin fecha de llegada
+            comprado = await u.session.scalar(select(m.Player).where(m.Player.ht_player_id == 222))
+            comprado.mother_club_team_id = 999999  # sin fecha tampoco
+            await u.session.commit()
+        async with uow as u:
+            return await PlayerBalanceQueryService(u.session).get(team_id)
+
+    data = asyncio.run(go())
+    assert data is not None
+    canterano = next(r for r in data.players if r.ht_player_id == 111)
+    comprado = next(r for r in data.players if r.ht_player_id == 222)
+    assert canterano.is_academy_graduate is True
+    assert canterano.agent_pct_if_sold_now == ACADEMY_FIRST_SALE_PCT
+    # Al comprado sin fecha sí le falta: su comisión se cuenta por días.
+    assert comprado.agent_pct_if_sold_now is None
