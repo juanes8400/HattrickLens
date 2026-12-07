@@ -826,7 +826,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                   redFraction={trainedSkillRedFraction}
                   redPlacement="append"
                   tooltip={tx(
-                    "Se entrena semana a semana con la fórmula del Manual No Escrito (ver Motor). El rojo es el ritmo semanal esperado, solo aparece si jugó un partido esta semana.",
+                    "Se entrena semana a semana con la fórmula del Manual No Escrito (ver Transparencia). El rojo es el ritmo semanal esperado, solo aparece si jugó un partido esta semana.",
                   )}
                 />
                 <ProgressBar
@@ -848,7 +848,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                   redFraction={loyaltyRedFraction}
                   redPlacement="append"
                   tooltip={tx(
-                    "Sube solo con tiempo en el club, Hattrick no publica la fórmula. Se calibra por observación propia, transición por transición (ver Motor). El rojo son los días ya transcurridos hacia la siguiente subida, cuando ya hay calibración.",
+                    "Sube solo con tiempo en el club, Hattrick no publica la fórmula. Se calibra por observación propia, transición por transición (ver Transparencia). El rojo son los días ya transcurridos hacia la siguiente subida, cuando ya hay calibración.",
                   )}
                 />
                 <ProgressBar
@@ -869,7 +869,7 @@ function ActivePlayerDashboard({ data }: { data: ActivePlayerDetail }) {
                   redFraction={Math.abs(staminaDiff)}
                   redPlacement={staminaDiff < 0 ? "eat" : "append"}
                   tooltip={tx(
-                    "Sube o baja según el % real de entrenamiento dedicado a resistencia para tu edad (la tabla de referencia está en Motor). El rojo muestra si al ritmo actual se espera subir o bajar de nivel.",
+                    "Sube o baja según el % real de entrenamiento dedicado a resistencia para su edad (la tabla de referencia está en Transparencia). El rojo muestra si al ritmo actual se espera subir o bajar de nivel.",
                   )}
                 />
               </div>

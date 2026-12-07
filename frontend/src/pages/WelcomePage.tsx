@@ -25,7 +25,7 @@ function messageFor(error: unknown): string {
     if (error.status === 0 || error.status === 502) {
       return i18n.t(
         "bienvenida.errorServicio",
-        "No se pudo contactar el servicio local. Comprueba que el backend esté en marcha.",
+        "No se pudo contactar con Hattrick Lens. Vuelve a intentarlo en un momento.",
       );
     }
   }

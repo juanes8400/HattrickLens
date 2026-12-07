@@ -529,11 +529,6 @@ export function SyncChangesFeed({
           <h2 className="text-sm font-semibold">
             {tx("Qué cambió desde la última sincronización ·")} {changes.length}
           </h2>
-          <p className="mt-1 text-xs text-[var(--muted)]">
-            {tx(
-              "Sólo se muestran diferencias reales contra la lectura anterior.",
-            )}
-          </p>
         </div>
         <div className="flex items-center gap-2">
           {playerChanges.length > 0 && (

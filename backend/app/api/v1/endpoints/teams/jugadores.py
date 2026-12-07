@@ -62,8 +62,8 @@ async def set_manual_purchase_price(
     if player.purchase_price is not None:
         raise HTTPException(
             409,
-            "ya hay un precio de compra real (transfersteam/transfersplayer), "
-            "no se puede sobrescribir con uno manual",
+            "este jugador ya tiene el precio de compra que publica Hattrick, "
+            "no se puede cambiar por uno a mano",
         )
 
     player.purchase_price_manual = body.price

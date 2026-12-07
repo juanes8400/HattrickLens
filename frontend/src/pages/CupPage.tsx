@@ -323,16 +323,11 @@ export function CupPage() {
                         si me voy a Rivales»--, que resume los oficiales de
                         cada lado sin separar competiciones: ya no hay una
                         fuente peor que avisar. */}
-                        {/* El único aviso, y sólo cuando toca: Hattrick prevé
-                        siete ratings para unas órdenes enviadas y no prevé las
-                        acciones indirectas a balón parado. */}
-                        {data.prediction.indirectasPrestadas && (
-                          <p className="prosa text-xs leading-relaxed text-[var(--warning)]">
-                            {tx(
-                              "Hattrick no prevé las acciones indirectas a balón parado de una alineación enviada, así que esas dos van con tu promedio de lo ya jugado. Siete de los nueve duelos son la alineación que mandaste; dos son tu costumbre.",
-                            )}
-                          </p>
-                        )}
+                        {/* Aquí iba un aviso, en color de alerta, cada vez que
+                        había órdenes enviadas: las dos acciones indirectas a
+                        balón parado salen del promedio de lo ya jugado. Se
+                        quitó el 2026-12-07 (letra pequeña que sobraba); la
+                        explicación sigue en Transparencia. */}
                       </div>
                     ) : (
                       /* YA NO HAY MODELO POR TSI (2026-11-05, pedido del

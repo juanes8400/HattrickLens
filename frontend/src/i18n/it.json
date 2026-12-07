@@ -95,7 +95,7 @@
     "sesionVencida": "La tua sessione è scaduta. Ricollegati a Hattrick per continuare; i tuoi dati salvati non andranno persi.",
     "titulo": "Collega il tuo club",
     "errorInicio": "Non è stato possibile avviare la connessione. Riprova tra qualche secondo.",
-    "errorServicio": "Non è stato possibile contattare il servizio locale. Verifica che il backend sia in funzione."
+    "errorServicio": "Non è stato possibile contattare Hattrick Lens. Riprova tra un momento."
   },
   "setup": {
     "errorImportacion": "Non è stato possibile completare l'importazione.",
@@ -162,7 +162,7 @@
     "sesionVencida": "Ricollegati per continuare. I dati già importati si conservano.",
     "sesionVencidaTitulo": "La tua sessione di Hattrick è scaduta",
     "sinDato": "Nessun dato",
-    "sinDatos": "La pagina ha chiesto i suoi dati e non ha ricevuto risposta. Di solito è che il collegamento locale di Hattrick Lens non è attivo.",
+    "sinDatos": "La pagina ha chiesto i suoi dati e non ha ricevuto risposta. Di solito è un'interruzione passeggera: riprova.",
     "sinDatosTitulo": "Qui non è arrivato niente",
     "tu": "tu",
     "unJugador": "{{n}} giocatore",
