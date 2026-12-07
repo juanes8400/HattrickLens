@@ -1998,7 +1998,7 @@
   "él mismo": "himself",
   "Con qué filtros buscó Hattrick": "The filters Hattrick searched with",
   "Los filtros que el propio juego usa en su Comparador de Transferencias para este jugador. Una venta sólo entra en la lista si los cumple o si es idéntica.": "The filters the game itself uses in its Transfer Compare for this player. A sale only makes the list if it meets them or if it's identical.",
-  "A los 17 años Hattrick añade un tope de días, y es una constante: el mismo perfil pedido desde dos fichas con días distintos da el mismo número.": "At 17 Hattrick adds a cap on days, and it is a constant: the same profile asked from two players with different days gives the same number.",
+  "A los 17 años Hattrick parte el año en dos mitades por los días: hasta 24 o desde 25, según los días que tenga el jugador.": "At 17 Hattrick splits the year into two halves by days: up to 24 or from 25, depending on the player's own days.",
   "{{v0}} ventas cerradas": "{{v0}} closed sales",
   "{{v0}} idénticas": "{{v0}} identical",
   "{{v0}} equivalentes": "{{v0}} equivalent",

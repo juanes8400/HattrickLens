@@ -54,7 +54,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
-from app.domain.engines.criterios_hattrick import criterios_de
+from app.domain.engines.criterios_hattrick import SUELO_DE_DIAS_OBSERVADO, criterios_de
 
 # El orden de desempate, dictado por el usuario el 2026-10-04, y también la
 # lista entera de habilidades que cuentan: seis, sin resistencia ni balón
@@ -250,6 +250,9 @@ class Objetivo:
     #: de Hattrick, que mira la cuarta y pone tope a las demás; la terna sola
     #: no basta. Vacío significa «no las tenemos», no «están a cero».
     habilidades: Mapping[str, int] = field(default_factory=dict)
+    #: Los días de su edad. A los 17 deciden en qué mitad del año le busca
+    #: Hattrick (`<= 24` o `>= 25`). `-1` si no se saben.
+    dias: int = -1
 
 
 @dataclass(frozen=True, slots=True)
@@ -435,6 +438,7 @@ def objetivo_de(
     skills: Mapping[str, int],
     *,
     especialidad: int = 0,
+    dias: int = -1,
 ) -> Objetivo | None:
     """El objetivo a partir de un jugador propio, o `None` si no se le puede
     sacar una terna ni una edad."""
@@ -450,6 +454,7 @@ def objetivo_de(
         secundaria=secundaria,
         terciaria=terciaria,
         especialidad=especialidad,
+        dias=dias,
     )
 
 
@@ -473,7 +478,7 @@ def ventana_de_hattrick(objetivo: Objetivo) -> Ventana | None:
     """
     if not objetivo.habilidades:
         return None
-    criterios = criterios_de(objetivo.edad, dict(objetivo.habilidades))
+    criterios = criterios_de(objetivo.edad, dict(objetivo.habilidades), objetivo.dias)
     tres = criterios.habilidades[:FILTROS_DE_HABILIDAD]
     if len(tres) < FILTROS_DE_HABILIDAD:
         return None
@@ -518,6 +523,11 @@ def clave_de_criterios(objetivo: Objetivo) -> str:
     partes = [f"{ventana.edad_minima}-{ventana.edad_maxima}"]
     for franja in (ventana.primaria, ventana.secundaria, ventana.terciaria):
         partes.append(f"{franja.habilidad}:{franja.minimo}-{franja.maximo}")
+    # LA SEGUNDA MITAD DE LOS 17 cambia a quién se compara, así que cuenta como
+    # cambio de criterios. Sólo se añade en ella: la primera mitad conserva la
+    # clave de siempre y no marca un cambio que no hubo.
+    if criterios_de(objetivo.edad, dict(objetivo.habilidades), objetivo.dias).suelo_de_dias:
+        partes.append(f"dias:>={SUELO_DE_DIAS_OBSERVADO}")
     return "|".join(partes)
 
 
@@ -632,21 +642,19 @@ def lo_ensenaria_hattrick(candidato: Perfilado, objetivo: Objetivo) -> bool:
     """
     if not candidato.habilidades or not objetivo.habilidades:
         return False
-    criterios = criterios_de(objetivo.edad, dict(objetivo.habilidades))
+    criterios = criterios_de(objetivo.edad, dict(objetivo.habilidades), objetivo.dias)
     if not criterios.edad_minima <= candidato.edad <= criterios.edad_maxima:
         return False
-    # EL TOPE DE DIAS DE LOS 17, que es la ultima parte de la regla que faltaba
-    # por aplicar. A los 17 anos Hattrick anade «Dias <= 24», y es una CONSTANTE:
-    # el mismo perfil pedido desde dos fichas con dias distintos --29a 2d y
-    # 28a 20d-- da el mismo 24, asi que no sale de la edad del jugador (FASE L).
+    # LOS DIAS DE LOS 17, que es la ultima parte de la regla que faltaba por
+    # aplicar. A los 17 anos Hattrick parte el año en «Dias <= 24» y «Dias >=
+    # 25», segun los dias del propio jugador (`criterios_de`).
     #
     # SI NO SABEMOS LOS DIAS DEL CANDIDATO, el tope no se aplica. Las ventas
     # guardadas antes de la columna traen `dias = -1` y se quedan como estaban:
     # mejor eso que inventarles una fecha. No se pueden rellenar, porque haria
     # falta saber los dias que tenia el vendido EL DIA DE LA VENTA y CHPP no lo
     # publica, igual que con las habilidades (migracion 0102).
-    dias = getattr(candidato, "dias", -1)
-    if criterios.tope_de_dias is not None and dias >= 0 and dias > criterios.tope_de_dias:
+    if not criterios.admite_dias(getattr(candidato, "dias", -1)):
         return False
     return all(
         criterio.admite(max(0, candidato.habilidades.get(criterio.habilidad, 0)))

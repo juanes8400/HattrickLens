@@ -750,11 +750,15 @@ EDAD_SIEMPRE_ABIERTA = 32
 #: del usuario. Salio al validar contra su plantilla real, donde hay fichas de
 #: 41 y 43 anos.
 EDAD_DEL_SUELO_ABIERTO = 35
-#: A los 17, y sólo a los 17, Hattrick añade un tope de días. El número es
-#: FIJO, no sale del jugador: se pidió el mismo perfil de 17 años desde la
-#: ficha de uno de 2 días y desde la de uno de 20, y las dos veces salió 24.
+#: A los 17, y sólo a los 17, Hattrick parte el año en dos mitades por los
+#: días: «Días <= 24» o «Días >= 25». Se pidió el mismo perfil desde la ficha
+#: de uno de 2 días y desde la de uno de 20, y las dos veces salió «<= 24»;
+#: desde la de uno de 33 días sale «>= 25» (2026-12-07, lo vio el usuario en
+#: Hattrick). Hasta entonces se le ponía «<= 24» a todos, y el de 33 días
+#: quedaba comparado con gente más joven que no podía incluirle a él mismo.
 EDAD_CON_TOPE_DE_DIAS = 17
 TOPE_DE_DIAS_OBSERVADO = 24
+SUELO_DE_DIAS_OBSERVADO = TOPE_DE_DIAS_OBSERVADO + 1
 
 Operador = Literal["=", "banda", ">=", "<="]
 
@@ -807,6 +811,20 @@ class Criterios:
     #: `transfersearch` sólo acepta años, así que pedir el superconjunto de todo
     #: el año no hace daño --lo que sobra lo descarta el sello--.
     tope_de_dias: int | None = None
+    #: La otra mitad de los 17: «Días >= 25» cuando el propio jugador ya pasó
+    #: de 24 días. Nunca van los dos a la vez.
+    suelo_de_dias: int | None = None
+
+    def admite_dias(self, dias: int) -> bool:
+        """Si unos días de edad caben en la mitad de los 17 que toca.
+
+        `dias < 0` es «no los sabemos» y se admite: las ventas guardadas antes
+        de la columna no se descartan por un dato que no tenemos."""
+        if dias < 0:
+            return True
+        if self.tope_de_dias is not None and dias > self.tope_de_dias:
+            return False
+        return not (self.suelo_de_dias is not None and dias < self.suelo_de_dias)
 
 
 MAXIMO_DE_LA_ESCALA = 20
@@ -1260,11 +1278,13 @@ def _balon_parado(nivel: int, holgado: bool) -> Criterio:
     return Criterio(BALON_PARADO, "banda", max(0, nivel - ancho), nivel + ancho)
 
 
-def criterios_de(edad: int, niveles: dict[str, int]) -> Criterios:
+def criterios_de(edad: int, niveles: dict[str, int], dias: int = -1) -> Criterios:
     """Los criterios con los que Hattrick buscaría parecidos a este jugador.
 
     `niveles` lleva las seis de campo y, si se tiene, `set_pieces`. Lo que
-    falte cuenta como cero.
+    falte cuenta como cero. `dias` son los de su edad, que a los 17 deciden
+    la mitad del año; `-1` si no se saben, y entonces va la primera mitad,
+    que es lo que se hacía antes de saber que había dos.
     """
     tipo = _tipo(niveles)
     holgado = es_holgado(niveles, tipo, edad)
@@ -1313,12 +1333,16 @@ def criterios_de(edad: int, niveles: dict[str, int]) -> Criterios:
 
     domina = min(ORDEN_LLANO, key=lambda h: (-max(0, niveles.get(h, 0)), ORDEN_LLANO.index(h)))
     minima, maxima = _ventana_de_edad(edad, holgado, pasador=domina == "passing")
+    segunda = edad == EDAD_CON_TOPE_DE_DIAS and dias >= SUELO_DE_DIAS_OBSERVADO
     return Criterios(
         edad_minima=minima,
         edad_maxima=maxima,
         habilidades=tuple(salida),
         holgado=holgado,
-        tope_de_dias=(TOPE_DE_DIAS_OBSERVADO if edad == EDAD_CON_TOPE_DE_DIAS else None),
+        tope_de_dias=(
+            TOPE_DE_DIAS_OBSERVADO if edad == EDAD_CON_TOPE_DE_DIAS and not segunda else None
+        ),
+        suelo_de_dias=SUELO_DE_DIAS_OBSERVADO if segunda else None,
     )
 
 

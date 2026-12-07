@@ -465,8 +465,11 @@ export interface PrecioComparable {
   criterios: CriterioDeHattrick[];
   edadMinima: number;
   edadMaxima: number;
-  /** El tope de días que añade a los 17 años, o `null`. */
+  /** A los 17 años Hattrick parte el año en dos mitades por los días:
+   *  `topeDeDias` (≤ 24) en la primera, `sueloDeDias` (≥ 25) en la segunda.
+   *  Nunca vienen los dos; fuera de los 17, ninguno. */
   topeDeDias: number | null;
+  sueloDeDias: number | null;
   /** Cómo se llama el dinero. Las cifras ya vienen en la moneda del
    *  equipo, divididas por la tasa del país. */
   moneda: string;
