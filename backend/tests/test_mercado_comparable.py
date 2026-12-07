@@ -1250,6 +1250,40 @@ def test_la_segunda_mitad_de_los_17_en_el_sello(dias: int, lo_ensenaria: bool) -
     assert lo_ensenaria_hattrick(candidato, objetivo) is lo_ensenaria
 
 
+#: EL CLAVADO TAMBIÉN VA POR MITADES (2026-12-07, opción B del usuario).
+#: (días del objetivo, días de la venta, peso esperado)
+EL_CLAVADO_EN_SU_MITAD: list[tuple[int, int, int | None]] = [
+    (33, 33, 100),
+    (33, 25, 100),
+    (33, 10, None),
+    (10, 10, 100),
+    (10, 24, 100),
+    (10, 30, None),
+    (33, -1, 100),
+]
+
+
+@pytest.mark.parametrize("dias_objetivo,dias_venta,peso", EL_CLAVADO_EN_SU_MITAD)
+def test_el_clavado_de_los_17_en_su_mitad(
+    dias_objetivo: int, dias_venta: int, peso: int | None
+) -> None:
+    niveles = _hab(defending=12, playmaking=9)
+    objetivo = objetivo_de(777, 17, niveles, dias=dias_objetivo)
+    assert objetivo is not None
+    candidato = candidato_de(_fila(1, edad=17, age_days=dias_venta, skills=dict(niveles)))
+    assert candidato is not None
+    assert peso_de(candidato, objetivo) == peso
+
+
+def test_fuera_de_los_17_el_clavado_no_mira_los_dias() -> None:
+    niveles = _hab(defending=12, playmaking=9)
+    objetivo = objetivo_de(777, 18, niveles, dias=33)
+    assert objetivo is not None
+    candidato = candidato_de(_fila(1, edad=18, age_days=5, skills=dict(niveles)))
+    assert candidato is not None
+    assert peso_de(candidato, objetivo) == 100
+
+
 def test_la_segunda_mitad_cambia_la_clave_y_la_primera_no() -> None:
     """La primera mitad conserva la clave de siempre --no marca un cambio de
     criterios que no hubo-- y la segunda la distingue."""

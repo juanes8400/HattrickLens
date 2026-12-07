@@ -54,7 +54,11 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from typing import Any, Protocol
 
-from app.domain.engines.criterios_hattrick import SUELO_DE_DIAS_OBSERVADO, criterios_de
+from app.domain.engines.criterios_hattrick import (
+    EDAD_CON_TOPE_DE_DIAS,
+    SUELO_DE_DIAS_OBSERVADO,
+    criterios_de,
+)
 
 # El orden de desempate, dictado por el usuario el 2026-10-04, y también la
 # lista entera de habilidades que cuentan: seis, sin resistencia ni balón
@@ -672,13 +676,30 @@ def esta_clavado(candidato: Perfilado, objetivo: Objetivo) -> bool:
     propia búsqueda: `transfersearch` filtra por años cumplidos, así que pedir
     los días estrecharía por un criterio que el mercado no sabe aplicar y
     dejaría el clavado en algo casi inalcanzable.
+
+    SALVO A LOS 17, donde Hattrick parte el año en dos mitades por los días
+    (hasta 24 y desde 25). Ahí el clavado también tiene que caer en la mitad
+    del jugador (2026-12-07, decisión del usuario): uno de 17 años y 10 días
+    no es clavado para uno de 17 años y 33.
     """
     return (
         candidato.edad == objetivo.edad
+        and _misma_mitad_de_los_17(getattr(candidato, "dias", -1), objetivo)
         and candidato.primaria.nivel == objetivo.primaria.nivel
         and candidato.secundaria.nivel == objetivo.secundaria.nivel
         and candidato.terciaria.nivel == objetivo.terciaria.nivel
     )
+
+
+def _misma_mitad_de_los_17(dias: int, objetivo: Objetivo) -> bool:
+    """Si unos días caen en la misma mitad de los 17 que el objetivo.
+
+    Fuera de los 17 no hay mitades. Sin los días del candidato (`-1`, ventas
+    anteriores a la columna) no se descarta a nadie, igual que en el sello; sin
+    los del objetivo va la primera mitad, como en `criterios_de`."""
+    if objetivo.edad != EDAD_CON_TOPE_DE_DIAS or dias < 0:
+        return True
+    return (dias >= SUELO_DE_DIAS_OBSERVADO) == (objetivo.dias >= SUELO_DE_DIAS_OBSERVADO)
 
 
 def peso_de(candidato: Perfilado, objetivo: Objetivo) -> int | None:
