@@ -61,16 +61,31 @@ class OjeadoresQueryService:
 
         # El puente academia -> primer equipo. Hattrick le da un identificador
         # NUEVO al ascender, así que se cruza por nombre: es lo único que
-        # sobrevive al ascenso. Comprobado contra la cuenta real: casa en 42 de
-        # 43. Quien no case sale como "sin enlazar" en vez de desaparecer.
-        ex_canteranos = {
-            (f.name or "").strip().casefold(): f
+        # sobrevive al ascenso. Dos sitios donde puede estar el ascendido: la
+        # lista de ex-canteranos (los que ya no son nuestros) y la plantilla
+        # (los que siguen; el reporte del 2026-12-07 fue Ireneo Rodríguez,
+        # recién ascendido, que no estaba en la primera).
+        #
+        # Quien salió de la academia y no está en ninguno de los dos no
+        # ascendió: lo despidieron de juvenil. No dejó dinero, así que cuenta
+        # como cero y no se avisa de nada (antes salía en una lista de «sin
+        # enlazar» que no decía qué advertía).
+        ascendidos: dict[str, int] = {
+            (f.name or "").strip().casefold(): f.ht_player_id
             for f in (
                 await self._s.execute(
                     select(m.FormerYouthPlayer).where(m.FormerYouthPlayer.team_id == team_id)
                 )
             ).scalars()
         }
+        for nombre_de_pila, apellido, ht_id in (
+            await self._s.execute(
+                select(m.Player.first_name, m.Player.last_name, m.Player.ht_player_id).where(
+                    m.Player.team_id == team_id
+                )
+            )
+        ).all():
+            ascendidos.setdefault(f"{nombre_de_pila} {apellido}".strip().casefold(), ht_id)
 
         # El techo de cada juvenil, de su ultima foto: sin ventas todavia, es
         # lo unico que dice si un ojeador trae bueno o relleno.
@@ -97,7 +112,6 @@ class OjeadoresQueryService:
         por_jugador = {r.ht_player_id: r for r in (balance.players if balance else [])}
 
         descubrimientos: dict[int, list[motor.Descubrimiento]] = {}
-        sin_enlazar: list[str] = []
         for informe, juvenil in informes:
             if not informe.scout_id:
                 continue
@@ -105,11 +119,9 @@ class OjeadoresQueryService:
             sigue = juvenil.left_at is None
             venta = reventas = 0
             if not sigue:
-                ex = ex_canteranos.get(nombre.casefold())
-                fila = por_jugador.get(ex.ht_player_id) if ex else None
-                if fila is None:
-                    sin_enlazar.append(nombre)
-                else:
+                id_mayores = ascendidos.get(nombre.casefold())
+                fila = por_jugador.get(id_mayores) if id_mayores is not None else None
+                if fila is not None:
                     # La venta MENOS la comisión del agente, dicho así por el
                     # usuario: lo que de verdad entró, no el escaparate.
                     venta = round((fila.sale_price or 0) * (1 - (fila.agent_pct or 0.0)))
@@ -181,8 +193,4 @@ class OjeadoresQueryService:
                 "scouts": t.ojeadores,
                 "found": t.traidos,
             },
-            #: Canteranos que salieron de la academia y no se pudieron enlazar
-            #: con su ficha de mayores. Se dicen en vez de callarlos: su dinero
-            #: no está en la cuenta.
-            "unlinked": sin_enlazar,
         }

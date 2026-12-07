@@ -58,7 +58,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1904 | 15693 | entrenamiento, jugadores, club | 11 | 48 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4136 | 25135 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 64 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1207 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4059 | 16794 | academy | 13 | 32 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4050 | 16792 | academy | 13 | 33 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 745 | 9228 | matches, partidos | 5 | 25 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1762 | 19528 | league | 13 | 79 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1103 | 16694 | cup | 16 | 86 |
@@ -683,7 +683,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/academy`
 
-- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4059 líneas)
+- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4050 líneas)
 - **Componentes y hooks suyos (21):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
@@ -712,7 +712,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 - **Endpoints:** [backend/app/api/v1/endpoints/academy.py](../backend/app/api/v1/endpoints/academy.py)
 - **Aplicación:** `app.application.queries.academy`, `app.application.queries.ojeadores`, `app.application.queries.player_balance` (24 rutas), `app.application.queries.team_overview` (5 rutas), `app.application.queries.weekly` (27 rutas)
 - **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.academy_engine`, `app.domain.engines.asignacion_optima` (18 rutas), `app.domain.engines.economy_engine` (20 rutas), `app.domain.engines.player_balance` (7 rutas), `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.salary_model` (7 rutas), `app.domain.engines.youth_skill_score`, `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.formations` (18 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.ht_time` (10 rutas)
-- **Tests (32):** `tests/test_academy_comparativa.py`, `tests/test_academy_engine.py`, `tests/test_academy_training_plan_contract.py`, `tests/test_alineacion_para_descubrir.py`, `tests/test_anuncio_sin_pujas.py`, `tests/test_asignacion_optima.py`, `tests/test_banquillo_no_se_rinde.py`, `tests/test_cache_por_sync.py`, `tests/test_camel_helper.py`, `tests/test_economy_engine.py`, `tests/test_formato_numeros.py`, `tests/test_formatting.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_lineas_de_entrenamiento.py`, `tests/test_metodo_ocho.py`, `tests/test_middleware_idioma.py`, `tests/test_paso_del_mercado.py`, `tests/test_plan_de_entrenamiento.py`, `tests/test_player_balance.py`, `tests/test_plazas_de_entrenamiento.py`, `tests/test_post_match_training.py`, `tests/test_precalentado_en_otro_hilo.py`, `tests/test_previous_club_bonus.py`, `tests/test_prioridad_de_entrenamiento.py`, `tests/test_rellena_banquillo.py`, `tests/test_salary_model.py`, `tests/test_simulacion_de_venta.py`, `tests/test_stint_edit.py`, `tests/test_transparencia.py`, `tests/test_ultimo_entrenamiento.py`, `tests/test_weekly.py`, `tests/test_youth_skill_score.py`
+- **Tests (33):** `tests/test_academy_comparativa.py`, `tests/test_academy_engine.py`, `tests/test_academy_training_plan_contract.py`, `tests/test_alineacion_para_descubrir.py`, `tests/test_anuncio_sin_pujas.py`, `tests/test_asignacion_optima.py`, `tests/test_banquillo_no_se_rinde.py`, `tests/test_cache_por_sync.py`, `tests/test_camel_helper.py`, `tests/test_cuenta_de_ojeadores_consulta.py`, `tests/test_economy_engine.py`, `tests/test_formato_numeros.py`, `tests/test_formatting.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_lineas_de_entrenamiento.py`, `tests/test_metodo_ocho.py`, `tests/test_middleware_idioma.py`, `tests/test_paso_del_mercado.py`, `tests/test_plan_de_entrenamiento.py`, `tests/test_player_balance.py`, `tests/test_plazas_de_entrenamiento.py`, `tests/test_post_match_training.py`, `tests/test_precalentado_en_otro_hilo.py`, `tests/test_previous_club_bonus.py`, `tests/test_prioridad_de_entrenamiento.py`, `tests/test_rellena_banquillo.py`, `tests/test_salary_model.py`, `tests/test_simulacion_de_venta.py`, `tests/test_stint_edit.py`, `tests/test_transparencia.py`, `tests/test_ultimo_entrenamiento.py`, `tests/test_weekly.py`, `tests/test_youth_skill_score.py`
 
 ### `/matches`
 
@@ -1097,7 +1097,7 @@ ello, y correr los tests generales enteros.
 - `app.infrastructure.db.session`
 - `app.infrastructure.security.jwt`
 
-**Tests que cubren esa parte compartida (93):** correrlos al tocarla.
+**Tests que cubren esa parte compartida (94):** correrlos al tocarla.
 
 ## Qué conviene partir
 

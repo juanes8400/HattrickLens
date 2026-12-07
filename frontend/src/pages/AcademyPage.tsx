@@ -3406,15 +3406,6 @@ function CuentaDeOjeadores({ ledger }: { ledger: ScoutsLedger }) {
           )}
         </table>
       </div>
-      {ledger.unlinked.length > 0 && (
-        <p className="px-4 py-2 text-xs text-[var(--warning)]">
-          {t(
-            "juveniles.sinEnlazar",
-            "Sin enlazar con su ficha de mayores, así que su dinero no está en esta cuenta: {{nombres}}.",
-            { nombres: ledger.unlinked.join(", ") },
-          )}
-        </p>
-      )}
     </Panel>
   );
 }
