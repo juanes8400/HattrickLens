@@ -161,7 +161,8 @@ function leaderGap(data: League): {
   };
 }
 
-type LeagueSection = "resumen" | "proyeccion" | "simular" | "comparativa";
+type LeagueSection =
+  "resumen" | "proyeccion" | "simular" | "comparativa" | "alineacion";
 
 export function LeaguePage() {
   // UN SOLO RESUMEN PARA LA PROYECCIÓN (2026-09-09, pedido del usuario). El
@@ -229,13 +230,14 @@ export function LeaguePage() {
             { key: "proyeccion", label: tx("Proyección") },
             { key: "simular", label: tx("Simular jornada") },
             { key: "comparativa", label: tx("Comparativa") },
+            { key: "alineacion", label: tx("Mejor alineación") },
           ]}
           active={section}
           onChange={setSection}
         />
       </header>
 
-      {/* ANTES DE CUALQUIER PESTAÑA. Sin clasificación, las cuatro enseñan
+      {/* ANTES DE CUALQUIER PESTAÑA. Sin clasificación, las cinco enseñan
           números vacíos; esto dice por qué, una sola vez. */}
       {sinSerieTodavia(data) && <SinSerieTodavia serie={data.seriesName} />}
 
@@ -470,21 +472,18 @@ export function LeaguePage() {
           </div>
         )}
 
-        {/* Las dos a la vez (2026-09-14, pedido del usuario): la mejor
-            alineación vivía DENTRO de la comparativa, después de su «cargando»,
-            así que no empezaba a pedirse hasta que la comparativa terminaba. */}
         {/* El «¿y si...?» de esta semana. Vista propia y no un panel al
             final del Resumen (2026-09-20, pedido del usuario): Resumen
             enseña hechos --lo que Hattrick ya reportó-- y esto es lo
             contrario, una pregunta que se contesta a mano. */}
         {section === "simular" && <SimularJornada data={data} />}
 
-        {section === "comparativa" && (
-          <>
-            <LeagueTsiComparison />
-            <TeamOfTheWeekPanel />
-          </>
-        )}
+        {section === "comparativa" && <LeagueTsiComparison />}
+
+        {/* PESTAÑA PROPIA (2026-12-07, pedido del usuario). Vivía debajo de
+            la comparativa, pero no compara a nadie: es el once ideal de la
+            serie con valoraciones reales, con sus propios mandos. */}
+        {section === "alineacion" && <TeamOfTheWeekPanel />}
       </PanelDePestanas>
     </div>
   );
