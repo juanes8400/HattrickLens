@@ -2154,5 +2154,13 @@
   "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "If the extra slots go to players who no longer improve Passing, they add nothing, and plain Passing stays.",
   "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "It does not tell raising a 5 from raising a 7 apart: who takes each slot is decided by the distribution table.",
   "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "The secondary ration is already reduced: two thirds, or one third if the same training is repeated.",
-  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "With Individual, or when the same skill is doubled, forms are not tried."
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "With Individual, or when the same skill is doubled, forms are not tried.",
+  "Cuánto multiplica el medio campo cada combinación de Espíritu de Equipo y Actitud. Vivía en Alineación; aquí está entera para consultarla.": "How much each combination of Team spirit and Attitude multiplies the Midfield. It used to live in Lineup; here it is in full, to look up.",
+  "Espíritu": "Team spirit",
+  "Espíritu de Equipo × Actitud": "Team spirit × Attitude",
+  "Los nombres de las filas son los del Manual no Escrito y no coinciden con los niveles de Espíritu que reporta Hattrick, así que no se puede marcar cuál es tu fila: es una tabla para consultar, no una lectura de tu equipo.": "The row names are the Unwritten Manual's and don't match the Team spirit levels Hattrick reports, so your row can't be marked: it's a table to look up, not a reading of your team.",
+  "Multiplicador del medio campo": "Midfield multiplier",
+  "Multiplicador del medio campo por Espíritu y Actitud": "Midfield multiplier by Team spirit and Attitude",
+  "medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)": "effective midfield = midfield × multiplier(Team spirit, Attitude)",
+  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "It's a table to look up: it doesn't read your Team spirit or your Attitude, and it doesn't feed the best XI, which adds up contributions by position."
 }

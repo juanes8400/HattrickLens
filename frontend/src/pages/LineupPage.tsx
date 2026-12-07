@@ -195,11 +195,6 @@ export function LineupPage() {
     },
   });
 
-  const spirit = useQuery({
-    queryKey: ["team-spirit-multiplier", TEAM_ID],
-    queryFn: () => api.teamSpiritMultiplier(TEAM_ID),
-  });
-
   const hindsight = useQuery({
     queryKey: ["lineup-hindsight", TEAM_ID],
     queryFn: () => api.lineupHindsight(TEAM_ID),
@@ -659,57 +654,9 @@ export function LineupPage() {
         )}
       </Panel>
 
-      <Panel
-        title={t("alineacion.espirituActitud", "Espíritu de Equipo × Actitud")}
-        meta={t(
-          "alineacion.espirituActitudMeta",
-          "tabla explorable, no tu Espíritu actual",
-        )}
-      >
-        {spirit.data ? (
-          <>
-            <div className="overflow-x-auto">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-xs text-[var(--muted)]">
-                    <th scope="col" className="px-4 py-2">
-                      {t("club.espirituCorto", "Espíritu")}
-                    </th>
-                    <th scope="col" className="px-4 py-2 text-right">
-                      PIC
-                    </th>
-                    <th scope="col" className="px-4 py-2 text-right">
-                      {t("club.normal", "Normal")}
-                    </th>
-                    <th scope="col" className="px-4 py-2 text-right">
-                      MOTS
-                    </th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[var(--border)]">
-                  {spirit.data.rows.map((r) => (
-                    <tr key={r.spirit}>
-                      <td className="px-4 py-2">{r.spirit}</td>
-                      <td className="px-4 py-2 text-right tabular-nums">
-                        {(r.pic * 100).toFixed(2)}%
-                      </td>
-                      <td className="px-4 py-2 text-right tabular-nums">
-                        {(r.normal * 100).toFixed(2)}%
-                      </td>
-                      <td className="px-4 py-2 text-right tabular-nums">
-                        {(r.mots * 100).toFixed(2)}%
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </>
-        ) : (
-          <Empty>{t("alineacion.calculando", "Calculando…")}</Empty>
-        )}
-      </Panel>
-
+      {/* «Espíritu de Equipo × Actitud» vivía aquí hasta el 2026-12-07: era una
+          tabla de consulta, no tu once, y se fue a Transparencia → Posiciones
+          y alineación, pedido del usuario. */}
       <Panel
         title={t("alineacion.porSector", "Calificación por sector")}
         meta={t(

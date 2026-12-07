@@ -2154,5 +2154,13 @@
   "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "Se i posti in più vanno a ragazzi che non salgono più in Passaggi, non contano, e resta quello normale.",
   "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "Non distingue far salire un 5 da far salire un 7: chi entra in ogni posto lo decide la tabella della ripartizione.",
   "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "La razione del secondario è già ridotta: due terzi, o un terzo se si ripete lo stesso allenamento.",
-  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Con «Individuale», o quando si raddoppia la stessa abilità, non si provano forme."
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Con «Individuale», o quando si raddoppia la stessa abilità, non si provano forme.",
+  "Cuánto multiplica el medio campo cada combinación de Espíritu de Equipo y Actitud. Vivía en Alineación; aquí está entera para consultarla.": "Quanto moltiplica il Centrocampo ogni combinazione di Spirito di squadra e Atteggiamento. Prima stava in Formazione; qui è intera, da consultare.",
+  "Espíritu": "Spirito di squadra",
+  "Espíritu de Equipo × Actitud": "Spirito di squadra × Atteggiamento",
+  "Los nombres de las filas son los del Manual no Escrito y no coinciden con los niveles de Espíritu que reporta Hattrick, así que no se puede marcar cuál es tu fila: es una tabla para consultar, no una lectura de tu equipo.": "I nomi delle righe sono quelli del Manuale non Scritto e non coincidono con i livelli di Spirito di squadra che riporta Hattrick, quindi non si può segnare la tua riga: è una tabella da consultare, non una lettura della tua squadra.",
+  "Multiplicador del medio campo": "Moltiplicatore del centrocampo",
+  "Multiplicador del medio campo por Espíritu y Actitud": "Moltiplicatore del centrocampo per Spirito di squadra e Atteggiamento",
+  "medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)": "centrocampo effettivo = centrocampo × moltiplicatore(Spirito di squadra, Atteggiamento)",
+  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "È una tabella da consultare: non legge il tuo Spirito di squadra né il tuo Atteggiamento, e non entra nell'undici ottimale, che somma i contributi per posizione."
 }
