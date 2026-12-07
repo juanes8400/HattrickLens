@@ -1,7 +1,7 @@
 {
   "name": "ht-lens-frontend",
   "private": true,
-  "version": "8.23.4",
+  "version": "8.24.0",
   "type": "module",
   "scripts": {
     "build": "tsc -b && vite build",
