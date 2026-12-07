@@ -1410,15 +1410,23 @@ function LeagueTsiComparison() {
       header: tx("Equipo"),
       align: "left",
       value: (r) => r.teamName,
-      render: (r) => (
+      render: (r) =>
         // Nombres y posiciones en un renglón: partidos en dos o tres, cada
-        // fila de la tabla salía con una altura distinta.
-        <span
-          className={`whitespace-nowrap ${r.isOwn ? "font-medium text-[var(--text)]" : ""}`}
-        >
-          {r.teamName}
-        </span>
-      ),
+        // fila de la tabla salía con una altura distinta. El rival enlaza a
+        // su ficha de Rivales, como en la clasificación (2026-12-07, pedido
+        // del usuario).
+        r.isOwn ? (
+          <span className="whitespace-nowrap font-medium text-[var(--text)]">
+            {r.teamName}
+          </span>
+        ) : (
+          <Link
+            to={`/rivals/${r.teamHtId}`}
+            className="whitespace-nowrap hover:text-[var(--accent)] hover:underline"
+          >
+            {r.teamName}
+          </Link>
+        ),
     },
     {
       key: "totalTsi",
