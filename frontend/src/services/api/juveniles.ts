@@ -244,7 +244,6 @@ export interface ScoutsLedger {
     found: number;
   } | null;
   /** Canteranos cuyo dinero NO está en la cuenta porque no se pudo enlazar. */
-  unlinked: string[];
 }
 
 export interface Academy {
