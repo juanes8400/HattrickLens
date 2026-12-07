@@ -356,7 +356,8 @@ type SectionKey =
   | "roi"
   | "intentos"
   | "detalle"
-  | "plantilla";
+  | "plantilla"
+  | "simulador";
 
 /** Una chispa: cómo se ha movido el precio, en sesenta píxeles.
  *
@@ -427,9 +428,10 @@ function Senal({
  *  · **el saldo** es la resta, con la comisión de la casa ya quitada.
  *
  *  El precio llega del comparable y el resto de `player_balance`, que ya los
- *  calculaba para el simulador de abajo: la cuenta no se duplica. Y pulsar
- *  «simular» rellena ese simulador con este precio, que es lo que une las dos
- *  mitades de la pantalla.
+ *  calculaba para el simulador: la cuenta no se duplica. Y pulsar «simular»
+ *  abre la pestaña «Simulador de venta» con este jugador y este precio, que es
+ *  lo que une las dos pestañas (2026-12-07: el simulador vivía debajo de esta
+ *  tabla y el usuario lo quiso con su propia pestaña).
  */
 function TablaDeLaPlantilla({
   jugadores,
@@ -836,12 +838,18 @@ function SimulacionDePlantilla({
           resaleBonusShare: fila.resaleBonusShare,
         })
       : null;
-  const invertido = (fila?.purchasePrice ?? 0) + (fila?.promotionCost ?? 0);
+  // Lo de llegada, con la misma regla que el servidor: el canterano cuesta su
+  // ascenso y el comprado su compra. Al canterano el servidor le pone el
+  // ascenso también como precio de compra, y sumar los dos lo contaba doble:
+  // «4.000 de llegada» para un ascenso de 2.000 (2026-12-07, Ireneo).
+  const invertido = fila?.isAcademyGraduate
+    ? fila.promotionCost
+    : (fila?.purchasePrice ?? 0);
 
   return (
     <div className="space-y-4">
       <Panel
-        title={tx("Plantilla actual")}
+        title={tx("Simulador de venta")}
         meta={tx("una venta que todavía no existe, al precio que tú pongas")}
         ayuda={tx(
           "Coge a alguien que sigue en tu plantilla, ponle un precio y mira qué dejaría: la comisión, lo que entra en caja y el ROI sobre lo que ya llevas gastado en él. Es la misma cuenta que hace el libro de transferencias con una venta de verdad; lo único inventado es el precio, que lo pones tú.",
@@ -1605,17 +1613,22 @@ export function PlayerBalancePage() {
   const navigate = useNavigate();
   const isDark = useIsDarkTheme();
   // La ficha de un jugador de hoy enlaza aquí con `?simular=<id>`: se abre
-  // directamente en «Plantilla actual» y con él elegido, que es lo que pidió
+  // directamente en «Simulador de venta» y con él elegido, que es lo que pidió
   // el usuario (dos puertas, una sola pantalla).
   const [searchParams] = useSearchParams();
   const simularParam = searchParams.get("simular");
   // `?seccion=plantilla` es la puerta desde Economía / Valor de Plantilla
   // (2026-11-14): aterrizar en «Resumen» obligaba a buscar la pestaña.
   const [section, setSection] = useState<SectionKey>(
-    simularParam || searchParams.get("seccion") === "plantilla"
-      ? "plantilla"
-      : "resumen",
+    simularParam || searchParams.get("seccion") === "simulador"
+      ? "simulador"
+      : searchParams.get("seccion") === "plantilla"
+        ? "plantilla"
+        : "resumen",
   );
+  // Las dos pestañas de la plantilla de HOY: ni temporadas ni filtros del
+  // libro, que son de ventas ya hechas.
+  const deLaPlantillaDeHoy = section === "plantilla" || section === "simulador";
   const [jugadorSimulado, setJugadorSimulado] = useState<number | null>(
     simularParam ? Number(simularParam) : null,
   );
@@ -1626,7 +1639,7 @@ export function PlayerBalancePage() {
   // Sólo cuando hace falta: la plantilla de hoy es de «Plantilla actual», y
   // esta pantalla ya es la más cara de la aplicación.
   const squad = useSquad(undefined, undefined, {
-    enabled: section === "plantilla",
+    enabled: deLaPlantillaDeHoy,
   });
   // Lo que ha costado gente parecida a cada uno. En plural y por la misma
   // razón que la plantilla: sólo lo mira esta pestaña. No gasta cuota de
@@ -2080,6 +2093,7 @@ export function PlayerBalancePage() {
                   ]).size,
                 }),
               },
+              { key: "simulador", label: tx("Simulador de venta") },
               { key: "totales", label: tx("Totales") },
               { key: "desgloses", label: tx("Desgloses absolutos") },
               { key: "roi", label: tx("Desgloses ROI") },
@@ -2103,7 +2117,7 @@ export function PlayerBalancePage() {
           />
           <Ayuda
             texto={tx(
-              "Resumen: cada venta como un punto. Totales: lo comprado y lo vendido. Desgloses absolutos: el saldo repartido por temporada, semana, edad y más. Desgloses ROI: lo mismo en porcentaje de lo invertido. Detalle: una fila por jugador.",
+              "Resumen: cada venta como un punto. Plantilla actual: lo que valdría vender hoy a cada uno. Simulador de venta: lo que dejaría vender a uno al precio que pongas. Totales: lo comprado y lo vendido. Desgloses absolutos: el saldo repartido por temporada, semana, edad y más. Desgloses ROI: lo mismo en porcentaje de lo invertido. Detalle: una fila por jugador.",
             )}
           />
         </div>
@@ -2111,7 +2125,7 @@ export function PlayerBalancePage() {
             mira ninguna temporada pasada ni ninguna venta cerrada, se mira a
             quien está hoy en el club. Enseñarlos encima de esa pestaña
             sugería que recortaban algo, y no recortan nada. */}
-        {section !== "plantilla" && seasonOptions.length > 0 && (
+        {!deLaPlantillaDeHoy && seasonOptions.length > 0 && (
           <div className="flex items-center gap-2">
             <label
               htmlFor="season-filter"
@@ -2145,7 +2159,7 @@ export function PlayerBalancePage() {
           un solo lugar, no repetidos en Resumen/Desgloses/Detalle); afectan a
           las tres secciones a la vez. Menos a «Plantilla actual», que no mira
           ninguna venta cerrada. */}
-      {section !== "plantilla" && (
+      {!deLaPlantillaDeHoy && (
         <div className="flex flex-wrap items-center gap-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-2">
           <label className="flex items-center gap-1.5 text-xs text-[var(--muted)]">
             {tx("Habilidad entrenada")}
@@ -2239,7 +2253,7 @@ export function PlayerBalancePage() {
           Todo esto se enseña sólo si hay algo que advertir: con todos los
           sueldos vistos, el caso de quien empieza hoy, las tres posiciones
           dan lo mismo y no hay nada que explicar. */}
-      {section !== "plantilla" && (estimadas > 0 || sinSueldo > 0) && (
+      {!deLaPlantillaDeHoy && (estimadas > 0 || sinSueldo > 0) && (
         <div className="space-y-1">
           <p className="prosa text-sm text-[var(--muted)]">
             {tx(
@@ -2338,7 +2352,7 @@ export function PlayerBalancePage() {
       {/* LOS FILTROS DE LAS GRÁFICAS, aquí arriba y no dentro de los
           desgloses (2026-11-28, pedido del usuario): se ven y se quitan desde
           cualquier pestaña, y al bajar se quedan pegados arriba. */}
-      {section !== "plantilla" && filtrosDeBarra.length > 0 && (
+      {!deLaPlantillaDeHoy && filtrosDeBarra.length > 0 && (
         <div className="sticky top-14 z-20 flex flex-wrap items-center gap-2 rounded-lg border border-[var(--accent)] bg-[var(--surface)] px-3 py-2 text-xs shadow-md">
           <span className="text-[var(--muted)]">{tx("Filtrado por")}</span>
           {filtrosDeBarra.map((f) => (
@@ -2391,11 +2405,12 @@ export function PlayerBalancePage() {
             onSimular={(htPlayerId, precio) => {
               setJugadorSimulado(htPlayerId);
               setPrecioSimulado(precio == null ? "" : String(precio));
+              setSection("simulador");
             }}
           />
         )}
 
-        {section === "plantilla" && (
+        {section === "simulador" && (
           <SimulacionDePlantilla
             jugadores={jugadoresDeHoy}
             currency={data.currency}
