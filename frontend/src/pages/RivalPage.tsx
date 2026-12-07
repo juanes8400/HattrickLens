@@ -19,6 +19,7 @@ import {
   ProjectionPanel,
 } from "../components/Panels";
 import { TsiHistogramPanel } from "../components/TsiHistogramPanel";
+import { Tabs, PanelDePestanas } from "../components/Tabs";
 import { useOrientacionDeLaCancha } from "../components/PitchField";
 import { date, metric, number } from "../hooks/useFormat";
 import { useDashboard, useRivalScouting } from "../hooks/useTeam";
@@ -63,6 +64,12 @@ const ETIQUETA_DE_METODO: Record<string, string> = {
   submitted: tx("alineación enviada"),
 };
 
+/** Las tres pestañas de la ficha (2026-12-07, pedido del usuario): lo que
+ *  compara a los dos equipos, cómo juega el rival y el marcaje. La cabecera
+ *  --partidos analizados, TSI medio y el selector oficiales/amistosos-- queda
+ *  encima de las tres porque manda sobre todas. */
+type RivalSection = "resumen" | "como-juega" | "marcaje";
+
 export function RivalPage() {
   const { rivalHtTeamId } = useParams<{ rivalHtTeamId: string }>();
   const id = Number(rivalHtTeamId);
@@ -77,6 +84,7 @@ export function RivalPage() {
   const includeFriendlies = clase === "amistosos";
   const [methodOwn, setMethodOwn] = useState<PitchZoneMethod>("submitted");
   const [methodRival, setMethodRival] = useState<PitchZoneMethod>("average");
+  const [section, setSection] = useState<RivalSection>("resumen");
   const { data, isLoading, isError, error } = useRivalScouting(
     id,
     logTsi,
@@ -332,37 +340,317 @@ export function RivalPage() {
         />
       </div>
 
-      <ComparisonPanel
-        data={data}
-        rivalLabel={rivalLabel}
-        ownLabel={ownLabel}
+      <Tabs
+        grupo="rival"
+        tabs={[
+          { key: "resumen", label: tx("Resumen") },
+          { key: "como-juega", label: tx("Cómo juega") },
+          { key: "marcaje", label: tx("Marcaje") },
+        ]}
+        active={section}
+        onChange={setSection}
       />
 
-      <TsiHistogramPanel
-        title={tx("TSI: tu plantilla vs. el rival")}
-        rivalLabel={rivalLabel}
-        histogram={h}
-        logTsi={logTsi}
-        onLogTsiChange={setLogTsi}
-        top11={top11}
-        onTop11Change={setTop11}
-        noteSuffix={
-          tx("del rival") +
-          (top11
-            ? tx(
-                ", tu once real (motor de posiciones) contra los 11 de mayor TSI del rival",
-              )
-            : "") +
-          tx(
-            ". El TSI del rival es un dato público real; sus habilidades exactas están ocultas por Hattrick",
-          )
-        }
-      />
+      <PanelDePestanas grupo="rival" activa={section} className="space-y-4">
+        {section === "resumen" && (
+          <div className="space-y-4">
+            <ComparisonPanel
+              data={data}
+              rivalLabel={rivalLabel}
+              ownLabel={ownLabel}
+            />
 
-      <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
-        {/* A todo el ancho desde el 2026-11-20: así ataque y defensa quedan
-            lado a lado debajo, y se comparan de un vistazo. */}
-        <div className="lg:col-span-2">
+            <TsiHistogramPanel
+              title={tx("TSI: tu plantilla vs. el rival")}
+              rivalLabel={rivalLabel}
+              histogram={h}
+              logTsi={logTsi}
+              onLogTsiChange={setLogTsi}
+              top11={top11}
+              onTop11Change={setTop11}
+              noteSuffix={
+                tx("del rival") +
+                (top11
+                  ? tx(
+                      ", tu once real (motor de posiciones) contra los 11 de mayor TSI del rival",
+                    )
+                  : "") +
+                tx(
+                  ". El TSI del rival es un dato público real; sus habilidades exactas están ocultas por Hattrick",
+                )
+              }
+            />
+            <PitchZoneDuelsPanel
+              duels={data.pitchZoneDuels}
+              matchesAnalysed={data.pitchZonesMatchesAnalysed}
+              sources={data.pitchZoneSources}
+              methodOwn={data.pitchZoneMethodOwn ?? methodOwn}
+              methodRival={methodRival}
+              onMethodOwnChange={setMethodOwn}
+              onMethodRivalChange={setMethodRival}
+              submittedAvailable={data.submittedLineupAvailable}
+              ownTeamName={data.ownTeamName}
+              rivalTeamName={data.rivalName}
+              ultimoPropio={data.ultimoPartidoPropio}
+              ultimoRival={data.ultimoPartidoRival}
+            />
+
+            {/* EL PRONÓSTICO VA DEBAJO DEL MAPA, y no arriba del todo como estuvo
+                hasta el 2026-09-09. Los dos comen de los mismos dos selectores
+                --«Tu fuente» y «Fuente rival»-- así que ponerlos separados dejaba a
+                quien tocaba un botón sin ver que el otro panel también se movía. */}
+            {/* Sin los duelos que el modelo necesita no hay pronóstico, y el panel
+                no se pinta: la proyección por TSI que lo sustituía se retiró el
+                2026-11-25. */}
+            {data.prediction && (
+              <ProjectionPanel
+                title={tx("Pronóstico contra {{v0}}", { v0: data.rivalName })}
+                meta={tx("{{v0}} contra {{v1}}", {
+                  v0:
+                    ETIQUETA_DE_METODO[data.prediction.metodoPropio] ??
+                    data.prediction.metodoPropio,
+                  v1:
+                    ETIQUETA_DE_METODO[data.prediction.metodoRival] ??
+                    data.prediction.metodoRival,
+                })}
+              >
+                <div className="space-y-3 p-4">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+                    <span>
+                      <span className="font-medium">{tx("Tu equipo")}</span>
+                      <span className="mx-2 text-[var(--muted)]">
+                        {tx("vs")}
+                      </span>
+                      <span>{data.rivalName}</span>
+                    </span>
+                    <span className="text-xs text-[var(--muted)]">
+                      {tx("goles esperados")} {data.prediction.expectedOwnGoals}{" "}
+                      – {data.prediction.expectedRivalGoals}{" "}
+                      {tx("· resultado más probable")}{" "}
+                      {data.prediction.mostLikelyScore}
+                    </span>
+                  </div>
+                  <BarraDePrediccion
+                    tuLabel={tx("Tu equipo")}
+                    tuValor={data.prediction.ownProbability}
+                    rivalLabel={data.rivalName}
+                    rivalValor={data.prediction.rivalProbability}
+                    empate={data.prediction.drawProbability ?? undefined}
+                  />
+                  {/* 2026-09-13, pedido del usuario: fuera la frase de «sale de los
+                      mismos partidos… no sabe de bajas» y el aviso de las acciones
+                      indirectas con alineación enviada. Queda sólo lo que cambia
+                      cómo se lee la barra: un partido sin cruce es hipotético, y en
+                      Copa no hay empate. */}
+                  {(data.prediction.esCopa || !data.prediction.hayCruce) && (
+                    <p className="prosa text-xs leading-relaxed text-[var(--muted)]">
+                      {!data.prediction.hayCruce
+                        ? tx(
+                            "No tenéis ningún cruce pendiente: es un partido hipotético.",
+                          )
+                        : tx(
+                            "En Copa alguien tiene que pasar: el empate se reparte entre los dos.",
+                          )}
+                    </p>
+                  )}
+                </div>
+              </ProjectionPanel>
+            )}
+          </div>
+        )}
+
+        {section === "como-juega" && (
+          <div className="space-y-4">
+            <div className="grid gap-4 lg:grid-cols-2 [&>*]:min-w-0">
+              <Panel title={tx("Rotación del ataque")}>
+                {data.sideRotation ? (
+                  <div className="space-y-3 p-4">
+                    <AttackLanes rotation={data.sideRotation} />
+                    <p className="text-xs text-[var(--muted)]">
+                      {data.sideRotation.dominantPct === 100
+                        ? tx(
+                            "Lado fuerte fijo, sin excepción: la {{v0}} fue el carril más fuerte en los {{v1}} de {{v2}} partidos vistos.",
+                            {
+                              v0: nombreDeCarril(data.sideRotation.strongSide),
+                              v1: data.sideRotation.matchesAnalysed,
+                              v2: data.sideRotation.matchesAnalysed,
+                            },
+                          )
+                        : data.sideRotation.rotates
+                          ? tx(
+                              "Rota: ningún lado domina de forma consistente, el más fuerte cambió partido a partido en sus últimos {{v0}} partido(s){{v1}}.",
+                              {
+                                v0: data.sideRotation.matchesAnalysed,
+                                v1: claseDePartidos,
+                              },
+                            )
+                          : tx(
+                              "Lado fuerte habitual: la {{v0}} fue el carril más fuerte en el {{v1}}% de sus últimos {{v2}} partido(s), con variación partido a partido, no siempre por el mismo margen.",
+                              {
+                                v0: nombreDeCarril(
+                                  data.sideRotation.strongSide,
+                                ),
+                                v1: data.sideRotation.dominantPct.toFixed(2),
+                                v2: data.sideRotation.matchesAnalysed,
+                              },
+                            )}
+                    </p>
+                  </div>
+                ) : (
+                  <Empty>
+                    {tx("Sin partidos")}
+                    {claseDePartidosPlural}{" "}
+                    {tx("recientes del rival con datos de sector.")}
+                  </Empty>
+                )}
+              </Panel>
+
+              <Panel title={tx("Rotación de la defensa")}>
+                {data.defenseRotation ? (
+                  <div className="space-y-3 p-4">
+                    <DefenseLanes rotation={data.defenseRotation} />
+                    <p className="text-xs text-[var(--muted)]">
+                      {data.defenseRotation.weakPct === 100
+                        ? tx(
+                            "Lado débil fijo, sin excepción: la {{v0}} fue su carril más flojo en los {{v1}} de {{v2}} partidos vistos.",
+                            {
+                              v0: nombreDeCarril(data.defenseRotation.weakSide),
+                              v1: data.defenseRotation.matchesAnalysed,
+                              v2: data.defenseRotation.matchesAnalysed,
+                            },
+                          )
+                        : data.defenseRotation.rotates
+                          ? tx(
+                              "Rota: ningún lado es el más flojo de forma consistente, el más débil cambió partido a partido en sus últimos {{v0}} partido(s){{v1}}.",
+                              {
+                                v0: data.defenseRotation.matchesAnalysed,
+                                v1: claseDePartidos,
+                              },
+                            )
+                          : tx(
+                              "Lado débil habitual: la {{v0}} fue su carril más flojo en el {{v1}}% de sus últimos {{v2}} partido(s).",
+                              {
+                                v0: nombreDeCarril(
+                                  data.defenseRotation.weakSide,
+                                ),
+                                v1: data.defenseRotation.weakPct.toFixed(2),
+                                v2: data.defenseRotation.matchesAnalysed,
+                              },
+                            )}
+                    </p>
+                  </div>
+                ) : (
+                  <Empty>
+                    {tx("Sin partidos")}
+                    {claseDePartidosPlural}{" "}
+                    {tx("recientes del rival con datos de sector.")}
+                  </Empty>
+                )}
+              </Panel>
+            </div>
+
+            {data.tacticHistory && (
+              <Panel
+                title={tx("Táctica habitual del rival")}
+                meta={tx("{{v0}} partido(s) con datos de sector", {
+                  v0: data.tacticHistory.matchesAnalysed,
+                })}
+              >
+                <div className="grid gap-4 p-4 sm:grid-cols-2 [&>*]:min-w-0">
+                  <div>
+                    <Chart
+                      ariaLabel={tx(
+                        "Reparto de las tácticas que ha usado el rival en los partidos vistos",
+                      )}
+                      height={Math.max(
+                        200,
+                        data.tacticHistory.tactics.length * 30,
+                      )}
+                      option={sharePieOption(
+                        data.tacticHistory.tactics.map((t) => ({
+                          name: t.label,
+                          value: t.count,
+                        })),
+                      )}
+                    />
+                  </div>
+                  <div className="space-y-3">
+                    {data.tacticHistory.mostCommonTactic && (
+                      <div>
+                        <div className="text-xs text-[var(--muted)]">
+                          {tx("Táctica más usada")}
+                        </div>
+                        <div className="text-lg font-semibold">
+                          {data.tacticHistory.mostCommonTactic.label}{" "}
+                          <span className="text-sm font-normal text-[var(--muted)]">
+                            ({data.tacticHistory.mostCommonTactic.count}{" "}
+                            {tx("de")} {data.tacticHistory.matchesAnalysed} ·{" "}
+                            {data.tacticHistory.mostCommonTactic.pct.toFixed(2)}
+                            %)
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                    {data.tacticHistory.avgTacticSkill != null && (
+                      <div>
+                        <div className="text-xs text-[var(--muted)]">
+                          {tx("Nivel medio de táctica")}
+                        </div>
+                        <div className="text-lg font-semibold tabular-nums">
+                          {data.tacticHistory.avgTacticSkill.toFixed(2)}
+                        </div>
+                      </div>
+                    )}
+                    {data.tacticHistory.mostCommonFormation && (
+                      <div>
+                        <div className="text-xs text-[var(--muted)]">
+                          {tx("Formación más usada")}
+                        </div>
+                        <div className="text-lg font-semibold">
+                          {data.tacticHistory.mostCommonFormation.formation}{" "}
+                          <span className="text-sm font-normal text-[var(--muted)]">
+                            ({data.tacticHistory.mostCommonFormation.count}{" "}
+                            {tx("de")} {data.tacticHistory.matchesAnalysed} ·{" "}
+                            {data.tacticHistory.mostCommonFormation.pct.toFixed(
+                              2,
+                            )}
+                            %)
+                          </span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </Panel>
+            )}
+
+            <Panel
+              title={tx("Jugadores del rival identificados")}
+              meta={tx(
+                "top 5 por TSI, de sus últimos partidos{{v0}}, sea contra quien sea",
+                { v0: claseDePartidosPlural },
+              )}
+            >
+              {data.rivalRosterSample.length === 0 ? (
+                <Empty>
+                  {tx(
+                    "Aún no se ha visto a ningún jugador de este equipo en un partido jugado.",
+                  )}
+                </Empty>
+              ) : (
+                <DataTable
+                  rows={data.rivalRosterSample}
+                  columns={rosterColumns}
+                  rowKey={(r) => r.name}
+                  initialSort="tsi"
+                  emptyMessage={tx("Sin jugadores identificados.")}
+                />
+              )}
+            </Panel>
+          </div>
+        )}
+
+        {section === "marcaje" && (
           <Panel title={tx("Sugerencia de marcaje al hombre")}>
             {data.manMarking ? (
               <div className="space-y-2 p-4">
@@ -415,257 +703,8 @@ export function RivalPage() {
               </Empty>
             )}
           </Panel>
-        </div>
-
-        <Panel title={tx("Rotación del ataque")}>
-          {data.sideRotation ? (
-            <div className="space-y-3 p-4">
-              <AttackLanes rotation={data.sideRotation} />
-              <p className="text-xs text-[var(--muted)]">
-                {data.sideRotation.dominantPct === 100
-                  ? tx(
-                      "Lado fuerte fijo, sin excepción: la {{v0}} fue el carril más fuerte en los {{v1}} de {{v2}} partidos vistos.",
-                      {
-                        v0: nombreDeCarril(data.sideRotation.strongSide),
-                        v1: data.sideRotation.matchesAnalysed,
-                        v2: data.sideRotation.matchesAnalysed,
-                      },
-                    )
-                  : data.sideRotation.rotates
-                    ? tx(
-                        "Rota: ningún lado domina de forma consistente, el más fuerte cambió partido a partido en sus últimos {{v0}} partido(s){{v1}}.",
-                        {
-                          v0: data.sideRotation.matchesAnalysed,
-                          v1: claseDePartidos,
-                        },
-                      )
-                    : tx(
-                        "Lado fuerte habitual: la {{v0}} fue el carril más fuerte en el {{v1}}% de sus últimos {{v2}} partido(s), con variación partido a partido, no siempre por el mismo margen.",
-                        {
-                          v0: nombreDeCarril(data.sideRotation.strongSide),
-                          v1: data.sideRotation.dominantPct.toFixed(2),
-                          v2: data.sideRotation.matchesAnalysed,
-                        },
-                      )}
-              </p>
-            </div>
-          ) : (
-            <Empty>
-              {tx("Sin partidos")}
-              {claseDePartidosPlural}{" "}
-              {tx("recientes del rival con datos de sector.")}
-            </Empty>
-          )}
-        </Panel>
-
-        <Panel title={tx("Rotación de la defensa")}>
-          {data.defenseRotation ? (
-            <div className="space-y-3 p-4">
-              <DefenseLanes rotation={data.defenseRotation} />
-              <p className="text-xs text-[var(--muted)]">
-                {data.defenseRotation.weakPct === 100
-                  ? tx(
-                      "Lado débil fijo, sin excepción: la {{v0}} fue su carril más flojo en los {{v1}} de {{v2}} partidos vistos.",
-                      {
-                        v0: nombreDeCarril(data.defenseRotation.weakSide),
-                        v1: data.defenseRotation.matchesAnalysed,
-                        v2: data.defenseRotation.matchesAnalysed,
-                      },
-                    )
-                  : data.defenseRotation.rotates
-                    ? tx(
-                        "Rota: ningún lado es el más flojo de forma consistente, el más débil cambió partido a partido en sus últimos {{v0}} partido(s){{v1}}.",
-                        {
-                          v0: data.defenseRotation.matchesAnalysed,
-                          v1: claseDePartidos,
-                        },
-                      )
-                    : tx(
-                        "Lado débil habitual: la {{v0}} fue su carril más flojo en el {{v1}}% de sus últimos {{v2}} partido(s).",
-                        {
-                          v0: nombreDeCarril(data.defenseRotation.weakSide),
-                          v1: data.defenseRotation.weakPct.toFixed(2),
-                          v2: data.defenseRotation.matchesAnalysed,
-                        },
-                      )}
-              </p>
-            </div>
-          ) : (
-            <Empty>
-              {tx("Sin partidos")}
-              {claseDePartidosPlural}{" "}
-              {tx("recientes del rival con datos de sector.")}
-            </Empty>
-          )}
-        </Panel>
-      </div>
-
-      <PitchZoneDuelsPanel
-        duels={data.pitchZoneDuels}
-        matchesAnalysed={data.pitchZonesMatchesAnalysed}
-        sources={data.pitchZoneSources}
-        methodOwn={data.pitchZoneMethodOwn ?? methodOwn}
-        methodRival={methodRival}
-        onMethodOwnChange={setMethodOwn}
-        onMethodRivalChange={setMethodRival}
-        submittedAvailable={data.submittedLineupAvailable}
-        ownTeamName={data.ownTeamName}
-        rivalTeamName={data.rivalName}
-        ultimoPropio={data.ultimoPartidoPropio}
-        ultimoRival={data.ultimoPartidoRival}
-      />
-
-      {/* EL PRONÓSTICO VA DEBAJO DEL MAPA, y no arriba del todo como estuvo
-          hasta el 2026-09-09. Los dos comen de los mismos dos selectores
-          --«Tu fuente» y «Fuente rival»-- así que ponerlos separados dejaba a
-          quien tocaba un botón sin ver que el otro panel también se movía. */}
-      {/* Sin los duelos que el modelo necesita no hay pronóstico, y el panel
-          no se pinta: la proyección por TSI que lo sustituía se retiró el
-          2026-11-25. */}
-      {data.prediction && (
-        <ProjectionPanel
-          title={tx("Pronóstico contra {{v0}}", { v0: data.rivalName })}
-          meta={tx("{{v0}} contra {{v1}}", {
-            v0:
-              ETIQUETA_DE_METODO[data.prediction.metodoPropio] ??
-              data.prediction.metodoPropio,
-            v1:
-              ETIQUETA_DE_METODO[data.prediction.metodoRival] ??
-              data.prediction.metodoRival,
-          })}
-        >
-          <div className="space-y-3 p-4">
-            <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
-              <span>
-                <span className="font-medium">{tx("Tu equipo")}</span>
-                <span className="mx-2 text-[var(--muted)]">{tx("vs")}</span>
-                <span>{data.rivalName}</span>
-              </span>
-              <span className="text-xs text-[var(--muted)]">
-                {tx("goles esperados")} {data.prediction.expectedOwnGoals} –{" "}
-                {data.prediction.expectedRivalGoals}{" "}
-                {tx("· resultado más probable")}{" "}
-                {data.prediction.mostLikelyScore}
-              </span>
-            </div>
-            <BarraDePrediccion
-              tuLabel={tx("Tu equipo")}
-              tuValor={data.prediction.ownProbability}
-              rivalLabel={data.rivalName}
-              rivalValor={data.prediction.rivalProbability}
-              empate={data.prediction.drawProbability ?? undefined}
-            />
-            {/* 2026-09-13, pedido del usuario: fuera la frase de «sale de los
-                mismos partidos… no sabe de bajas» y el aviso de las acciones
-                indirectas con alineación enviada. Queda sólo lo que cambia
-                cómo se lee la barra: un partido sin cruce es hipotético, y en
-                Copa no hay empate. */}
-            {(data.prediction.esCopa || !data.prediction.hayCruce) && (
-              <p className="prosa text-xs leading-relaxed text-[var(--muted)]">
-                {!data.prediction.hayCruce
-                  ? tx(
-                      "No tenéis ningún cruce pendiente: es un partido hipotético.",
-                    )
-                  : tx(
-                      "En Copa alguien tiene que pasar: el empate se reparte entre los dos.",
-                    )}
-              </p>
-            )}
-          </div>
-        </ProjectionPanel>
-      )}
-
-      {data.tacticHistory && (
-        <Panel
-          title={tx("Táctica habitual del rival")}
-          meta={tx("{{v0}} partido(s) con datos de sector", {
-            v0: data.tacticHistory.matchesAnalysed,
-          })}
-        >
-          <div className="grid gap-4 p-4 sm:grid-cols-2 [&>*]:min-w-0">
-            <div>
-              <Chart
-                ariaLabel={tx(
-                  "Reparto de las tácticas que ha usado el rival en los partidos vistos",
-                )}
-                height={Math.max(200, data.tacticHistory.tactics.length * 30)}
-                option={sharePieOption(
-                  data.tacticHistory.tactics.map((t) => ({
-                    name: t.label,
-                    value: t.count,
-                  })),
-                )}
-              />
-            </div>
-            <div className="space-y-3">
-              {data.tacticHistory.mostCommonTactic && (
-                <div>
-                  <div className="text-xs text-[var(--muted)]">
-                    {tx("Táctica más usada")}
-                  </div>
-                  <div className="text-lg font-semibold">
-                    {data.tacticHistory.mostCommonTactic.label}{" "}
-                    <span className="text-sm font-normal text-[var(--muted)]">
-                      ({data.tacticHistory.mostCommonTactic.count} {tx("de")}{" "}
-                      {data.tacticHistory.matchesAnalysed} ·{" "}
-                      {data.tacticHistory.mostCommonTactic.pct.toFixed(2)}%)
-                    </span>
-                  </div>
-                </div>
-              )}
-              {data.tacticHistory.avgTacticSkill != null && (
-                <div>
-                  <div className="text-xs text-[var(--muted)]">
-                    {tx("Nivel medio de táctica")}
-                  </div>
-                  <div className="text-lg font-semibold tabular-nums">
-                    {data.tacticHistory.avgTacticSkill.toFixed(2)}
-                  </div>
-                </div>
-              )}
-              {data.tacticHistory.mostCommonFormation && (
-                <div>
-                  <div className="text-xs text-[var(--muted)]">
-                    {tx("Formación más usada")}
-                  </div>
-                  <div className="text-lg font-semibold">
-                    {data.tacticHistory.mostCommonFormation.formation}{" "}
-                    <span className="text-sm font-normal text-[var(--muted)]">
-                      ({data.tacticHistory.mostCommonFormation.count} {tx("de")}{" "}
-                      {data.tacticHistory.matchesAnalysed} ·{" "}
-                      {data.tacticHistory.mostCommonFormation.pct.toFixed(2)}%)
-                    </span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
-        </Panel>
-      )}
-
-      <Panel
-        title={tx("Jugadores del rival identificados")}
-        meta={tx(
-          "top 5 por TSI, de sus últimos partidos{{v0}}, sea contra quien sea",
-          { v0: claseDePartidosPlural },
         )}
-      >
-        {data.rivalRosterSample.length === 0 ? (
-          <Empty>
-            {tx(
-              "Aún no se ha visto a ningún jugador de este equipo en un partido jugado.",
-            )}
-          </Empty>
-        ) : (
-          <DataTable
-            rows={data.rivalRosterSample}
-            columns={rosterColumns}
-            rowKey={(r) => r.name}
-            initialSort="tsi"
-            emptyMessage={tx("Sin jugadores identificados.")}
-          />
-        )}
-      </Panel>
+      </PanelDePestanas>
     </div>
   );
 }
