@@ -170,6 +170,7 @@ export type {
 } from "./resumen";
 export type {
   LastPurchase,
+  TopTsiPlayer,
   PartidoConMarcador,
   PitchZoneDuel,
   PitchZoneSource,

@@ -56,6 +56,15 @@ export interface LastPurchase {
   lastPosition: string | null;
 }
 
+/** El jugador de más TSI de cada plantilla (barra «Mayor TSI», 2026-12-07). */
+export interface TopTsiPlayer {
+  playerName: string;
+  tsi: number;
+  ageYears: number | null;
+  /** El puesto en el que se le ha visto jugar, de las alineaciones ya leídas. */
+  lastPosition: string | null;
+}
+
 export interface RivalScouting {
   rivalHtTeamId: number;
   rivalName: string | null;
@@ -81,6 +90,10 @@ export interface RivalScouting {
   lastPurchase: {
     own: LastPurchase | null;
     rival: LastPurchase | null;
+  };
+  topTsiPlayer: {
+    own: TopTsiPlayer | null;
+    rival: TopTsiPlayer | null;
   };
   /** TSI, forma, condición y experiencia son públicas de un rival (CHPP
    * expone esos campos aunque oculte las skills exactas). El liderazgo del
