@@ -367,6 +367,31 @@ def _with_last_position(
     }
 
 
+def _el_de_mas_tsi(
+    jugadores: list[dict[str, Any]], positions: dict[int, int]
+) -> dict[str, Any] | None:
+    """El jugador de más TSI de una plantilla, para la barra «Mayor TSI».
+
+    2026-12-07, pedido del usuario: una barra más en la comparación de
+    plantilla, con la misma anatomía que «Último fichaje». Vale para los dos
+    lados: la plantilla propia trae `name` y la del rival `first_name` y
+    `last_name`. El puesto sale de las alineaciones ya leídas, sin llamadas.
+    """
+    if not jugadores:
+        return None
+    mejor = max(jugadores, key=lambda j: j.get("tsi") or 0)
+    nombre = (
+        mejor.get("name") or f"{mejor.get('first_name', '')} {mejor.get('last_name', '')}".strip()
+    )
+    codigo = positions.get(mejor.get("ht_player_id") or 0)
+    return {
+        "player_name": nombre,
+        "tsi": mejor.get("tsi") or 0,
+        "age_years": mejor.get("age_years"),
+        "last_position": match_position_name(codigo) if codigo else None,
+    }
+
+
 def _most_recent_by_date(
     items: list[dict[str, Any]], date_key: str, limit: int
 ) -> list[dict[str, Any]]:
@@ -1681,6 +1706,10 @@ async def rival_scouting(
                 "last_purchase": {
                     "own": _with_last_position(ultima_compra_propia, own_position_by_id),
                     "rival": _with_last_position(ultima_compra_rival, rival_position_by_id),
+                },
+                "top_tsi_player": {
+                    "own": _el_de_mas_tsi(own_players, own_position_by_id),
+                    "rival": _el_de_mas_tsi(rival_players_raw, rival_position_by_id),
                 },
                 "tsi_histogram": {
                     "grid": histogram.grid,

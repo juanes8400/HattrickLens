@@ -24,6 +24,7 @@ import { date, metric, number } from "../hooks/useFormat";
 import { useDashboard, useRivalScouting } from "../hooks/useTeam";
 import type {
   LastPurchase,
+  TopTsiPlayer,
   PartidoConMarcador,
   PitchZoneDuel,
   PitchZoneMethod,
@@ -1038,6 +1039,10 @@ function ComparisonPanel({
         {metrics.map((m) => (
           <ComparisonRow key={m.label} {...m} />
         ))}
+        <TopTsiRow
+          own={data.topTsiPlayer?.own ?? null}
+          rival={data.topTsiPlayer?.rival ?? null}
+        />
         <ComparisonRow
           label={tx("Liderazgo del entrenador")}
           own={data.comparison.trainerLeadership.own}
@@ -1053,6 +1058,69 @@ function ComparisonPanel({
         />
       </div>
     </Panel>
+  );
+}
+
+/**
+ * El jugador de más TSI de cada plantilla (2026-12-07, pedido del usuario:
+ * «simplemente otra barra con información del mayor TSI»).
+ *
+ * La misma anatomía que «Último fichaje»: arriba el TSI y el puesto, la barra
+ * compara los dos TSI y debajo van el nombre y la edad.
+ */
+function TopTsiRow({
+  own,
+  rival,
+}: {
+  own: TopTsiPlayer | null;
+  rival: TopTsiPlayer | null;
+}) {
+  if (!own && !rival) return null;
+  const max = Math.max(own?.tsi ?? 0, rival?.tsi ?? 0, 1);
+  const ancho = (j: TopTsiPlayer | null) =>
+    j ? Math.max((j.tsi / max) * 100, j.tsi > 0 ? 3 : 0) : 0;
+  const arriba = (j: TopTsiPlayer | null) =>
+    j ? `${number(j.tsi)}${j.lastPosition ? ` · ${j.lastPosition}` : ""}` : "-";
+  const pie = (j: TopTsiPlayer | null) =>
+    j
+      ? j.ageYears != null
+        ? `${j.playerName} · ${tx("{{v0}} años", { v0: j.ageYears })}`
+        : j.playerName
+      : "";
+
+  return (
+    <div>
+      <div className="mb-1.5 grid grid-cols-3 items-center text-xs">
+        <span className="tabular-nums font-semibold text-[var(--text)]">
+          {arriba(own)}
+        </span>
+        <span className="text-center text-[var(--muted)]">
+          {tx("Mayor TSI")}
+        </span>
+        <span className="text-right tabular-nums font-semibold text-[var(--text)]">
+          {arriba(rival)}
+        </span>
+      </div>
+      <div className="flex h-2.5 items-center gap-1">
+        <div className="flex h-2.5 flex-1 justify-end overflow-hidden rounded-l-full bg-[var(--surface-2)]">
+          <div
+            className="h-full rounded-l-full transition-[width]"
+            style={{ width: `${ancho(own)}%`, background: OWN_COLOR }}
+          />
+        </div>
+        <div className="h-4 w-px shrink-0 bg-[var(--border)]" />
+        <div className="h-2.5 flex-1 overflow-hidden rounded-r-full bg-[var(--surface-2)]">
+          <div
+            className="h-full rounded-r-full transition-[width]"
+            style={{ width: `${ancho(rival)}%`, background: RIVAL_COLOR }}
+          />
+        </div>
+      </div>
+      <div className="mt-1 flex justify-between gap-3 text-[10px] text-[var(--muted)]">
+        <span className="truncate">{pie(own)}</span>
+        <span className="truncate text-right">{pie(rival)}</span>
+      </div>
+    </div>
   );
 }
 
