@@ -515,6 +515,7 @@ class PlayerBalanceQueryService:
                             m.Player.purchase_price_manual,
                             m.Player.purchased_at,
                             m.Player.purchased_at_manual,
+                            m.Player.arrived_at,
                             m.Player.sale_price,
                             m.Player.sold_at,
                             m.Player.listing_count,
@@ -1113,6 +1114,13 @@ class PlayerBalanceQueryService:
                 purchase_price = p.purchase_price_manual
                 purchased_at = p.purchased_at_manual
                 is_manual = True
+            # EL CANTERANO LLEGÓ EL DÍA DE SU ASCENSO (2026-12-07, Ireneo
+            # Rodríguez). Sin compra no había fecha de llegada, y sin ella no
+            # se contaban sus sueldos desde el ascenso ni salía su «Precio de
+            # venta vs costo». `ArrivalDate` es la llegada al club ACTUAL, así
+            # que sólo vale para la etapa abierta.
+            if purchased_at is None and is_academy and etapa.left_at is None:
+                purchased_at = p.arrived_at
             sale_price = conv(etapa.sale_price)
 
             # 2026-08-05, edge case real encontrado en vivo (jugador

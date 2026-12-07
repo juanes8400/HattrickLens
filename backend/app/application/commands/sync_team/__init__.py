@@ -598,6 +598,13 @@ class SyncTeamHandler(  # noqa: D101
             player_id = await uow.players.upsert_identity(
                 p["ht_player_id"], team_id, p["first_name"], p["last_name"]
             )
+            # La llegada se guarda antes de mirar la huella: no forma parte de
+            # ella, y quien ya estaba en la plantilla no escribiría foto nueva.
+            llegada = _parse_dt(p.get("arrival_date"))
+            if llegada is not None:
+                fila = await uow.session.get(m.Player, player_id)
+                if fila is not None:
+                    fila.arrived_at = llegada
             new_hash = content_hash(p)
             last_hash = await uow.players.get_last_snapshot_hash(p["ht_player_id"])
             if last_hash == new_hash:

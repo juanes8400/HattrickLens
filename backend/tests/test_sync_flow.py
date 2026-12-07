@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -1067,5 +1068,34 @@ def test_sync_partial_on_chpp_failure() -> None:
         assert result.errors
         assert "plantilla (jugadores)" in result.errors[0]
         assert not any(e.startswith("players:") for e in result.errors)
+
+    asyncio.run(run())
+
+
+def test_la_plantilla_guarda_cuando_llego_cada_jugador() -> None:
+    """2026-12-07, Ireneo Rodríguez: un canterano no tiene compra, y su única
+    fecha de llegada es `ArrivalDate`. Se guarda aunque la foto no cambie: la
+    segunda sincronización no escribe fotos y aun así la deja al día."""
+
+    async def run() -> None:
+        uow, chpp, team_id = await _setup()
+        handler = SyncTeamHandler(uow, chpp)
+        cmd = SyncTeamCommand(user_id=1, team_id=team_id, ht_team_id=537758, files=["players"])
+        await handler.execute(cmd)
+        async with uow as u:
+            alberto = await u.session.scalar(
+                select(m.Player).where(m.Player.ht_player_id == 468921494)
+            )
+            alberto.arrived_at = None
+            await u.session.commit()
+        segunda = await handler.execute(cmd)
+        assert segunda.snapshots_written == 0
+        async with uow as u:
+            alberto = await u.session.scalar(
+                select(m.Player).where(m.Player.ht_player_id == 468921494)
+            )
+            # 2026-07-17 21:59 en Suecia (verano, UTC+2) son las 19:59 UTC.
+            llegada = alberto.arrived_at.replace(tzinfo=None)
+            assert llegada == datetime(2026, 7, 17, 19, 59)
 
     asyncio.run(run())
