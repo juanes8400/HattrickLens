@@ -231,6 +231,9 @@ def test_detects_training_type_change() -> None:
     new = {**TRAINING_OLD, "training_type": 4}
     out = diff_training(TRAINING_OLD, new)
     assert any("Pases (defensas y centrocampistas) -> Anotación" in c for c in summaries(out))
+    # Y no se pinta como cantidad: el número es un código, no algo que se resta.
+    (tipo,) = [c for c in out if c.metric == "training_type"]
+    assert tipo.kind == "event"
 
 
 def test_detects_new_trainer() -> None:

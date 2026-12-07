@@ -548,7 +548,9 @@ def diff_training(old: dict[str, Any] | None, new: dict[str, Any]) -> list[Chang
                 label="Tipo",
                 before=before,
                 after=after,
-                kind="count",
+                # Un código de Hattrick, no una cantidad: «event», para que nadie
+                # lo pinte como un número que sube o baja (2026-12-04).
+                kind="event",
                 # Con su nombre, no con el número: "tipo 10 -> 2" no lo entiende
                 # nadie, y este aviso existe justo para leerse de un vistazo.
                 before_label=training_name(before) if before is not None else None,
