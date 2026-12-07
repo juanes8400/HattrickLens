@@ -278,6 +278,8 @@ class PrecioComparable:
     #: El tope de días que Hattrick añade a los 17 años, o `None`. No sale en
     #: la cadena de criterios del juego pero sí filtra, así que se enseña.
     tope_de_dias: int | None
+    #: La otra mitad de los 17: «Días >= 25», cuando el jugador ya pasó de 24.
+    suelo_de_dias: int | None
     #: Cómo se llama el dinero que se está enseñando. Todas las cifras de
     #: aquí ya vienen divididas por la tasa del país.
     moneda: str
@@ -348,7 +350,7 @@ async def precio_de(
     # Los filtros del juego para ESTE jugador. Es una función pura del dominio,
     # sin consultas ni cuota: la misma que decide si una venta lleva el sello.
     niveles = dict(objetivo.habilidades)
-    criterios = criterios_de(objetivo.edad, niveles)
+    criterios = criterios_de(objetivo.edad, niveles, objetivo.dias)
 
     return PrecioComparable(
         media=convertido(estimacion.media) if estimacion.media is not None else None,
@@ -387,6 +389,7 @@ async def precio_de(
         edad_minima=criterios.edad_minima,
         edad_maxima=criterios.edad_maxima,
         tope_de_dias=criterios.tope_de_dias,
+        suelo_de_dias=criterios.suelo_de_dias,
         moneda=moneda,
         serie=await _serie(session, team_id, ht_player_id, convertido, momento),
         # La fila de referencia: el propio jugador, con la misma forma que una
@@ -610,6 +613,7 @@ async def precios_de_la_plantilla(
             foto.age_years or 0,
             {h: getattr(foto, h, 0) or 0 for h in HABILIDADES},
             especialidad=foto.specialty or 0,
+            dias=foto.age_days if foto.age_days is not None else -1,
         )
         if objetivo is None:
             continue
@@ -717,6 +721,7 @@ async def maximos_y_pujas(
             foto.age_years or 0,
             {h: getattr(foto, h, 0) or 0 for h in HABILIDADES},
             especialidad=foto.specialty or 0,
+            dias=foto.age_days if foto.age_days is not None else -1,
         )
         if objetivo is None:
             continue
@@ -860,6 +865,7 @@ async def _objetivo_del_jugador(
             foto.age_years or 0,
             {h: getattr(foto, h, 0) or 0 for h in HABILIDADES},
             especialidad=foto.specialty or 0,
+            dias=foto.age_days if foto.age_days is not None else -1,
         ),
         jugador,
         foto,

@@ -223,12 +223,16 @@ function CriteriosDeHattrick({ datos }: { datos: PrecioComparable }) {
       </div>
       <div className="flex flex-wrap gap-1.5">
         <Filtro nombre={tx("Edad")} valor={edad} />
-        {datos.topeDeDias != null && (
+        {(datos.topeDeDias != null || datos.sueloDeDias != null) && (
           <Filtro
             nombre={tx("Días")}
-            valor={`≤ ${datos.topeDeDias}`}
+            valor={
+              datos.topeDeDias != null
+                ? `≤ ${datos.topeDeDias}`
+                : `≥ ${datos.sueloDeDias}`
+            }
             ayuda={tx(
-              "A los 17 años Hattrick añade un tope de días, y es una constante: el mismo perfil pedido desde dos fichas con días distintos da el mismo número.",
+              "A los 17 años Hattrick parte el año en dos mitades por los días: hasta 24 o desde 25, según los días que tenga el jugador.",
             )}
           />
         )}

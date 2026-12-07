@@ -1228,6 +1228,38 @@ def test_el_tope_de_dias_en_el_sello(dias: int, lo_ensenaria: bool) -> None:
     assert lo_ensenaria_hattrick(candidato, objetivo) is lo_ensenaria
 
 
+#: LA SEGUNDA MITAD DE LOS 17 (2026-12-07). Si el jugador tuyo ya pasó de 24
+#: días, Hattrick busca «Días >= 25»: el de 33 días se compara con los de su
+#: mitad, no con los más jóvenes. (días del candidato, si Hattrick lo enseñaría)
+LA_SEGUNDA_MITAD_EN_EL_SELLO: list[tuple[int, bool]] = [
+    (0, False),
+    (24, False),
+    (25, True),
+    (33, True),
+    (80, True),
+    (-1, True),
+]
+
+
+@pytest.mark.parametrize("dias,lo_ensenaria", LA_SEGUNDA_MITAD_EN_EL_SELLO)
+def test_la_segunda_mitad_de_los_17_en_el_sello(dias: int, lo_ensenaria: bool) -> None:
+    niveles = _hab(defending=12, playmaking=9)
+    objetivo = replace(_objetivo(), edad=17, habilidades=niveles, dias=33)
+    candidato = candidato_de(_fila(1, edad=17, age_days=dias, skills=dict(niveles)))
+    assert candidato is not None
+    assert lo_ensenaria_hattrick(candidato, objetivo) is lo_ensenaria
+
+
+def test_la_segunda_mitad_cambia_la_clave_y_la_primera_no() -> None:
+    """La primera mitad conserva la clave de siempre --no marca un cambio de
+    criterios que no hubo-- y la segunda la distingue."""
+    niveles = _hab(defending=12, playmaking=9)
+    base = replace(_objetivo(), edad=17, habilidades=niveles)
+    sin_dias = clave_de_criterios(base)
+    assert clave_de_criterios(replace(base, dias=10)) == sin_dias
+    assert clave_de_criterios(replace(base, dias=33)) == sin_dias + "|dias:>=25"
+
+
 @pytest.mark.parametrize("edad", [16, 18, 25, 33])
 def test_el_tope_de_dias_solo_es_de_los_17(edad: int) -> None:
     """Fuera de los 17 no hay tope, así que los días no quitan el sello."""

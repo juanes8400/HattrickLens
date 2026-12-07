@@ -217,6 +217,7 @@ async def correr_el_paso_del_mercado(
             jugador.edad,
             jugador.habilidades,
             especialidad=jugador.especialidad,
+            dias=jugador.dias,
         )
         if objetivo is None:
             # Sin las siete habilidades no hay regla que preguntar. No se
@@ -390,6 +391,7 @@ async def _anotar_la_serie(
             jugador.edad,
             jugador.habilidades,
             especialidad=jugador.especialidad,
+            dias=jugador.dias,
         )
         if objetivo is None:
             continue
@@ -459,7 +461,9 @@ def _otros_objetivos(plantilla: Sequence[_Jugador], menos_este: int) -> tuple[Ob
     for j in plantilla:
         if j.ht_player_id == menos_este:
             continue
-        otro = objetivo_de(j.ht_player_id, j.edad, j.habilidades, especialidad=j.especialidad)
+        otro = objetivo_de(
+            j.ht_player_id, j.edad, j.habilidades, especialidad=j.especialidad, dias=j.dias
+        )
         if otro is not None:
             salida.append(otro)
     return tuple(salida)
@@ -475,6 +479,9 @@ class _Jugador:
     habilidades: dict[str, int]
     #: Cuándo se le barrió el mercado por última vez. Cumple `_ConSello`.
     market_swept_at: datetime | None
+    #: Los días de su edad, que a los 17 deciden la mitad del año que busca
+    #: Hattrick. `-1` si la foto no los trae.
+    dias: int = -1
 
 
 async def _plantilla(session: AsyncSession, team_id: int) -> list[_Jugador]:
@@ -515,6 +522,7 @@ async def _plantilla(session: AsyncSession, team_id: int) -> list[_Jugador]:
                 ht_player_id=jugador.ht_player_id,
                 market_swept_at=jugador.market_swept_at,
                 edad=foto.age_years or 0,
+                dias=foto.age_days if foto.age_days is not None else -1,
                 especialidad=foto.specialty or 0,
                 habilidades={h: getattr(foto, h, 0) or 0 for h in HABILIDADES},
             )

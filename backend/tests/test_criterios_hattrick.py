@@ -706,6 +706,20 @@ def test_a_los_diecisiete_hay_tope_de_dias() -> None:
     assert criterios_de(18, perfil(defending=12, playmaking=9)).tope_de_dias is None
 
 
+@pytest.mark.parametrize(
+    "dias,tope,suelo",
+    [(-1, 24, None), (2, 24, None), (20, 24, None), (24, 24, None), (25, None, 25), (33, None, 25)],
+)
+def test_a_los_diecisiete_el_ano_se_parte_en_dos(
+    dias: int, tope: int | None, suelo: int | None
+) -> None:
+    """2026-12-07: desde la ficha de uno de 17 años y 33 días Hattrick pone
+    «Días >= 25», no «<= 24». Los de 2 y 20 días eran los medidos antes."""
+    criterios = criterios_de(17, perfil(defending=12, playmaking=9), dias)
+    assert (criterios.tope_de_dias, criterios.suelo_de_dias) == (tope, suelo)
+    assert criterios_de(18, perfil(defending=12, playmaking=9), dias).suelo_de_dias is None
+
+
 def test_el_balon_parado_no_toca_al_jugador_de_campo() -> None:
     """Medido: Defensa 14 y Jugadas 10 dan lo mismo con balon parado 0, 12 o 20."""
     sin = criterios_de(25, perfil(defending=14, playmaking=10))
@@ -1350,8 +1364,13 @@ def test_la_cola_va_en_el_orden_del_corte_y_no_de_la_plantilla() -> None:
     criterios = criterios_de(
         31,
         perfil(
-            playmaking=10, keeper=9, passing=8, scoring=5, winger=4,
-            defending=2, set_pieces=5,
+            playmaking=10,
+            keeper=9,
+            passing=8,
+            scoring=5,
+            winger=4,
+            defending=2,
+            set_pieces=5,
         ),
     )
     assert _pinta(criterios) == "Ed=31 Jug=10 Pas=8 Ano 4-6 Lat<=4 Def<=4 Por<=10"
@@ -1371,6 +1390,7 @@ def test_con_la_primera_en_cinco_el_tercero_no_llega_a_criterio() -> None:
 
 # --- La invariante mas fuerte: el jugador cumple sus propios criterios -----
 
+
 #: POR QUE IMPORTA. Los criterios describen jugadores PARECIDOS al nuestro, asi
 #: que el nuestro tiene que entrar en todos: si una banda no contiene su propio
 #: nivel, o la ventana de edad no contiene su edad, en produccion sale como una
@@ -1385,7 +1405,13 @@ def test_el_jugador_cumple_sus_propios_criterios() -> None:
 
     r = random.Random(7)
     habilidades = [
-        "keeper", "defending", "playmaking", "winger", "passing", "scoring", "set_pieces",
+        "keeper",
+        "defending",
+        "playmaking",
+        "winger",
+        "passing",
+        "scoring",
+        "set_pieces",
     ]
     for _ in range(3000):
         edad = r.randint(17, 33)
@@ -1403,7 +1429,13 @@ def test_los_perfiles_planos_tambien(nivel: int, edad: int) -> None:
     """Los planos son donde se juntan todos los empates, que es donde el orden
     y los operadores se pisan. Si la invariante aguanta ahi, aguanta."""
     habilidades = [
-        "keeper", "defending", "playmaking", "winger", "passing", "scoring", "set_pieces",
+        "keeper",
+        "defending",
+        "playmaking",
+        "winger",
+        "passing",
+        "scoring",
+        "set_pieces",
     ]
     for quien in habilidades:
         for extra in range(0, 4):
@@ -1662,21 +1694,54 @@ LAS_DOS_LISTAS_DEL_MEDIOCENTRO: list[tuple[dict[str, int], str]] = [
     # excelente es 8. Lo transcribi mal el 2026-10-12 y se paso dos horas en
     # PENDIENTES del banco como si el motor fallara. El motor daba [5,7].
     (dict(winger=8, scoring=8, defending=6), "Ed=25 Jug=16 Lat=8 Def 5-7 Pas<=4 Ano<=9 Por<=4"),
-    (dict(passing=9, scoring=10, defending=6), "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Def 5-8 Lat<=5 Por<=5"),
-    (dict(passing=9, scoring=10, defending=7), "Ed24-26 Jug=16 Pas 8-10 Ano 9-12 Def 6-9 Lat<=5 Por<=5"),
-    (dict(passing=9, scoring=10, defending=9), "Ed24-26 Jug=16 Pas 8-10 Ano 9-12 Def 7-12 Lat<=5 Por<=5"),
-    (dict(passing=12, scoring=13, defending=6), "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 5-8 Lat<=5 Por<=5"),
-    (dict(passing=12, scoring=13, defending=7), "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 6-9 Lat<=5 Por<=5"),
-    (dict(passing=12, scoring=13, defending=8), "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 6-11 Lat<=5 Por<=5"),
-    (dict(passing=12, scoring=13, defending=9), "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 7-12 Lat<=5 Por<=5"),
-    (dict(passing=12, scoring=13, defending=10), "Ed24-26 Jug=16 Pas 11-13 Ano>=13 Def 8-13 Lat<=5 Por<=5"),
-    (dict(passing=12, scoring=13, defending=11), "Ed24-26 Jug=16 Pas 11-13 Ano>=13 Def 9-14 Lat<=5 Por<=5"),
+    (
+        dict(passing=9, scoring=10, defending=6),
+        "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Def 5-8 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=9, scoring=10, defending=7),
+        "Ed24-26 Jug=16 Pas 8-10 Ano 9-12 Def 6-9 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=9, scoring=10, defending=9),
+        "Ed24-26 Jug=16 Pas 8-10 Ano 9-12 Def 7-12 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=12, scoring=13, defending=6),
+        "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 5-8 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=12, scoring=13, defending=7),
+        "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 6-9 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=12, scoring=13, defending=8),
+        "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 6-11 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=12, scoring=13, defending=9),
+        "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 7-12 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=12, scoring=13, defending=10),
+        "Ed24-26 Jug=16 Pas 11-13 Ano>=13 Def 8-13 Lat<=5 Por<=5",
+    ),
+    (
+        dict(passing=12, scoring=13, defending=11),
+        "Ed24-26 Jug=16 Pas 11-13 Ano>=13 Def 9-14 Lat<=5 Por<=5",
+    ),
     (dict(passing=5, scoring=6, defending=5), "Ed=25 Jug=16 Pas=5 Ano 5-7 Def 4-6 Lat<=4 Por<=4"),
     (dict(passing=5, scoring=6, defending=6), "Ed=25 Jug=16 Def=6 Pas 4-6 Ano 5-7 Lat<=4 Por<=4"),
     (dict(passing=5, scoring=6, defending=7), "Ed=25 Jug=16 Def=7 Pas 4-6 Ano 5-7 Lat<=4 Por<=4"),
     (dict(passing=7, scoring=8, defending=5), "Ed=25 Jug=16 Pas 6-8 Ano 7-9 Def 4-6 Lat<=4 Por<=4"),
-    (dict(passing=7, scoring=8, defending=9), "Ed24-26 Jug=16 Def 8-10 Pas 6-9 Ano 6-11 Lat<=5 Por<=5"),
-    (dict(winger=8, scoring=8, defending=0), "Ed24-26 Jug=16 Ano 7-9 Lat 7-10 Pas<=5 Def<=5 Por<=5"),
+    (
+        dict(passing=7, scoring=8, defending=9),
+        "Ed24-26 Jug=16 Def 8-10 Pas 6-9 Ano 6-11 Lat<=5 Por<=5",
+    ),
+    (
+        dict(winger=8, scoring=8, defending=0),
+        "Ed24-26 Jug=16 Ano 7-9 Lat 7-10 Pas<=5 Def<=5 Por<=5",
+    ),
 ]
 
 
@@ -1720,29 +1785,137 @@ def test_la_anotacion_y_el_lateral_del_medio(extra: dict[str, int], esperado: st
 #: que la plantilla del propietario aporta es una muestra que no elegí yo.
 #: (edad, perfil, lo que contestó Hattrick)
 LAS_FICHAS_REALES: list[tuple[int, dict[str, int], str]] = [
-    (29, perfil(keeper=1, defending=15, playmaking=6, winger=13, passing=13, scoring=5, set_pieces=3), "Ed28-30 Def=15 Pas 12-14 Lat>=13 Jug 5-8 Ano<=7 Por<=5"),
-    (29, perfil(keeper=1, defending=18, playmaking=10, winger=4, passing=9, scoring=4, set_pieces=3), "Ed28-30 Def=18 Jug 9-11 Pas 8-11 Lat<=5 Ano<=5 Por<=5"),
-    (30, perfil(keeper=1, defending=12, playmaking=11, winger=17, passing=13, scoring=5, set_pieces=9), "Ed29-31 Lat=17 Pas 12-14 Jug>=11 Def 10-15 Ano<=7 Por<=5"),
-    (29, perfil(keeper=1, defending=13, playmaking=11, winger=15, passing=11, scoring=3, set_pieces=2), "Ed28-30 Lat=15 Def 12-14 Jug>=11 Pas 9-14 Ano<=5 Por<=5"),
-    (30, perfil(keeper=1, defending=5, playmaking=13, winger=6, passing=13, scoring=15, set_pieces=2), "Ed29-31 Ano=15 Pas 12-14 Jug>=13 Lat 5-8 Def<=7 Por<=5"),
-    (28, perfil(keeper=1, defending=16, playmaking=12, winger=4, passing=9, scoring=3, set_pieces=6), "Ed27-29 Def=16 Jug 11-13 Pas 8-11 Lat<=5 Ano<=5 Por<=5"),
-    (29, perfil(keeper=1, defending=11, playmaking=12, winger=3, passing=16, scoring=4, set_pieces=1), "Ed28-30 Jug=12 Pas 15-17 Def>=11 Lat<=5 Ano<=5 Por<=5"),
-    (31, perfil(keeper=1, defending=4, playmaking=7, winger=4, passing=13, scoring=18, set_pieces=9), "Ed30-32 Ano=18 Pas 12-14 Jug 6-9 Lat<=5 Def<=5 Por<=5"),
-    (29, perfil(keeper=1, defending=16, playmaking=10, winger=10, passing=10, scoring=4, set_pieces=3), "Ed28-30 Def=16 Pas 9-11 Jug 9-12 Lat 8-13 Ano<=5 Por<=5"),
-    (28, perfil(keeper=1, defending=13, playmaking=3, winger=11, passing=14, scoring=5, set_pieces=2), "Ed27-29 Def=13 Pas 13-15 Lat>=11 Jug<=5 Ano<=7 Por<=5"),
-    (29, perfil(keeper=1, defending=14, playmaking=4, winger=11, passing=13, scoring=2, set_pieces=6), "Ed28-30 Def=14 Pas 12-14 Lat>=11 Jug<=5 Ano<=5 Por<=5"),
-    (28, perfil(keeper=15, defending=8, playmaking=2, winger=1, passing=2, scoring=3, set_pieces=20), "Ed27-29 Por=15 Def 7-9 BP>=14 Lat<=5 Ano<=5 Jug<=5"),
-    (26, perfil(keeper=1, defending=11, playmaking=6, winger=4, passing=9, scoring=3, set_pieces=4), "Ed=26 Def=11 Pas=9 Jug 5-7 Lat<=4 Ano<=4 Por<=4"),
-    (23, perfil(keeper=1, defending=10, playmaking=3, winger=4, passing=10, scoring=3, set_pieces=6), "Ed=23 Def=10 Pas 9-11 Lat<=4 Jug<=4 Ano<=4 Por<=4"),
-    (20, perfil(keeper=1, defending=4, playmaking=3, winger=6, passing=10, scoring=10, set_pieces=5), "Ed=20 Ano=10 Pas 9-11 Lat 5-7 Jug<=4 Def<=4 Por<=4"),
-    (20, perfil(keeper=1, defending=12, playmaking=2, winger=3, passing=6, scoring=5, set_pieces=4), "Ed=20 Def=12 Pas=6 Lat<=4 Jug<=4 Ano<=6 Por<=4"),
-    (23, perfil(keeper=1, defending=11, playmaking=6, winger=4, passing=8, scoring=3, set_pieces=9), "Ed=23 Def=11 Pas=8 Jug 5-7 Lat<=4 Ano<=4 Por<=4"),
-    (21, perfil(keeper=1, defending=12, playmaking=6, winger=4, passing=4, scoring=3, set_pieces=1), "Ed=21 Def=12 Jug=6 Pas<=4 Lat<=4 Ano<=4 Por<=4"),
-    (21, perfil(keeper=1, defending=11, playmaking=4, winger=7, passing=7, scoring=2, set_pieces=4), "Ed=21 Def=11 Pas 6-8 Lat 6-8 Jug<=4 Ano<=4 Por<=4"),
-    (21, perfil(keeper=2, defending=3, playmaking=5, winger=10, passing=7, scoring=5, set_pieces=1), "Ed=21 Lat=10 Pas=7 Jug 4-6 Ano 4-6 Def<=4 Por<=4"),
-    (20, perfil(keeper=2, defending=10, playmaking=4, winger=3, passing=3, scoring=3, set_pieces=3), "Ed=20 Def=10 Jug=4 Pas<=4 Lat<=4 Ano<=4 Por<=4"),
-    (34, perfil(keeper=1, defending=5, playmaking=7, winger=2, passing=13, scoring=2, set_pieces=8), "Ed=34 Jug=7 Pas 12-14 Def 4-6 Lat<=4 Ano<=4 Por<=4"),
-    (42, perfil(keeper=5, passing=1, set_pieces=11), "Ed35-99 Por=5 Def<=1 BP 9-13 Lat<=4 Ano<=4 Jug<=4"),
+    (
+        29,
+        perfil(
+            keeper=1, defending=15, playmaking=6, winger=13, passing=13, scoring=5, set_pieces=3
+        ),
+        "Ed28-30 Def=15 Pas 12-14 Lat>=13 Jug 5-8 Ano<=7 Por<=5",
+    ),
+    (
+        29,
+        perfil(keeper=1, defending=18, playmaking=10, winger=4, passing=9, scoring=4, set_pieces=3),
+        "Ed28-30 Def=18 Jug 9-11 Pas 8-11 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        30,
+        perfil(
+            keeper=1, defending=12, playmaking=11, winger=17, passing=13, scoring=5, set_pieces=9
+        ),
+        "Ed29-31 Lat=17 Pas 12-14 Jug>=11 Def 10-15 Ano<=7 Por<=5",
+    ),
+    (
+        29,
+        perfil(
+            keeper=1, defending=13, playmaking=11, winger=15, passing=11, scoring=3, set_pieces=2
+        ),
+        "Ed28-30 Lat=15 Def 12-14 Jug>=11 Pas 9-14 Ano<=5 Por<=5",
+    ),
+    (
+        30,
+        perfil(
+            keeper=1, defending=5, playmaking=13, winger=6, passing=13, scoring=15, set_pieces=2
+        ),
+        "Ed29-31 Ano=15 Pas 12-14 Jug>=13 Lat 5-8 Def<=7 Por<=5",
+    ),
+    (
+        28,
+        perfil(keeper=1, defending=16, playmaking=12, winger=4, passing=9, scoring=3, set_pieces=6),
+        "Ed27-29 Def=16 Jug 11-13 Pas 8-11 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        29,
+        perfil(
+            keeper=1, defending=11, playmaking=12, winger=3, passing=16, scoring=4, set_pieces=1
+        ),
+        "Ed28-30 Jug=12 Pas 15-17 Def>=11 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        31,
+        perfil(keeper=1, defending=4, playmaking=7, winger=4, passing=13, scoring=18, set_pieces=9),
+        "Ed30-32 Ano=18 Pas 12-14 Jug 6-9 Lat<=5 Def<=5 Por<=5",
+    ),
+    (
+        29,
+        perfil(
+            keeper=1, defending=16, playmaking=10, winger=10, passing=10, scoring=4, set_pieces=3
+        ),
+        "Ed28-30 Def=16 Pas 9-11 Jug 9-12 Lat 8-13 Ano<=5 Por<=5",
+    ),
+    (
+        28,
+        perfil(
+            keeper=1, defending=13, playmaking=3, winger=11, passing=14, scoring=5, set_pieces=2
+        ),
+        "Ed27-29 Def=13 Pas 13-15 Lat>=11 Jug<=5 Ano<=7 Por<=5",
+    ),
+    (
+        29,
+        perfil(
+            keeper=1, defending=14, playmaking=4, winger=11, passing=13, scoring=2, set_pieces=6
+        ),
+        "Ed28-30 Def=14 Pas 12-14 Lat>=11 Jug<=5 Ano<=5 Por<=5",
+    ),
+    (
+        28,
+        perfil(keeper=15, defending=8, playmaking=2, winger=1, passing=2, scoring=3, set_pieces=20),
+        "Ed27-29 Por=15 Def 7-9 BP>=14 Lat<=5 Ano<=5 Jug<=5",
+    ),
+    (
+        26,
+        perfil(keeper=1, defending=11, playmaking=6, winger=4, passing=9, scoring=3, set_pieces=4),
+        "Ed=26 Def=11 Pas=9 Jug 5-7 Lat<=4 Ano<=4 Por<=4",
+    ),
+    (
+        23,
+        perfil(keeper=1, defending=10, playmaking=3, winger=4, passing=10, scoring=3, set_pieces=6),
+        "Ed=23 Def=10 Pas 9-11 Lat<=4 Jug<=4 Ano<=4 Por<=4",
+    ),
+    (
+        20,
+        perfil(keeper=1, defending=4, playmaking=3, winger=6, passing=10, scoring=10, set_pieces=5),
+        "Ed=20 Ano=10 Pas 9-11 Lat 5-7 Jug<=4 Def<=4 Por<=4",
+    ),
+    (
+        20,
+        perfil(keeper=1, defending=12, playmaking=2, winger=3, passing=6, scoring=5, set_pieces=4),
+        "Ed=20 Def=12 Pas=6 Lat<=4 Jug<=4 Ano<=6 Por<=4",
+    ),
+    (
+        23,
+        perfil(keeper=1, defending=11, playmaking=6, winger=4, passing=8, scoring=3, set_pieces=9),
+        "Ed=23 Def=11 Pas=8 Jug 5-7 Lat<=4 Ano<=4 Por<=4",
+    ),
+    (
+        21,
+        perfil(keeper=1, defending=12, playmaking=6, winger=4, passing=4, scoring=3, set_pieces=1),
+        "Ed=21 Def=12 Jug=6 Pas<=4 Lat<=4 Ano<=4 Por<=4",
+    ),
+    (
+        21,
+        perfil(keeper=1, defending=11, playmaking=4, winger=7, passing=7, scoring=2, set_pieces=4),
+        "Ed=21 Def=11 Pas 6-8 Lat 6-8 Jug<=4 Ano<=4 Por<=4",
+    ),
+    (
+        21,
+        perfil(keeper=2, defending=3, playmaking=5, winger=10, passing=7, scoring=5, set_pieces=1),
+        "Ed=21 Lat=10 Pas=7 Jug 4-6 Ano 4-6 Def<=4 Por<=4",
+    ),
+    (
+        20,
+        perfil(keeper=2, defending=10, playmaking=4, winger=3, passing=3, scoring=3, set_pieces=3),
+        "Ed=20 Def=10 Jug=4 Pas<=4 Lat<=4 Ano<=4 Por<=4",
+    ),
+    (
+        34,
+        perfil(keeper=1, defending=5, playmaking=7, winger=2, passing=13, scoring=2, set_pieces=8),
+        "Ed=34 Jug=7 Pas 12-14 Def 4-6 Lat<=4 Ano<=4 Por<=4",
+    ),
+    (
+        42,
+        perfil(keeper=5, passing=1, set_pieces=11),
+        "Ed35-99 Por=5 Def<=1 BP 9-13 Lat<=4 Ano<=4 Jug<=4",
+    ),
     (43, perfil(playmaking=2), "Ed35-99 Jug=2 Pas<=2 Def<=4 Lat<=4 Ano<=4 Por<=4"),
     (45, perfil(passing=1, set_pieces=6), "Ed35-99 Lat=0 Pas<=2 Jug<=4 Def<=4 Ano<=4 Por<=4"),
 ]
@@ -1773,34 +1946,116 @@ def test_las_fichas_reales(edad: int, niveles: dict[str, int], esperado: str) ->
 #: plantilla son las Jugadas y valen 0.
 #: (edad, perfil, lo que contestó Hattrick)
 LA_ENTRADA_DEL_CUARTO: list[tuple[int, dict[str, int], str]] = [
-    (25, perfil(defending=9, winger=16, passing=5, scoring=8), "Ed24-26 Lat=16 Def 8-10 Ano 7-10 Jug<=5 Pas<=7 Por<=5"),
-    (25, perfil(defending=9, winger=16, passing=6, scoring=8), "Ed24-26 Lat=16 Def 8-10 Ano 7-10 Jug<=5 Pas<=8 Por<=5"),
-    (25, perfil(defending=9, winger=16, passing=7, scoring=8), "Ed24-26 Lat=16 Def 8-10 Ano 7-10 Jug<=5 Pas<=9 Por<=5"),
-    (25, perfil(defending=9, playmaking=16, passing=7, scoring=8), "Ed24-26 Jug=16 Def 8-10 Pas 6-9 Ano 6-11 Lat<=5 Por<=5"),
-    (25, perfil(defending=5, playmaking=16, winger=9, scoring=6), "Ed24-26 Jug=16 Lat=9 Def 4-7 Pas<=5 Ano<=8 Por<=5"),
-    (25, perfil(playmaking=16, passing=9, scoring=10), "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5"),
-    (25, perfil(defending=3, playmaking=16, passing=9, scoring=10), "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5"),
-    (25, perfil(defending=4, playmaking=16, passing=9, scoring=10), "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5"),
-    (25, perfil(defending=5, playmaking=16, passing=9, scoring=10), "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=7 Por<=5"),
-    (25, perfil(defending=5, playmaking=16, passing=12, scoring=13), "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Lat<=5 Def<=7 Por<=5"),
-    (25, perfil(defending=4, playmaking=16, passing=7, scoring=8), "Ed24-26 Jug=16 Ano 7-9 Pas 6-9 Lat<=5 Def<=5 Por<=5"),
-    (25, perfil(defending=4, playmaking=16, winger=8, scoring=8), "Ed24-26 Jug=16 Ano 7-9 Lat 7-10 Pas<=5 Def<=5 Por<=5"),
-    (25, perfil(defending=5, playmaking=16, winger=8, scoring=8), "Ed=25 Jug=16 Lat=8 Def 4-6 Pas<=4 Ano<=9 Por<=4"),
-    (25, perfil(defending=7, playmaking=16, winger=8, scoring=8), "Ed24-26 Jug=16 Lat 7-9 Def 6-9 Pas<=5 Ano<=10 Por<=5"),
-    (25, perfil(playmaking=16, passing=7, scoring=13, defending=5), "Ed24-26 Jug=16 Ano 12-14 Pas 6-9 Def 4-7 Lat<=5 Por<=5"),
-    (25, perfil(playmaking=16, passing=5, scoring=13, defending=5), "Ed24-26 Jug=16 Ano 12-14 Pas 4-7 Def 4-7 Lat<=5 Por<=5"),
-    (25, perfil(playmaking=16, passing=7, scoring=10, defending=5), "Ed24-26 Jug=16 Ano 9-11 Pas 6-9 Def 4-7 Lat<=5 Por<=5"),
-    (25, perfil(playmaking=16, passing=8, scoring=8, defending=5), "Ed=25 Jug=16 Pas 7-9 Ano 7-9 Lat<=4 Def<=6 Por<=4"),
-    (25, perfil(playmaking=16, passing=8, scoring=6, defending=5), "Ed=25 Jug=16 Pas=8 Ano 5-7 Lat<=4 Def<=6 Por<=4"),
-    (25, perfil(playmaking=16, passing=12, scoring=13, defending=7), "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 6-9 Lat<=5 Por<=5"),
-    (25, perfil(playmaking=16, winger=9, scoring=6, defending=5), "Ed24-26 Jug=16 Lat=9 Def 4-7 Pas<=5 Ano<=8 Por<=5"),
+    (
+        25,
+        perfil(defending=9, winger=16, passing=5, scoring=8),
+        "Ed24-26 Lat=16 Def 8-10 Ano 7-10 Jug<=5 Pas<=7 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=9, winger=16, passing=6, scoring=8),
+        "Ed24-26 Lat=16 Def 8-10 Ano 7-10 Jug<=5 Pas<=8 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=9, winger=16, passing=7, scoring=8),
+        "Ed24-26 Lat=16 Def 8-10 Ano 7-10 Jug<=5 Pas<=9 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=9, playmaking=16, passing=7, scoring=8),
+        "Ed24-26 Jug=16 Def 8-10 Pas 6-9 Ano 6-11 Lat<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=5, playmaking=16, winger=9, scoring=6),
+        "Ed24-26 Jug=16 Lat=9 Def 4-7 Pas<=5 Ano<=8 Por<=5",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=9, scoring=10),
+        "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=3, playmaking=16, passing=9, scoring=10),
+        "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=4, playmaking=16, passing=9, scoring=10),
+        "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=5, playmaking=16, passing=9, scoring=10),
+        "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=7 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=5, playmaking=16, passing=12, scoring=13),
+        "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Lat<=5 Def<=7 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=4, playmaking=16, passing=7, scoring=8),
+        "Ed24-26 Jug=16 Ano 7-9 Pas 6-9 Lat<=5 Def<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=4, playmaking=16, winger=8, scoring=8),
+        "Ed24-26 Jug=16 Ano 7-9 Lat 7-10 Pas<=5 Def<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(defending=5, playmaking=16, winger=8, scoring=8),
+        "Ed=25 Jug=16 Lat=8 Def 4-6 Pas<=4 Ano<=9 Por<=4",
+    ),
+    (
+        25,
+        perfil(defending=7, playmaking=16, winger=8, scoring=8),
+        "Ed24-26 Jug=16 Lat 7-9 Def 6-9 Pas<=5 Ano<=10 Por<=5",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=7, scoring=13, defending=5),
+        "Ed24-26 Jug=16 Ano 12-14 Pas 6-9 Def 4-7 Lat<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=5, scoring=13, defending=5),
+        "Ed24-26 Jug=16 Ano 12-14 Pas 4-7 Def 4-7 Lat<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=7, scoring=10, defending=5),
+        "Ed24-26 Jug=16 Ano 9-11 Pas 6-9 Def 4-7 Lat<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=8, scoring=8, defending=5),
+        "Ed=25 Jug=16 Pas 7-9 Ano 7-9 Lat<=4 Def<=6 Por<=4",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=8, scoring=6, defending=5),
+        "Ed=25 Jug=16 Pas=8 Ano 5-7 Lat<=4 Def<=6 Por<=4",
+    ),
+    (
+        25,
+        perfil(playmaking=16, passing=12, scoring=13, defending=7),
+        "Ed24-26 Jug=16 Ano 12-14 Pas>=12 Def 6-9 Lat<=5 Por<=5",
+    ),
+    (
+        25,
+        perfil(playmaking=16, winger=9, scoring=6, defending=5),
+        "Ed24-26 Jug=16 Lat=9 Def 4-7 Pas<=5 Ano<=8 Por<=5",
+    ),
 ]
 
 
 @pytest.mark.parametrize("edad,niveles,esperado", LA_ENTRADA_DEL_CUARTO)
-def test_la_entrada_del_cuarto_cerrada(
-    edad: int, niveles: dict[str, int], esperado: str
-) -> None:
+def test_la_entrada_del_cuarto_cerrada(edad: int, niveles: dict[str, int], esperado: str) -> None:
     assert _pinta(criterios_de(edad, dict(niveles))) == esperado
 
 
@@ -1964,17 +2219,47 @@ def test_el_descuento_del_balon_parado(balon_parado: int, esperado: str) -> None
 #: con techo, porque 2 no llega a 5. Casi monto una regla sobre eso.
 #: (perfil, lo que contestó Hattrick)
 EL_MONTON_VA_POR_NIVEL: list[tuple[dict[str, int], str]] = [
-    (dict(winger=16, passing=13, defending=2), "Ed24-26 Lat=16 Pas 12-14 Def<=5 Jug<=5 Ano<=5 Por<=5"),
-    (dict(winger=16, passing=13, playmaking=2), "Ed24-26 Lat=16 Pas 12-14 Jug<=5 Def<=5 Ano<=5 Por<=5"),
-    (dict(defending=16, passing=13, winger=2), "Ed24-26 Def=16 Pas 12-14 Lat<=5 Jug<=5 Ano<=5 Por<=5"),
-    (dict(defending=16, passing=13, playmaking=2), "Ed24-26 Def=16 Pas 12-14 Jug<=5 Lat<=5 Ano<=5 Por<=5"),
-    (dict(scoring=16, passing=13, playmaking=2), "Ed24-26 Ano=16 Pas 12-14 Jug<=5 Lat<=5 Def<=5 Por<=5"),
-    (dict(scoring=16, passing=13, winger=2), "Ed24-26 Ano=16 Pas 12-14 Lat<=5 Jug<=5 Def<=5 Por<=5"),
+    (
+        dict(winger=16, passing=13, defending=2),
+        "Ed24-26 Lat=16 Pas 12-14 Def<=5 Jug<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(winger=16, passing=13, playmaking=2),
+        "Ed24-26 Lat=16 Pas 12-14 Jug<=5 Def<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(defending=16, passing=13, winger=2),
+        "Ed24-26 Def=16 Pas 12-14 Lat<=5 Jug<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(defending=16, passing=13, playmaking=2),
+        "Ed24-26 Def=16 Pas 12-14 Jug<=5 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(scoring=16, passing=13, playmaking=2),
+        "Ed24-26 Ano=16 Pas 12-14 Jug<=5 Lat<=5 Def<=5 Por<=5",
+    ),
+    (
+        dict(scoring=16, passing=13, winger=2),
+        "Ed24-26 Ano=16 Pas 12-14 Lat<=5 Jug<=5 Def<=5 Por<=5",
+    ),
     # y los del mediocentro, donde la Defensa baja de 2 a 4 es TERCER PUESTO
-    (dict(playmaking=16, passing=13, defending=2), "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5"),
-    (dict(playmaking=16, passing=13, winger=2), "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5"),
-    (dict(playmaking=16, passing=13, defending=4), "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5"),
-    (dict(playmaking=16, passing=13, winger=4), "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5"),
+    (
+        dict(playmaking=16, passing=13, defending=2),
+        "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(playmaking=16, passing=13, winger=2),
+        "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(playmaking=16, passing=13, defending=4),
+        "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5",
+    ),
+    (
+        dict(playmaking=16, passing=13, winger=4),
+        "Ed24-26 Jug=16 Pas 12-14 Def<=5 Lat<=5 Ano<=5 Por<=5",
+    ),
     (
         dict(playmaking=16, passing=9, scoring=10, defending=4),
         "Ed24-26 Jug=16 Ano 9-11 Pas 8-11 Lat<=5 Def<=5 Por<=5",
@@ -2035,9 +2320,7 @@ LA_EDAD_POR_ENCIMA_DE_33: list[tuple[int, bool, str]] = [
 
 @pytest.mark.parametrize("edad,holgado,esperado", LA_EDAD_POR_ENCIMA_DE_33)
 def test_la_edad_por_encima_de_33(edad: int, holgado: bool, esperado: str) -> None:
-    niveles = (
-        perfil(defending=16, playmaking=12) if holgado else perfil(defending=12, playmaking=9)
-    )
+    niveles = perfil(defending=16, playmaking=12) if holgado else perfil(defending=12, playmaking=9)
     assert _pinta(criterios_de(edad, niveles)) == esperado
 
 
@@ -2125,7 +2408,12 @@ EL_BALON_PARADO_Y_EL_TOPE_DE_DIAS: list[tuple[int, dict[str, int], str, int | No
         "Ed24-26 Lat=16 Pas 12-14 Jug<=5 Def<=5 Ano<=5 Por<=5",
         None,
     ),
-    (25, dict(defending=16, set_pieces=20), "Ed=25 Def=16 Pas<=2 Jug<=4 Lat<=4 Ano<=4 Por<=4", None),
+    (
+        25,
+        dict(defending=16, set_pieces=20),
+        "Ed=25 Def=16 Pas<=2 Jug<=4 Lat<=4 Ano<=4 Por<=4",
+        None,
+    ),
     (17, dict(defending=12, playmaking=9), "Ed=17 Def=12 Jug=9 Pas<=4 Lat<=4 Ano<=4 Por<=4", 24),
     (
         17,
@@ -2220,10 +2508,7 @@ def test_el_balon_parado_abajo(balon_parado: int, esperado: str) -> None:
 #: Ver `EL_RINCON_DE_POR_14`, justo debajo, y `DESCUENTO_DEL_BALON_PARADO`.
 def test_el_par_que_deshace_la_contradiccion_del_portero() -> None:
     niveles = perfil(keeper=15, defending=5, set_pieces=13)
-    assert (
-        _pinta(criterios_de(26, niveles))
-        == "Ed25-27 Por=15 Def=5 BP 10-16 Lat<=5 Ano<=5 Jug<=5"
-    )
+    assert _pinta(criterios_de(26, niveles)) == "Ed25-27 Por=15 Def=5 BP 10-16 Lat<=5 Ano<=5 Jug<=5"
     # Y su gemelo sin balón parado, ya medido, sigue ajustando: es el contraste
     # que hace que esta medida signifique algo.
     assert (
@@ -2358,9 +2643,7 @@ LA_TANDA_DEL_PANEL: list[tuple[int, int, int, bool]] = [
 
 
 @pytest.mark.parametrize("porteria,defensa,balon_parado,holgado", LA_TANDA_DEL_PANEL)
-def test_la_tanda_del_panel(
-    porteria: int, defensa: int, balon_parado: int, holgado: bool
-) -> None:
+def test_la_tanda_del_panel(porteria: int, defensa: int, balon_parado: int, holgado: bool) -> None:
     niveles = perfil(keeper=porteria, defending=defensa, set_pieces=balon_parado)
     assert criterios_de(26, niveles).holgado is holgado
 
@@ -2561,7 +2844,13 @@ LOS_PERFILES_PLANOS_MEDIDOS: list[tuple[int, str]] = [
 @pytest.mark.parametrize("nivel,esperado", LOS_PERFILES_PLANOS_MEDIDOS)
 def test_los_perfiles_planos_medidos(nivel: int, esperado: str) -> None:
     habilidades = [
-        "keeper", "defending", "playmaking", "winger", "passing", "scoring", "set_pieces",
+        "keeper",
+        "defending",
+        "playmaking",
+        "winger",
+        "passing",
+        "scoring",
+        "set_pieces",
     ]
     assert _pinta(criterios_de(25, dict.fromkeys(habilidades, nivel))) == esperado
 
@@ -2745,33 +3034,69 @@ def test_las_dos_rebajas_no_se_acumulan(niveles: dict[str, int], esperado: str) 
 LA_EDAD_QUE_ABARATA_EL_CUARTO: list[tuple[int, dict[str, int], str]] = [
     # El defensa que destapó todo, barrido por edades. A los 21 manda el tope
     # duro, de 22 a 24 afloja, y de 25 en adelante ajusta.
-    (21, dict(defending=9, playmaking=9, winger=8, passing=8),
-     "Ed=21 Def=9 Jug 8-10 Pas 7-9 Lat 6-9 Ano<=4 Por<=4"),
-    (22, dict(defending=9, playmaking=9, winger=8, passing=8),
-     "Ed21-23 Def=9 Jug 8-10 Pas 7-10 Lat 6-9 Ano<=5 Por<=5"),
-    (23, dict(defending=9, playmaking=9, winger=8, passing=8),
-     "Ed22-24 Def=9 Jug 8-10 Pas 7-10 Lat 6-9 Ano<=5 Por<=5"),
-    (24, dict(defending=9, playmaking=9, winger=8, passing=8),
-     "Ed23-25 Def=9 Jug 8-10 Pas 7-10 Lat 6-9 Ano<=5 Por<=5"),
-    (25, dict(defending=9, playmaking=9, winger=8, passing=8),
-     "Ed=25 Def=9 Jug 8-10 Pas 7-9 Lat 6-9 Ano<=4 Por<=4"),
-    (26, dict(defending=9, playmaking=9, winger=8, passing=8),
-     "Ed=26 Def=9 Jug 8-10 Pas 7-9 Lat 6-9 Ano<=4 Por<=4"),
+    (
+        21,
+        dict(defending=9, playmaking=9, winger=8, passing=8),
+        "Ed=21 Def=9 Jug 8-10 Pas 7-9 Lat 6-9 Ano<=4 Por<=4",
+    ),
+    (
+        22,
+        dict(defending=9, playmaking=9, winger=8, passing=8),
+        "Ed21-23 Def=9 Jug 8-10 Pas 7-10 Lat 6-9 Ano<=5 Por<=5",
+    ),
+    (
+        23,
+        dict(defending=9, playmaking=9, winger=8, passing=8),
+        "Ed22-24 Def=9 Jug 8-10 Pas 7-10 Lat 6-9 Ano<=5 Por<=5",
+    ),
+    (
+        24,
+        dict(defending=9, playmaking=9, winger=8, passing=8),
+        "Ed23-25 Def=9 Jug 8-10 Pas 7-10 Lat 6-9 Ano<=5 Por<=5",
+    ),
+    (
+        25,
+        dict(defending=9, playmaking=9, winger=8, passing=8),
+        "Ed=25 Def=9 Jug 8-10 Pas 7-9 Lat 6-9 Ano<=4 Por<=4",
+    ),
+    (
+        26,
+        dict(defending=9, playmaking=9, winger=8, passing=8),
+        "Ed=26 Def=9 Jug 8-10 Pas 7-9 Lat 6-9 Ano<=4 Por<=4",
+    ),
     # Dos puntos por debajo del listón: la rebaja extra no llega.
-    (24, dict(defending=9, playmaking=9, winger=8, passing=7),
-     "Ed=24 Def=9 Jug 8-10 Pas 6-8 Lat 6-9 Ano<=4 Por<=4"),
+    (
+        24,
+        dict(defending=9, playmaking=9, winger=8, passing=7),
+        "Ed=24 Def=9 Jug 8-10 Pas 6-8 Lat 6-9 Ano<=4 Por<=4",
+    ),
     # Empate arriba SIN cuarto criterio: la edad no le hace nada.
-    (24, dict(defending=7, winger=11, scoring=11),
-     "Ed=24 Lat=11 Ano 10-12 Jug<=4 Pas<=4 Def<=8 Por<=4"),
-    (25, dict(defending=7, winger=11, scoring=11),
-     "Ed=25 Lat=11 Ano 10-12 Jug<=4 Pas<=4 Def<=8 Por<=4"),
+    (
+        24,
+        dict(defending=7, winger=11, scoring=11),
+        "Ed=24 Lat=11 Ano 10-12 Jug<=4 Pas<=4 Def<=8 Por<=4",
+    ),
+    (
+        25,
+        dict(defending=7, winger=11, scoring=11),
+        "Ed=25 Lat=11 Ano 10-12 Jug<=4 Pas<=4 Def<=8 Por<=4",
+    ),
     # Cuarto criterio SIN empate arriba: el caso que separó las dos lecturas.
-    (23, dict(defending=6, playmaking=11, winger=10, passing=7),
-     "Ed22-24 Jug=11 Lat 9-11 Pas 6-9 Def 5-8 Ano<=5 Por<=5"),
-    (24, dict(defending=6, playmaking=11, winger=10, passing=7),
-     "Ed23-25 Jug=11 Lat 9-11 Pas 6-9 Def 5-8 Ano<=5 Por<=5"),
-    (25, dict(defending=6, playmaking=11, winger=10, passing=7),
-     "Ed=25 Jug=11 Lat 9-11 Pas 6-8 Def 5-7 Ano<=4 Por<=4"),
+    (
+        23,
+        dict(defending=6, playmaking=11, winger=10, passing=7),
+        "Ed22-24 Jug=11 Lat 9-11 Pas 6-9 Def 5-8 Ano<=5 Por<=5",
+    ),
+    (
+        24,
+        dict(defending=6, playmaking=11, winger=10, passing=7),
+        "Ed23-25 Jug=11 Lat 9-11 Pas 6-9 Def 5-8 Ano<=5 Por<=5",
+    ),
+    (
+        25,
+        dict(defending=6, playmaking=11, winger=10, passing=7),
+        "Ed=25 Jug=11 Lat 9-11 Pas 6-8 Def 5-7 Ano<=4 Por<=4",
+    ),
 ]
 
 
