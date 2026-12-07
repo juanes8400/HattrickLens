@@ -23,6 +23,7 @@ from typing import Any
 from app.domain.engines import aprovechamiento as ap
 from app.domain.engines import htms
 from app.domain.engines.economy_engine import HOME_MATCHES_PER_SEASON, SEASON_WEEKS
+from app.domain.engines.lineup_optimizer import TEAM_SPIRIT_ATTITUDE_MULTIPLIER
 from app.domain.engines.metodo_ocho import ESCALERA, UMBRAL_DE_DESCARTE
 from app.domain.engines.prediccion import (
     FACTOR_POR_TACTICA,
@@ -429,6 +430,28 @@ def _tabla_por_techo() -> Tabla:
             "Par: techo en la habilidad del entrenamiento principal y en la del "
             "secundario. Plaza: lo que da de cada uno, C completo, P parcial, N "
             "nada, el principal primero. Cuanto más bajo el número, antes se elige."
+        ),
+    )
+
+
+def _tabla_de_espiritu_y_actitud() -> Tabla:
+    """Espíritu de Equipo × Actitud, entera (2026-12-07: vivía en Alineación).
+
+    Sale de la misma constante que usaba aquella pantalla. Es una tabla de
+    consulta, no una lectura de tu equipo: los nombres del Manual no Escrito
+    no coinciden con los niveles de Espíritu que reporta Hattrick."""
+    return Tabla(
+        title="Multiplicador del medio campo por Espíritu y Actitud",
+        columns=["Espíritu", "Jugar relajados", "Normal", "Partido de la temporada"],
+        rows=[
+            [nombre, *(f"{v * 100:.2f}%" for v in (pic, normal, mots))]
+            for nombre, pic, normal, mots in TEAM_SPIRIT_ATTITUDE_MULTIPLIER
+        ],
+        note=(
+            "Los nombres de las filas son los del Manual no Escrito y no coinciden "
+            "con los niveles de Espíritu que reporta Hattrick, así que no se puede "
+            "marcar cuál es tu fila: es una tabla para consultar, no una lectura de "
+            "tu equipo."
         ),
     )
 
@@ -1327,6 +1350,27 @@ def catalogo() -> list[Seccion]:
                         "central/bandas y después fija las órdenes. «Calificación total» es la "
                         "suma de aportes normalizados; no es una predicción de ratings oficiales."
                     ),
+                ),
+                Calculo(
+                    id="espiritu-actitud",
+                    sources=[
+                        Fuente(
+                            "Multiplicador del medio campo",
+                            "Manual no Escrito",
+                        ),
+                    ],
+                    name="Espíritu de Equipo × Actitud",
+                    answers=(
+                        "Cuánto multiplica el medio campo cada combinación de Espíritu de "
+                        "Equipo y Actitud. Vivía en Alineación; aquí está entera para "
+                        "consultarla."
+                    ),
+                    formula="medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)",
+                    tables=[_tabla_de_espiritu_y_actitud()],
+                    limits=[
+                        "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y "
+                        "no entra en el once óptimo, que suma aportes por posición.",
+                    ],
                 ),
             ],
         ),

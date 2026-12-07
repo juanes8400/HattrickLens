@@ -2154,5 +2154,13 @@
   "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "Wenn die zusätzlichen Plätze an Spieler gehen, die Passspiel nicht mehr steigern, zählen sie nicht, und das normale bleibt.",
   "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "Es unterscheidet nicht, ob eine 5 oder eine 7 steigt: Wer welchen Platz bekommt, entscheidet die Verteilungstabelle.",
   "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "Der Anteil des Zweittrainings ist schon verringert: zwei Drittel, oder ein Drittel, wenn dasselbe Training wiederholt wird.",
-  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Bei Einzeltraining oder wenn dieselbe Fähigkeit doppelt trainiert wird, werden keine Formen geprüft."
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Bei Einzeltraining oder wenn dieselbe Fähigkeit doppelt trainiert wird, werden keine Formen geprüft.",
+  "Cuánto multiplica el medio campo cada combinación de Espíritu de Equipo y Actitud. Vivía en Alineación; aquí está entera para consultarla.": "Wie stark jede Kombination aus Stimmung im Team und Einstellung das Mittelfeld multipliziert. Sie stand früher bei Aufstellung; hier ist sie vollständig zum Nachschlagen.",
+  "Espíritu": "Stimmung im Team",
+  "Espíritu de Equipo × Actitud": "Stimmung im Team × Einstellung",
+  "Los nombres de las filas son los del Manual no Escrito y no coinciden con los niveles de Espíritu que reporta Hattrick, así que no se puede marcar cuál es tu fila: es una tabla para consultar, no una lectura de tu equipo.": "Die Zeilennamen stammen aus dem Ungeschriebenen Handbuch und stimmen nicht mit den Stufen der Stimmung im Team überein, die Hattrick meldet. Deine Zeile lässt sich also nicht markieren: Es ist eine Tabelle zum Nachschlagen, keine Auswertung deines Teams.",
+  "Multiplicador del medio campo": "Mittelfeld-Multiplikator",
+  "Multiplicador del medio campo por Espíritu y Actitud": "Mittelfeld-Multiplikator nach Stimmung im Team und Einstellung",
+  "medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)": "wirksames Mittelfeld = Mittelfeld × Multiplikator(Stimmung im Team, Einstellung)",
+  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "Es ist eine Tabelle zum Nachschlagen: Sie liest weder deine Stimmung im Team noch deine Einstellung und fließt nicht in die beste Elf ein, die Beiträge nach Position addiert."
 }

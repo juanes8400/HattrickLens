@@ -2154,5 +2154,13 @@
   "Si las plazas que gana se las llevan chicos que ya no suben Pases, no suman, y se queda la normal.": "Jeśli dodatkowe miejsca trafiają do chłopaków, którym Podania już nie rosną, nic nie dodają i zostają zwykłe Podania.",
   "No distingue subir un 5 de subir un 7: quién entra en cada plaza lo decide la tabla del reparto.": "Nie odróżnia podnoszenia 5 od podnoszenia 7: kto zajmuje każde miejsce, decyduje tabela podziału.",
   "La ración del secundario ya va rebajada: dos tercios, o un tercio si se repite el mismo entrenamiento.": "Porcja drugiego treningu jest już obniżona: dwie trzecie albo jedna trzecia, jeśli powtarza się ten sam trening.",
-  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Przy treningu Indywidualnym albo gdy podwaja się tę samą umiejętność, nie sprawdza się form."
+  "Con «Individual», o cuando se dobla la misma habilidad, no se prueban formas.": "Przy treningu Indywidualnym albo gdy podwaja się tę samą umiejętność, nie sprawdza się form.",
+  "Cuánto multiplica el medio campo cada combinación de Espíritu de Equipo y Actitud. Vivía en Alineación; aquí está entera para consultarla.": "Jak bardzo każde połączenie Morale drużyny i Nastawienia mnoży Pomoc. Wcześniej była w Składzie; tutaj jest cała, do sprawdzenia.",
+  "Espíritu": "Morale drużyny",
+  "Espíritu de Equipo × Actitud": "Morale drużyny × Nastawienie",
+  "Los nombres de las filas son los del Manual no Escrito y no coinciden con los niveles de Espíritu que reporta Hattrick, así que no se puede marcar cuál es tu fila: es una tabla para consultar, no una lectura de tu equipo.": "Nazwy wierszy pochodzą z Niepisanego Podręcznika i nie pokrywają się z poziomami Morale drużyny, które podaje Hattrick, więc nie da się zaznaczyć twojego wiersza: to tabela do sprawdzenia, nie odczyt twojej drużyny.",
+  "Multiplicador del medio campo": "Mnożnik pomocy",
+  "Multiplicador del medio campo por Espíritu y Actitud": "Mnożnik pomocy według Morale drużyny i Nastawienia",
+  "medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)": "skuteczna pomoc = pomoc × mnożnik(Morale drużyny, Nastawienie)",
+  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "To tabela do sprawdzenia: nie odczytuje twojego Morale drużyny ani Nastawienia i nie wchodzi do optymalnej jedenastki, która sumuje wkład według pozycji."
 }
