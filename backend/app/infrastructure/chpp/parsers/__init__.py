@@ -276,6 +276,9 @@ def parse_players(xml: bytes) -> dict[str, Any]:
                 # jugado). Hattrick no lo publica mientras hay un partido en
                 # juego: entonces `None`, y se conserva el último conocido.
                 "matches_current_team": _int_o_nada(node, "MatchesCurrentTeam"),
+                # «The date of arrival to current team»: a un canterano, el día
+                # de su ascenso. Fuera de `HASH_FIELDS`: no cambia la huella.
+                "arrival_date": _txt(node, "ArrivalDate", ""),
                 # CareerAssists NO está en players.xml (comprobado contra el
                 # fixture real: tras CareerHattricks salta directo a
                 # MatchesCurrentTeam), solo en playerdetails.xml, ver abajo.

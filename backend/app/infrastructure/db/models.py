@@ -279,6 +279,11 @@ class Player(Base):
     #: en UTC, que es el huso en el que viven todos los sellos de esta base.
     market_swept_at: Mapped[datetime | None] = mapped_column(UtcDateTime())
     purchased_at_manual: Mapped[datetime | None] = mapped_column(UtcDateTime())
+    #: `ArrivalDate` de `players.xml`: cuándo llegó al club. A un canterano
+    #: no lo compró nadie, así que no tiene `purchased_at`; ésta es su única
+    #: fecha de llegada, la de su ascenso (2026-12-07, caso Ireneo Rodríguez:
+    #: sin ella no salía «Precio de venta vs costo»).
+    arrived_at: Mapped[datetime | None] = mapped_column(UtcDateTime())
     # HL-161: precio real de venta, de transfersteam.xml (TransferType="S",
     # vendedor == nosotros), mismo fichero y mecanismo que purchase_price,
     # nunca se sobrescribe una vez vendido (un jugador solo se vende una

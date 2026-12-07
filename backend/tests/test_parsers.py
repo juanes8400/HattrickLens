@@ -82,6 +82,9 @@ def test_parse_players_real_fixture() -> None:
     assert raul["skills"]["passing"] == 15
     assert raul["skills"]["defending"] == 11
     assert raul["form_is_read"] is True
+    # Cuándo llegó: a un canterano, el día de su ascenso (2026-12-07).
+    alberto = next(p for p in players if p["ht_player_id"] == 468921494)
+    assert alberto["arrival_date"] == "2026-07-17 21:59:00"
     assert raul["stamina_is_read"] is True
 
     assert all(p["ht_player_id"] > 0 for p in players)

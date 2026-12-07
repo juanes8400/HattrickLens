@@ -3012,3 +3012,50 @@ def test_el_canterano_de_la_plantilla_se_puede_simular_sin_fecha_de_llegada() ->
     assert canterano.agent_pct_if_sold_now == ACADEMY_FIRST_SALE_PCT
     # Al comprado sin fecha sí le falta: su comisión se cuenta por días.
     assert comprado.agent_pct_if_sold_now is None
+
+
+def test_el_canterano_cuenta_su_costo_desde_el_ascenso() -> None:
+    """Reporte del usuario, 2026-12-07 (Ireneo Rodríguez): «Precio de venta vs
+    costo» decía «Sólo para jugadores que siguen en tu club y de los que se
+    sabe cuándo llegaron». Un canterano no tiene compra; su llegada es el día
+    del ascenso, que Hattrick da como `ArrivalDate`. Con ella hay serie; sin
+    ella, como antes, no se inventa."""
+
+    llegada = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=15)
+
+    async def go(con_llegada: bool) -> list[Any]:
+        uow, team_id = await _setup_roster([111])
+        async with uow as u:
+            team = await u.session.get(m.Team, team_id)
+            team.ht_team_id = 537758
+            canterano = await u.session.scalar(select(m.Player).where(m.Player.ht_player_id == 111))
+            canterano.mother_club_team_id = 537758
+            canterano.arrived_at = llegada if con_llegada else None
+            await u.session.commit()
+        async with uow as u:
+            return await PlayerBalanceQueryService(u.session).serie_de_costo(team_id, 111)
+
+    serie = asyncio.run(go(True))
+    # Una por semana desde el ascenso (días 0, 7 y 14) y la de hoy.
+    assert len(serie) == 4
+    assert serie[0].momento.replace(tzinfo=None) == llegada
+    assert asyncio.run(go(False)) == []
+
+
+def test_la_llegada_no_pisa_la_compra() -> None:
+    """`ArrivalDate` sólo rellena al canterano. Al comprado le manda su compra
+    del libro, como siempre."""
+
+    async def go() -> list[Any]:
+        uow, team_id = await _setup_roster([222])
+        async with uow as u:
+            team = await u.session.get(m.Team, team_id)
+            team.ht_team_id = 537758
+            comprado = await u.session.scalar(select(m.Player).where(m.Player.ht_player_id == 222))
+            comprado.mother_club_team_id = 999999
+            comprado.arrived_at = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=15)
+            await u.session.commit()
+        async with uow as u:
+            return await PlayerBalanceQueryService(u.session).serie_de_costo(team_id, 222)
+
+    assert asyncio.run(go()) == []
