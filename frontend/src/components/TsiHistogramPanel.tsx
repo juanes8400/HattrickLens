@@ -42,6 +42,7 @@ export function TsiHistogramPanel({
 }) {
   const maxDensity = Math.max(1e-9, ...h.ownDensity, ...h.rivalDensity);
   const rugY = -maxDensity * 0.06;
+  const inicioDelEje = logTsi ? inicioLogaritmico(h, maxDensity) : 0;
 
   return (
     <Panel title={title} meta={meta}>
@@ -96,8 +97,10 @@ export function TsiHistogramPanel({
               nameLocation: "middle",
               nameGap: 28,
               // El suavizado alarga la curva por debajo de cero y el eje
-              // llegaba a -50.000: no hay TSI negativo.
-              min: 0,
+              // llegaba a -50.000: no hay TSI negativo. En logaritmo, en
+              // cambio, empezar en 0 dejaba dos tercios del ancho vacíos: los
+              // datos arrancan cerca de 9 (2026-12-07, pedido del usuario).
+              min: inicioDelEje,
             },
             yAxis: { type: "value", show: false },
             tooltip: {
@@ -166,4 +169,19 @@ export function TsiHistogramPanel({
       </Note>
     </Panel>
   );
+}
+
+/** Dónde empieza el eje en logaritmo: el entero de debajo del primer punto
+ *  donde alguna curva ya se ve (1 % de la altura máxima) o del primer
+ *  jugador, lo que llegue antes. Nunca por debajo de 0. */
+function inicioLogaritmico(h: TsiHistogramData, maxDensity: number): number {
+  const umbral = maxDensity * 0.01;
+  const visible = h.grid.find(
+    (_, i) =>
+      (h.ownDensity[i] ?? 0) > umbral || (h.rivalDensity[i] ?? 0) > umbral,
+  );
+  const candidatos = [...h.ownValues, ...h.rivalValues];
+  if (visible != null) candidatos.push(visible);
+  if (candidatos.length === 0) return 0;
+  return Math.max(0, Math.floor(Math.min(...candidatos)));
 }
