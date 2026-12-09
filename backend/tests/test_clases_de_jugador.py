@@ -242,3 +242,25 @@ def test_todas_empatadas_dan_un_reparto_con_titulares():
     assert reparto.formations == ("4-4-2",)
     # Antes del 4-4-2 salían todos en Reserva; ahora el motor de juguete pone a dos.
     assert _quien(reparto, TITULAR) == {4, 5}
+
+
+def test_dimension_economica_lee_la_barra_entera() -> None:
+    """2026-12-09, regla del usuario. Gana si hasta la venta parecida más
+    barata cubre el costo; depende si sólo la más cara lo cubre; si ni ésa,
+    cerca o lejos según recupere o no el 75 % con la media."""
+    from app.domain.engines.clases_de_jugador import (
+        CERCA,
+        DEPENDE,
+        GANA,
+        LEJOS,
+        SIN_PRECIO,
+        dimension_economica,
+    )
+
+    assert dimension_economica(100, 100, 120, 150) == GANA  # justo en el costo cuenta
+    assert dimension_economica(100, 60, 90, 130) == DEPENDE
+    assert dimension_economica(100, 75, 75, 75) == CERCA  # justo en el 75 %
+    assert dimension_economica(100, 60, 74, 99) == LEJOS
+    assert dimension_economica(None, 60, 74, 99) == SIN_PRECIO
+    assert dimension_economica(100, None, None, None) == SIN_PRECIO
+    assert dimension_economica(0, 10, 10, 10) == SIN_PRECIO

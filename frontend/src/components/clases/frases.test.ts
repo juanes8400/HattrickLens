@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ClasesDeJugador, JugadorDeClases } from "../../services/api";
 import {
   enLista,
+  fraseDeEconomica,
   fraseDeEtapa,
   fraseDePropia,
   nombreDeGrupo,
@@ -26,6 +27,14 @@ function jugador(cambios: Partial<JugadorDeClases> = {}): JugadorDeClases {
     tsi: 100000,
     titularidad: "titular",
     rentabilidad: "estrellas",
+    economica: "cerca",
+    economia: {
+      cost: 1000000,
+      netMin: 700000,
+      netMean: 800000,
+      netMax: 900000,
+      sales: 3,
+    },
     etapa: {
       stage: "pico",
       confirmed: false,
@@ -69,6 +78,7 @@ function datos(j: JugadorDeClases, cambios: Partial<ClasesDeJugador> = {}) {
       rotationBelowPercentile: 40,
       splitAbove: 11,
     },
+    economicNearShare: 0.75,
     players: [j],
     ...cambios,
   } as ClasesDeJugador;
@@ -167,15 +177,15 @@ describe("Clasificaciones propias", () => {
   };
 
   it("sin clasificaciones propias salen sólo las tres de la app", () => {
-    expect(pertenencias(datos(jugador()), 1)).toHaveLength(3);
+    expect(pertenencias(datos(jugador()), 1)).toHaveLength(4);
   });
 
   it("una por clasificación, con su nombre", () => {
     const j = jugador({ groupIds: { "7": 5 } });
     const lista = pertenencias(datos(j, { classifications: [mercado] }), 1);
-    expect(lista).toHaveLength(4);
-    expect(lista?.[3]?.clasificacion).toBe("Mercado");
-    expect(lista?.[3]?.frase).toContain("«Vender»");
+    expect(lista).toHaveLength(5);
+    expect(lista?.[4]?.clasificacion).toBe("Mercado");
+    expect(lista?.[4]?.frase).toContain("«Vender»");
   });
 
   it("sin grupo en ella, lo dice", () => {
@@ -194,5 +204,35 @@ describe("los nombres de grupo que usa Cambios", () => {
     expect(nombreDeGrupo("titularidad", "suplencia")).toBe("Suplencia");
     expect(nombreDeGrupo("rentabilidad", "caros")).toBe("Caro");
     expect(nombreDeGrupo("etapa", "declive")).toBe("En declive");
+  });
+});
+
+describe("Dimensión económica", () => {
+  it("cerca o lejos dice qué parte de lo invertido recupera la media", () => {
+    const j = jugador();
+    const p = fraseDeEconomica(datos(j), j);
+    expect(p.grupo).toBe("Cerca del equilibrio");
+    expect(p.frase).toContain("el 80.00 %");
+  });
+
+  it("depende del comprador da la horquilla", () => {
+    const j = jugador({ economica: "depende" });
+    expect(fraseDeEconomica(datos(j), j).frase).toContain("de 700");
+  });
+
+  it("sin ventas parecidas lo dice", () => {
+    const j = jugador({
+      economica: "sin_precio",
+      economia: {
+        cost: 1000,
+        netMin: null,
+        netMean: null,
+        netMax: null,
+        sales: 0,
+      },
+    });
+    const p = fraseDeEconomica(datos(j), j);
+    expect(p.grupo).toBe("Sin precio");
+    expect(p.frase).toContain("no hay ventas parecidas");
   });
 });

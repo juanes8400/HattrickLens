@@ -27,7 +27,7 @@ from app.domain.engines.career_stage_engine import (
     ROTATION_BELOW_PERCENTILE,
     YOUNG_MAX_AGE,
 )
-from app.domain.engines.clases_de_jugador import TOPE_DE_UNA_ETAPA, Once
+from app.domain.engines.clases_de_jugador import CORTE_DE_CERCA, TOPE_DE_UNA_ETAPA, Once
 from app.domain.engines.lineup_optimizer import _positions
 from app.infrastructure.db import models as m
 from app.infrastructure.db.session import get_session
@@ -120,6 +120,8 @@ async def _clases_de_jugador(session: AsyncSession, team_id: int) -> dict[str, A
             "rotationBelowPercentile": ROTATION_BELOW_PERCENTILE,
             "splitAbove": TOPE_DE_UNA_ETAPA,
         },
+        # Dimensión económica: recuperar al menos esto es «cerca del equilibrio».
+        "economicNearShare": CORTE_DE_CERCA,
         "players": [
             {
                 "htPlayerId": j.ht_player_id,
@@ -133,6 +135,14 @@ async def _clases_de_jugador(session: AsyncSession, team_id: int) -> dict[str, A
                 "tsi": j.tsi,
                 "titularidad": j.titularidad,
                 "rentabilidad": j.rentabilidad,
+                "economica": j.economica,
+                "economia": {
+                    "cost": j.economia.costo,
+                    "netMin": j.economia.minimo,
+                    "netMean": j.economia.media,
+                    "netMax": j.economia.maximo,
+                    "sales": j.economia.ventas,
+                },
                 "etapa": {
                     "stage": j.etapa.stage,
                     "confirmed": j.etapa.confirmed,

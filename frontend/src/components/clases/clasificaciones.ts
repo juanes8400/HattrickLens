@@ -3,13 +3,17 @@
  *  Habilidades: un jugador no puede caer en un grupo en una pantalla y en otro
  *  en la otra, ni un grupo llevar un color distinto en cada una. */
 import { tx } from "../../i18n/tx";
-import type { ClasesDeJugador, EtapaDeCarrera } from "../../services/api";
+import type {
+  ClasesDeJugador,
+  EtapaDeCarrera,
+  GrupoEconomico,
+} from "../../services/api";
 import { ETAPAS_DE_CARRERA } from "../../utils/etapasDeCarrera";
 import { COLOR, COLORES_DE_GRUPO, type Grupo } from "./colores";
 
 /** Las de la app por su nombre; las propias, «propia-<id>». */
 export type ClaveDeClasificacion =
-  "rentabilidad" | "titularidad" | "etapa" | `propia-${number}`;
+  "rentabilidad" | "titularidad" | "etapa" | "economica" | `propia-${number}`;
 
 /** El grupo de un jugador en una clasificación propia, o null. */
 export function grupoPropioDe(
@@ -24,6 +28,36 @@ export interface Clasificacion {
   nombre: string;
   grupos: Grupo[];
 }
+
+/** Los grupos de la Dimensión económica, en el orden en que se enseñan:
+ *  de lo que se vendería con ganancia a lo que no tiene precio. */
+export const GRUPOS_ECONOMICOS: {
+  clave: GrupoEconomico;
+  nombre: () => string;
+  color: string;
+}[] = [
+  {
+    clave: "gana",
+    nombre: () => tx("Gana con cualquier comprador"),
+    color: COLOR.verde,
+  },
+  {
+    clave: "depende",
+    nombre: () => tx("Depende del comprador"),
+    color: COLOR.azul,
+  },
+  {
+    clave: "cerca",
+    nombre: () => tx("Cerca del equilibrio"),
+    color: COLOR.naranja,
+  },
+  {
+    clave: "lejos",
+    nombre: () => tx("Lejos del equilibrio"),
+    color: COLOR.rojo,
+  },
+  { clave: "sin_precio", nombre: () => tx("Sin precio"), color: COLOR.gris },
+];
 
 /** El color de cada etapa; los nombres salen de `utils/etapasDeCarrera`. */
 export const COLOR_DE_ETAPA: Record<EtapaDeCarrera, string> = {
@@ -104,6 +138,16 @@ export function clasificaciones(datos: ClasesDeJugador): Clasificacion[] {
       clave: "etapa",
       nombre: tx("Etapa de carrera"),
       grupos: gruposDeEtapa(datos),
+    },
+    {
+      clave: "economica",
+      nombre: tx("Dimensión económica"),
+      grupos: GRUPOS_ECONOMICOS.map((g) => ({
+        clave: g.clave,
+        nombre: g.nombre(),
+        color: g.color,
+        jugadores: datos.players.filter((j) => j.economica === g.clave),
+      })),
     },
     // Las propias del usuario, una por clasificación (2026-11-18).
     ...datos.classifications.map((c) => ({

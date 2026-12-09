@@ -529,6 +529,12 @@ def test_player_classes_splits_the_whole_squad_four_ways(
     }
     assert body["medians"]["salary"] > 0
     assert all(j["salary"] > 0 for j in jugadores)
+    # Dimensión económica (2026-12-09): todos con grupo y con su economía.
+    assert {j["economica"] for j in jugadores} <= {"gana", "depende", "cerca", "lejos", "sin_precio"}
+    assert all(
+        set(j["economia"]) == {"cost", "netMin", "netMean", "netMax", "sales"} for j in jugadores
+    )
+    assert body["economicNearShare"] == 0.75
     # «Reparto por grupo» (2026-11-28) suma también el TSI de cada uno.
     # (sin TSI en la ficha llega 0, no nulo: la barra sólo suma).
     assert all(isinstance(j["tsi"], int) and j["tsi"] >= 0 for j in jugadores)

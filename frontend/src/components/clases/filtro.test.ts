@@ -25,6 +25,14 @@ function jugador(
     tsi: 10000,
     titularidad: "titular",
     rentabilidad: "estrellas",
+    economica: "cerca",
+    economia: {
+      cost: 1000000,
+      netMin: 700000,
+      netMean: 800000,
+      netMax: 900000,
+      sales: 3,
+    },
     etapa: {
       stage: "pico",
       confirmed: false,
@@ -54,6 +62,7 @@ const datos = (classifications: ClasesDeJugador["classifications"] = []) =>
       rotationBelowPercentile: 40,
       splitAbove: 11,
     },
+    economicNearShare: 0.75,
     players: [
       jugador(1),
       jugador(2, { rentabilidad: "caros", groupIds: { "3": 9 } }),

@@ -22,6 +22,7 @@ export type {
   ClasesDeJugador,
   EtapaDeCarrera,
   GrupoDeRentabilidad,
+  GrupoEconomico,
   GrupoPropio,
   ClasificacionPropia,
   CambioDeClase,

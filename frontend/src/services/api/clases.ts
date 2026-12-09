@@ -6,6 +6,9 @@ import { request } from "./nucleo";
 export type Titularidad = "titular" | "suplencia" | "reserva";
 export type GrupoDeRentabilidad =
   "estrellas" | "gangas" | "caros" | "economicos";
+/** Dimensión económica (2026-12-09): cuánto recuperarías vendiéndolo hoy. */
+export type GrupoEconomico =
+  "gana" | "depende" | "cerca" | "lejos" | "sin_precio";
 export type EtapaDeCarrera =
   "promesa" | "pico" | "rotacion" | "veterano" | "declive" | "sin_historial";
 
@@ -40,6 +43,16 @@ export interface JugadorDeClases {
   tsi: number;
   titularidad: Titularidad;
   rentabilidad: GrupoDeRentabilidad;
+  economica: GrupoEconomico;
+  /** Lo que decide la Dimensión económica, en `currency`. Los precios son
+   *  las ventas parecidas ya sin la comisión del agente de hoy. */
+  economia: {
+    cost: number | null;
+    netMin: number | null;
+    netMean: number | null;
+    netMax: number | null;
+    sales: number;
+  };
   etapa: {
     stage: EtapaDeCarrera;
     /** La confirmó el usuario a mano en la ficha. */
@@ -91,6 +104,9 @@ export interface ClasesDeJugador {
   currency: string;
   classifications: ClasificacionPropia[];
   stageRules: ReglasDeEtapa;
+  /** Recuperar al menos esta parte de lo invertido es estar cerca del
+   *  equilibrio (0,75). */
+  economicNearShare: number;
   players: JugadorDeClases[];
 }
 

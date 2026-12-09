@@ -1,4 +1,4 @@
-"""Clases de Jugador: las cuatro formas de partir la plantilla, juntas.
+"""Clases de Jugador: las formas de partir la plantilla, juntas.
 
 Las reglas están en `domain/engines/clases_de_jugador.py`; aquí sólo se
 reúnen los datos que piden: la última foto de cada jugador, la experiencia
@@ -16,7 +16,9 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.application.queries.player_balance import PlayerBalanceQueryService
 from app.application.queries.player_history import PlayerHistoryQueryService
+from app.application.queries.precio_comparable import precios_de_la_plantilla
 from app.application.queries.squad import SKILL_COLS, SquadQueryService, jugador_para_el_motor
 from app.domain.engines import htms as htms_motor
 from app.domain.engines.career_stage_engine import (
@@ -27,6 +29,7 @@ from app.domain.engines.clases_de_jugador import (
     TITULAR,
     CorteDeRentabilidad,
     Once,
+    dimension_economica,
     partir_etapas,
     rentabilidad,
     repartir,
@@ -48,6 +51,21 @@ class EtapaDelJugador:
 
 
 @dataclass(frozen=True)
+class EconomiaDelJugador:
+    """Lo que decide su Dimensión económica, en la moneda del equipo."""
+
+    #: «Costo hasta ahora»: compra o ascenso, sueldos, intentos de venta y
+    #: autotraspasos. `None` si no se sabe.
+    costo: int | None
+    #: Las ventas parecidas, ya sin la comisión del agente de hoy.
+    minimo: int | None
+    media: int | None
+    maximo: int | None
+    #: Cuántas ventas parecidas hay detrás.
+    ventas: int
+
+
+@dataclass(frozen=True)
 class JugadorDeClases:
     ht_player_id: int
     name: str
@@ -64,6 +82,8 @@ class JugadorDeClases:
     titularidad: str
     rentabilidad: str
     etapa: EtapaDelJugador
+    economica: str
+    economia: EconomiaDelJugador
     #: Su grupo en cada clasificación propia: id de clasificación → id de
     #: grupo. Sin entrada es «Sin grupo».
     group_ids: dict[int, int]
@@ -128,6 +148,40 @@ def cuentas_de_rentabilidad(
     # que se ve es exactamente la que corta.
     corte = rentabilidad({pid: (htms[pid][1], sueldos[pid]) for pid in htms})
     return CuentasDeRentabilidad(htms=htms, sueldos=sueldos, corte=corte)
+
+
+async def economia_de_la_plantilla(
+    session: AsyncSession, team_id: int
+) -> dict[int, EconomiaDelJugador]:
+    """Costo y precio de venta neto de cada jugador del club (2026-12-09).
+
+    El costo y la comisión salen del balance de Transferencias, para que sean
+    los mismos números de «Costo hasta ahora»; los precios, de las ventas
+    parecidas de toda la plantilla, de una sentada.
+    """
+    balance = await PlayerBalanceQueryService(session).get(team_id, solo_activos=True)
+    filas = [r for r in (balance.players if balance else []) if not r.is_sold]
+    costos = {r.ht_player_id: r for r in filas}
+    plantilla = await precios_de_la_plantilla(session, team_id)
+    precios = {p.ht_player_id: p for p in plantilla.jugadores}
+    salida: dict[int, EconomiaDelJugador] = {}
+    for pid in set(costos) | set(precios):
+        fila = costos.get(pid)
+        precio = precios.get(pid)
+        costo = int(round(fila.gastos)) if fila is not None and fila.gastos > 0 else None
+        comision = fila.agent_pct_if_sold_now if fila is not None else None
+
+        def neto(v: int | None, comision: float | None = comision) -> int | None:
+            return None if v is None or comision is None else int(round(v * (1 - comision)))
+
+        salida[pid] = EconomiaDelJugador(
+            costo=costo,
+            minimo=neto(precio.minimo) if precio else None,
+            media=neto(precio.media) if precio else None,
+            maximo=neto(precio.maximo) if precio else None,
+            ventas=precio.n if precio else 0,
+        )
+    return salida
 
 
 async def clasificaciones_del_equipo(
@@ -236,6 +290,9 @@ class ClasesDeJugadorQueryService:
         titulares = {pid for pid, t in reparto.titularidad.items() if t == TITULAR}
         lados = partir_etapas({pid: c[0] for pid, c in crudas.items()}, titulares)
 
+        economia = await economia_de_la_plantilla(self._s, team_id)
+        sin_datos = EconomiaDelJugador(costo=None, minimo=None, media=None, maximo=None, ventas=0)
+
         clasificaciones = await clasificaciones_del_equipo(self._s, team_id)
         grupos = await grupos_del_equipo(self._s, team_id)
         # Un grupo vale si su clasificación existe; un miembro, si su grupo es
@@ -250,6 +307,7 @@ class ClasesDeJugadorQueryService:
         for snap, ident in filas:
             pid = ident.ht_player_id
             stage, confirmada_, percentil, subir, bajar, suficiente = crudas[pid]
+            eco = economia.get(pid, sin_datos)
             jugadores.append(
                 JugadorDeClases(
                     ht_player_id=pid,
@@ -272,6 +330,8 @@ class ClasesDeJugadorQueryService:
                         has_sufficient_history=suficiente,
                         lado=lados.get(pid),
                     ),
+                    economica=dimension_economica(eco.costo, eco.minimo, eco.media, eco.maximo),
+                    economia=eco,
                     group_ids=miembros.get(pid, {}),
                 )
             )

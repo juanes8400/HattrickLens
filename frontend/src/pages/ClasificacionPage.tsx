@@ -16,7 +16,7 @@ export function ClasificacionPage() {
       <header>
         <p className="text-sm text-[var(--muted)]">
           {tx(
-            "Cuatro formas de partir la plantilla: quién juega, quién rinde lo que cobra, en qué momento de su carrera está cada uno y los grupos que tú decidas.",
+            "Cinco formas de partir la plantilla: quién juega, quién rinde lo que cobra, en qué momento de su carrera está cada uno, cuánto recuperarías vendiéndolo y los grupos que tú decidas.",
           )}
         </p>
       </header>

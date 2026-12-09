@@ -33,6 +33,17 @@ Quien cae justo en una mediana cuenta arriba («Arriba»): en HTMS28, alto; en
 sueldo, caro. Estrellas: futuro alto, sueldo alto. Gangas: futuro alto, sueldo
 bajo. Caros: futuro bajo, sueldo alto. Económicos: futuro bajo, sueldo bajo.
 
+DIMENSIÓN ECONÓMICA (2026-12-09, definida por el usuario con maquetas).
+Cuánto recuperarías vendiéndolo hoy frente a lo que lleva costado. El costo es
+el «Costo hasta ahora» de Plantilla actual (compra o ascenso, sueldos,
+intentos de venta y autotraspasos). El precio es el de las ventas parecidas,
+ya sin la comisión del agente de hoy: la más barata, la media y la más cara.
+Gana con cualquier comprador: hasta la más barata cubre el costo. Depende del
+comprador: la más cara lo cubre y la más barata no. Si ni la más cara llega,
+pierde, y se parte por la media: cerca del equilibrio si recupera al menos el
+75 % (corte del usuario), lejos si no. Sin ventas parecidas o sin costo, sin
+precio.
+
 ETAPA DE CARRERA. La de la ficha de cada jugador (`career_stage_engine`); la
 que el usuario confirme a mano allí manda. Cualquier etapa puede partirse en
 titulares y suplentes, pero sólo si tiene más de 11 jugadores, y no se parte
@@ -56,6 +67,15 @@ TOPE_DE_UNA_ETAPA = 11
 TITULAR = "titular"
 SUPLENCIA = "suplencia"
 RESERVA = "reserva"
+
+GANA = "gana"
+DEPENDE = "depende"
+CERCA = "cerca"
+LEJOS = "lejos"
+SIN_PRECIO = "sin_precio"
+#: Recuperar al menos esto de lo invertido es estar cerca del equilibrio
+#: (regla del usuario, 2026-12-09).
+CORTE_DE_CERCA = 0.75
 
 ESTRELLAS = "estrellas"
 GANGAS = "gangas"
@@ -239,3 +259,20 @@ def partir_etapas(
         for pid in miembros:
             lados[pid] = LADO_TITULAR if pid in titulares else LADO_SUPLENTE
     return lados
+
+
+def dimension_economica(
+    costo: float | None,
+    minimo: float | None,
+    media: float | None,
+    maximo: float | None,
+) -> str:
+    """El grupo económico de un jugador. Los precios, ya sin comisión y en la
+    misma moneda que el costo."""
+    if costo is None or costo <= 0 or minimo is None or media is None or maximo is None:
+        return SIN_PRECIO
+    if minimo >= costo:
+        return GANA
+    if maximo >= costo:
+        return DEPENDE
+    return CERCA if media >= CORTE_DE_CERCA * costo else LEJOS
