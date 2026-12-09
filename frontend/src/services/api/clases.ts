@@ -178,7 +178,7 @@ export interface CambioDeClase {
   htPlayerId: number;
   /** `playerName` y no `name`: el servidor traduce los `name`. */
   playerName: string;
-  classification: "titularidad" | "rentabilidad" | "etapa";
+  classification: "titularidad" | "rentabilidad" | "etapa" | "economica";
   before: string;
   after: string;
 }

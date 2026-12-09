@@ -59,12 +59,13 @@ export interface Pertenencia {
   grupo: string;
   color: string;
   frase: string;
-  /** Sólo en las tres de la app: con qué clave las nombra el servidor en
+  /** Sólo en las de la app: con qué clave las nombra el servidor en
    *  los cambios de clase. */
   clave?: ClaveDeLaApp;
 }
 
-export type ClaveDeLaApp = "titularidad" | "rentabilidad" | "etapa";
+export type ClaveDeLaApp =
+  "titularidad" | "rentabilidad" | "etapa" | "economica";
 
 /** Dónde sale en los onces de una lista, puesto a puesto. */
 function dondeSale(onces: OnceDeFormacion[], id: number) {
@@ -160,6 +161,8 @@ export function nombreDeGrupo(
     return clave in RENTABILIDAD
       ? RENTABILIDAD[clave as keyof typeof RENTABILIDAD].nombre()
       : clave;
+  if (clasificacion === "economica")
+    return GRUPOS_ECONOMICOS.find((g) => g.clave === clave)?.nombre() ?? clave;
   return nombreDeEtapa(clave);
 }
 
@@ -344,7 +347,7 @@ export function pertenencias(
     conClave(fraseDeTitularidad(datos, j), "titularidad"),
     conClave(fraseDeRentabilidad(datos, j), "rentabilidad"),
     conClave(fraseDeEtapa(datos, j), "etapa"),
-    fraseDeEconomica(datos, j),
+    conClave(fraseDeEconomica(datos, j), "economica"),
     ...datos.classifications.map((c) => fraseDePropia(c, j)),
   ].filter((p): p is Pertenencia => p != null);
 }

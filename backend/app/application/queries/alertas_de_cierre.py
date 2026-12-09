@@ -132,6 +132,11 @@ async def alertas_de_cierre(
         for c in cambios.changes
         if c.clasificacion == "titularidad" and c.antes == "titular" and c.ahora == "suplencia"
     }
+    cambios_economicos = [
+        ag.CambioEconomico(ht_player_id=c.ht_player_id, name=c.name, antes=c.antes, ahora=c.ahora)
+        for c in cambios.changes
+        if c.clasificacion == "economica"
+    ]
     de_rotacion_a_pico = {
         c.ht_player_id
         for c in cambios.changes
@@ -178,6 +183,10 @@ async def alertas_de_cierre(
             (f"titularidad-{j.titularidad}", _TITULARIDAD.get(j.titularidad)),
             (f"rentabilidad-{j.rentabilidad}", _RENTABILIDAD.get(j.rentabilidad)),
             (f"etapa-{j.etapa.stage}", _PREFIJO_DE_ETAPA.get(j.etapa.stage)),
+            (
+                f"economica-{j.economica}",
+                ag.GRUPOS_ECONOMICOS.get(j.economica, ag.SIN_PRECIO),
+            ),
         ):
             if nombre:
                 grupos_de_la_app.setdefault(clave, (nombre, set()))[1].add(j.ht_player_id)
@@ -225,6 +234,7 @@ async def alertas_de_cierre(
         ag.el_grupo_cae(series),
         ag.entrenamiento_que_no_llega_al_once(atrasos),
         ag.tu_grupo_se_movio(jugadores, propios),
+        ag.cambio_economico(cambios_economicos),
     ]
 
     # ── Generales ──────────────────────────────────────────────────────

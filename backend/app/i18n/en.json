@@ -2172,5 +2172,12 @@
   "venta neta = precio de una venta parecida × (1 − comisión de hoy)\n\nGana con cualquier comprador  más barata ≥ costo\nDepende del comprador         más cara ≥ costo > más barata\nCerca del equilibrio          más cara < costo, media ≥ 75 % del costo\nLejos del equilibrio          más cara < costo, media < 75 % del costo\nSin precio                    sin ventas parecidas o sin costo": "net sale = price of a similar sale × (1 − today's commission)\n\nProfit with any buyer   cheapest ≥ cost\nDepends on the buyer    dearest ≥ cost > cheapest\nClose to break-even     dearest < cost, mean ≥ 75 % of cost\nFar from break-even     dearest < cost, mean < 75 % of cost\nNo price                no similar sales or no cost",
   "Con una sola venta parecida no hay horquilla: la más barata, la media y la más cara son la misma, y no puede salir «Depende del comprador».": "With a single similar sale there is no range: the cheapest, the mean and the dearest are the same, and «Depends on the buyer» cannot come out.",
   "El precio se mueve cada semana: un jugador puede cambiar de grupo sin cambiar él.": "The price moves every week: a player can change group without changing himself.",
-  "El 75 % es un corte fijado por el usuario, no sale de tus datos.": "The 75 % is a cut set by the user; it does not come from your data."
+  "El 75 % es un corte fijado por el usuario, no sale de tus datos.": "The 75 % is a cut set by the user; it does not come from your data.",
+  "Gana con cualquier comprador": "Profit with any buyer",
+  "Depende del comprador": "Depends on the buyer",
+  "Cerca del equilibrio": "Close to break-even",
+  "Lejos del equilibrio": "Far from break-even",
+  "Sin precio": "No price",
+  "Cambió de grupo en la Dimensión económica desde la sincronización anterior.": "He changed group in the Economic dimension since the previous sync.",
+  "Míralo en Clasificación de jugadores, en Dimensión económica.": "See it in Player classification, under Economic dimension."
 }

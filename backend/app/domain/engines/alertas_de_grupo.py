@@ -408,6 +408,51 @@ def tu_grupo_se_movio(
     return out
 
 
+#: Los grupos de la Dimensión económica con precio, de mejor a peor
+#: (2026-12-09). «Sin precio» no entra: ganar o perder la primera venta
+#: parecida no dice nada del jugador.
+GRUPOS_ECONOMICOS = {
+    "gana": "Gana con cualquier comprador",
+    "depende": "Depende del comprador",
+    "cerca": "Cerca del equilibrio",
+    "lejos": "Lejos del equilibrio",
+}
+SIN_PRECIO = "Sin precio"
+
+
+@dataclass(frozen=True)
+class CambioEconomico:
+    ht_player_id: int
+    name: str
+    antes: str
+    ahora: str
+
+
+def cambio_economico(cambios: Sequence[CambioEconomico]) -> list[Insight]:
+    """Un jugador cambió de grupo en la Dimensión económica desde la
+    sincronización anterior. Mejorar es una oportunidad; empeorar, aviso."""
+    orden = list(GRUPOS_ECONOMICOS)
+    out = []
+    for c in cambios:
+        if c.antes not in GRUPOS_ECONOMICOS or c.ahora not in GRUPOS_ECONOMICOS:
+            continue
+        mejora = orden.index(c.ahora) < orden.index(c.antes)
+        out.append(
+            Insight(
+                key=f"group.economic_change.{c.ht_player_id}",
+                severity=Severity.OPPORTUNITY if mejora else Severity.WARNING,
+                title=f"{c.name}: {GRUPOS_ECONOMICOS[c.antes]} → {GRUPOS_ECONOMICOS[c.ahora]}",
+                detail=(
+                    "Cambió de grupo en la Dimensión económica desde la sincronización anterior."
+                ),
+                action="Míralo en Clasificación de jugadores, en Dimensión económica.",
+                module="clasificación",
+                evidence={"ht_player_id": c.ht_player_id},
+            )
+        )
+    return out
+
+
 #: Cómo se nombra cada alerta cuando se junta con otra del mismo jugador
 #: (2026-11-18, decidido por el usuario: «Sí. Fusionar.»). Con sus datos, una
 #: sola bajada de un titular que además es veterano y estrella salía tres

@@ -29,6 +29,17 @@ def test_cada_clasificacion_que_cambia_es_un_cambio() -> None:
     ]
 
 
+def test_la_dimension_economica_tambien_cambia() -> None:
+    """2026-12-09: la quinta clasificación entra en Cambios. Una lectura de
+    antes de existir llega vacía y no cuenta como cambio."""
+    antes = {1: {**_clases(), "economica": "cerca"}, 2: {**_clases(), "economica": ""}}
+    ahora = {1: {**_clases(), "economica": "depende"}, 2: {**_clases(), "economica": "lejos"}}
+    cambios = comparar(antes, ahora, {1: "Long", 2: "Cobos"})
+    assert [(c.name, c.clasificacion, c.antes, c.ahora) for c in cambios] == [
+        ("Long", "economica", "cerca", "depende"),
+    ]
+
+
 def test_quien_llega_o_se_va_no_cambia_de_clase() -> None:
     assert comparar({1: _clases()}, {2: _clases()}, {}) == ()
 

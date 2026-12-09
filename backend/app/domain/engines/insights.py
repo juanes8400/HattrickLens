@@ -66,6 +66,7 @@ KNOWN_KEY_ROOTS: frozenset[str] = frozenset(
         "group.costly_dropping",
         "group.decline_fast",
         "group.dropped_from_xi",
+        "group.economic_change",
         "group.falling_trend",
         "group.own_moved",
         "group.prospect_rose",
