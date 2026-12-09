@@ -237,3 +237,20 @@ def test_bajadas_y_subidas_no_se_mezclan_ni_entre_jugadores() -> None:
     sube = ag.ganga_que_se_revaloriza([jugador(1, rentabilidad="gangas", cambia={"winger": 6})])
     otro = ag.titular_con_bajada([jugador(2, cambia={"defending": 9})])
     assert len(ag.juntar_por_jugador([*baja, *sube, *otro])) == 3
+
+
+def test_cambio_en_la_dimension_economica() -> None:
+    """2026-12-09: mejorar de grupo económico es una oportunidad; empeorar,
+    un aviso. Entrar o salir de «Sin precio» no es noticia."""
+    alertas = ag.cambio_economico(
+        [
+            ag.CambioEconomico(1, "Long", "cerca", "depende"),
+            ag.CambioEconomico(2, "Teano", "depende", "lejos"),
+            ag.CambioEconomico(3, "Qiu", "sin_precio", "gana"),
+        ]
+    )
+    assert [(a.key, a.severity) for a in alertas] == [
+        ("group.economic_change.1", ag.Severity.OPPORTUNITY),
+        ("group.economic_change.2", ag.Severity.WARNING),
+    ]
+    assert alertas[0].title == "Long: Cerca del equilibrio → Depende del comprador"

@@ -2056,4 +2056,6 @@ class PlayerClassReading(Base):
     titularidad: Mapped[str] = mapped_column(String(16))
     rentabilidad: Mapped[str] = mapped_column(String(16))
     etapa: Mapped[str] = mapped_column(String(16))
+    #: Dimensión económica (2026-12-09); vacía en las lecturas de antes.
+    economica: Mapped[str | None] = mapped_column(String(16))
     created_at: Mapped[datetime] = mapped_column(UtcDateTime())

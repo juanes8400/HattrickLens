@@ -3,8 +3,8 @@
  *  anterior, y la frase que explica dónde está ahora, para ver si lo movió
  *  el jugador o el corte (otro que sube, la mediana que se mueve).
  *
- *  Sólo las tres clasificaciones de la app: lo que mueves a mano en las
- *  tuyas no es noticia. */
+ *  Sólo las clasificaciones de la app (con la Dimensión económica desde el
+ *  2026-12-09): lo que mueves a mano en las tuyas no es noticia. */
 import { Link } from "react-router-dom";
 import { Panel } from "../Panels";
 import { PlayerLink } from "../PlayerLink";
@@ -12,6 +12,7 @@ import { usePlayerClassChanges, usePlayerClasses } from "../../hooks/useTeam";
 import { tx } from "../../i18n/tx";
 import type { CambioDeClase } from "../../services/api";
 import {
+  fraseDeEconomica,
   fraseDeEtapa,
   fraseDeRentabilidad,
   fraseDeTitularidad,
@@ -22,6 +23,7 @@ const NOMBRE = {
   titularidad: () => tx("Titularidad"),
   rentabilidad: () => tx("Rentabilidad deportiva"),
   etapa: () => tx("Etapa de carrera"),
+  economica: () => tx("Dimensión económica"),
 } as const;
 
 export function CambiosDeClase() {
@@ -40,7 +42,9 @@ export function CambiosDeClase() {
         ? fraseDeTitularidad(d, j)
         : c.classification === "rentabilidad"
           ? fraseDeRentabilidad(d, j)
-          : fraseDeEtapa(d, j);
+          : c.classification === "economica"
+            ? fraseDeEconomica(d, j)
+            : fraseDeEtapa(d, j);
     return p?.frase ?? null;
   };
 

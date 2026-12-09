@@ -10,7 +10,8 @@ esa sincronización, no dentro de la propia sincronización: así un fallo aquí
 nunca puede tumbar un sync. Lo que se compara es esa lectura con la
 anterior que haya guardada.
 
-Sólo las tres clasificaciones de la app. Lo que el usuario mueve a mano en
+Sólo las clasificaciones de la app (la Dimensión económica, desde el
+2026-12-09). Lo que el usuario mueve a mano en
 sus clasificaciones propias no es una noticia: ya lo sabe.
 """
 
@@ -25,14 +26,14 @@ from app.application.queries.clases_de_jugador import ClasesDeJugadorQueryServic
 from app.infrastructure.db import models as m
 
 #: Las clasificaciones que se comparan, en el orden de la pantalla.
-CLASIFICACIONES = ("titularidad", "rentabilidad", "etapa")
+CLASIFICACIONES = ("titularidad", "rentabilidad", "etapa", "economica")
 
 
 @dataclass(frozen=True)
 class CambioDeClase:
     ht_player_id: int
     name: str
-    #: «titularidad», «rentabilidad» o «etapa».
+    #: «titularidad», «rentabilidad», «etapa» o «economica».
     clasificacion: str
     antes: str
     ahora: str
@@ -112,6 +113,7 @@ async def cambios_de_clase(session: AsyncSession, team_id: int) -> CambiosDeClas
                 "titularidad": r.titularidad,
                 "rentabilidad": r.rentabilidad,
                 "etapa": r.etapa,
+                "economica": r.economica or "",
             }
             for r in guardadas
         }
@@ -121,6 +123,7 @@ async def cambios_de_clase(session: AsyncSession, team_id: int) -> CambiosDeClas
                 "titularidad": j.titularidad,
                 "rentabilidad": j.rentabilidad,
                 "etapa": j.etapa.stage,
+                "economica": j.economica,
             }
             for j in clases.players
         }
@@ -134,6 +137,7 @@ async def cambios_de_clase(session: AsyncSession, team_id: int) -> CambiosDeClas
                     titularidad=v["titularidad"],
                     rentabilidad=v["rentabilidad"],
                     etapa=v["etapa"],
+                    economica=v["economica"],
                     created_at=creada,
                 )
             )
@@ -156,6 +160,7 @@ async def cambios_de_clase(session: AsyncSession, team_id: int) -> CambiosDeClas
             "titularidad": r.titularidad,
             "rentabilidad": r.rentabilidad,
             "etapa": r.etapa,
+            "economica": r.economica or "",
         }
         for r in (
             await session.execute(
