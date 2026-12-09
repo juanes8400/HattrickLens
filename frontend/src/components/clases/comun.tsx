@@ -1,4 +1,4 @@
-/** Piezas que comparten las cuatro vistas de Clases de Jugador. */
+/** Piezas que comparten las vistas de Clases de Jugador. */
 import { PlayerLink } from "../PlayerLink";
 import { tx } from "../../i18n/tx";
 import type { JugadorDeClases } from "../../services/api";

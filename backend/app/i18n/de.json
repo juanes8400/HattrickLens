@@ -2162,5 +2162,15 @@
   "Multiplicador del medio campo": "Mittelfeld-Multiplikator",
   "Multiplicador del medio campo por Espíritu y Actitud": "Mittelfeld-Multiplikator nach Stimmung im Team und Einstellung",
   "medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)": "wirksames Mittelfeld = Mittelfeld × Multiplikator(Stimmung im Team, Einstellung)",
-  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "Es ist eine Tabelle zum Nachschlagen: Sie liest weder deine Stimmung im Team noch deine Einstellung und fließt nicht in die beste Elf ein, die Beiträge nach Position addiert."
+  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "Es ist eine Tabelle zum Nachschlagen: Sie liest weder deine Stimmung im Team noch deine Einstellung und fließt nicht in die beste Elf ein, die Beiträge nach Position addiert.",
+  "Dimensión económica": "Wirtschaftliche Dimension",
+  "En qué grupo cae cada jugador según cuánto recuperarías vendiéndolo hoy frente a lo que lleva costado.": "In welche Gruppe jeder Spieler fällt, je nachdem, wie viel du bei einem Verkauf heute im Vergleich zu seinen bisherigen Kosten zurückbekämst.",
+  "Costo hasta ahora": "Bisherige Kosten",
+  "Compra o ascenso, sueldos, intentos de venta y autotraspasos": "Kauf oder Beförderung, Gehälter, Verkaufsversuche und Eigentransfers",
+  "Ventas parecidas": "Ähnliche Verkäufe",
+  "El precio por comparables de cada jugador": "Der Vergleichspreis jedes Spielers",
+  "venta neta = precio de una venta parecida × (1 − comisión de hoy)\n\nGana con cualquier comprador  más barata ≥ costo\nDepende del comprador         más cara ≥ costo > más barata\nCerca del equilibrio          más cara < costo, media ≥ 75 % del costo\nLejos del equilibrio          más cara < costo, media < 75 % del costo\nSin precio                    sin ventas parecidas o sin costo": "Nettoverkauf = Preis eines ähnlichen Verkaufs × (1 − heutige Provision)\n\nGewinn bei jedem Käufer   billigster ≥ Kosten\nHängt vom Käufer ab       teuerster ≥ Kosten > billigster\nNahe am Break-even        teuerster < Kosten, Mittel ≥ 75 % der Kosten\nWeit vom Break-even       teuerster < Kosten, Mittel < 75 % der Kosten\nKein Preis                keine ähnlichen Verkäufe oder keine Kosten",
+  "Con una sola venta parecida no hay horquilla: la más barata, la media y la más cara son la misma, y no puede salir «Depende del comprador».": "Bei nur einem ähnlichen Verkauf gibt es keine Spanne: der billigste, das Mittel und der teuerste sind derselbe, und «Hängt vom Käufer ab» kann nicht herauskommen.",
+  "El precio se mueve cada semana: un jugador puede cambiar de grupo sin cambiar él.": "Der Preis bewegt sich jede Woche: Ein Spieler kann die Gruppe wechseln, ohne sich selbst zu verändern.",
+  "El 75 % es un corte fijado por el usuario, no sale de tus datos.": "Die 75 % sind eine vom Nutzer festgelegte Grenze; sie stammen nicht aus deinen Daten."
 }

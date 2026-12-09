@@ -3401,6 +3401,47 @@ def catalogo() -> list[Seccion]:
                         ),
                     ],
                 ),
+                # 2026-12-09, definida por el usuario con maquetas.
+                Calculo(
+                    id="economica",
+                    name="Dimensión económica",
+                    answers=(
+                        "En qué grupo cae cada jugador según cuánto recuperarías "
+                        "vendiéndolo hoy frente a lo que lleva costado."
+                    ),
+                    sources=[
+                        Fuente(
+                            "Costo hasta ahora",
+                            "Compra o ascenso, sueldos, intentos de venta y autotraspasos",
+                        ),
+                        Fuente("Ventas parecidas", "El precio por comparables de cada jugador"),
+                        Fuente(
+                            "Porcentaje del agente",
+                            "La tabla oficial de Hattrick, por días en el club",
+                        ),
+                    ],
+                    formula=(
+                        "venta neta = precio de una venta parecida × (1 − comisión de hoy)\n"
+                        "\n"
+                        "Gana con cualquier comprador  más barata ≥ costo\n"
+                        "Depende del comprador         más cara ≥ costo > más barata\n"
+                        "Cerca del equilibrio          más cara < costo, media ≥ 75 % del costo\n"
+                        "Lejos del equilibrio          más cara < costo, media < 75 % del costo\n"
+                        "Sin precio                    sin ventas parecidas o sin costo"
+                    ),
+                    limits=[
+                        (
+                            "Con una sola venta parecida no hay horquilla: la más barata, la "
+                            "media y la más cara son la misma, y no puede salir «Depende del "
+                            "comprador»."
+                        ),
+                        (
+                            "El precio se mueve cada semana: un jugador puede cambiar de grupo "
+                            "sin cambiar él."
+                        ),
+                        "El 75 % es un corte fijado por el usuario, no sale de tus datos.",
+                    ],
+                ),
             ],
         ),
         Seccion(

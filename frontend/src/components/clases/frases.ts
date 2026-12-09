@@ -6,7 +6,7 @@
  *  Son funciones puras sobre la respuesta de `/player-classes`: no calculan
  *  ninguna clase, sólo cuentan la que ya mandó el servidor. */
 import i18n from "../../i18n";
-import { number } from "../../hooks/useFormat";
+import { decimal, number } from "../../hooks/useFormat";
 import { tx } from "../../i18n/tx";
 import type {
   ClasesDeJugador,
@@ -15,7 +15,11 @@ import type {
   OnceDeFormacion,
 } from "../../services/api";
 import { nombreDeEtapa } from "../../utils/etapasDeCarrera";
-import { COLOR_DE_ETAPA, grupoPropioDe } from "./clasificaciones";
+import {
+  COLOR_DE_ETAPA,
+  GRUPOS_ECONOMICOS,
+  grupoPropioDe,
+} from "./clasificaciones";
 import { COLOR, COLORES_DE_GRUPO } from "./colores";
 
 /** El nombre de una casilla sin orden («keeper», «winger»…). Los mismos
@@ -256,6 +260,57 @@ export function fraseDeEtapa(
   };
 }
 
+/** Dimensión económica (2026-12-09): lo que lleva costado frente a lo que
+ *  dejarían las ventas parecidas, ya sin comisión. */
+export function fraseDeEconomica(
+  datos: ClasesDeJugador,
+  j: JugadorDeClases,
+): Pertenencia {
+  const g =
+    GRUPOS_ECONOMICOS.find((x) => x.clave === j.economica) ??
+    GRUPOS_ECONOMICOS[GRUPOS_ECONOMICOS.length - 1]!;
+  const grupo = g.nombre();
+  const e = j.economia;
+  const dinero = (v: number) => `${number(v)} ${datos.currency}`.trim();
+  let frase: string;
+  if (e.cost == null) {
+    frase = tx("{{grupo}}: no se sabe lo que lleva costado.", { grupo });
+  } else if (e.netMean == null || e.netMin == null || e.netMax == null) {
+    frase = tx("{{grupo}}: todavía no hay ventas parecidas.", { grupo });
+  } else if (j.economica === "gana") {
+    frase = tx(
+      "{{grupo}}: lleva costado {{c}} y hasta la venta parecida más barata deja {{min}}.",
+      { grupo, c: dinero(e.cost), min: dinero(e.netMin) },
+    );
+  } else if (j.economica === "depende") {
+    frase = tx(
+      "{{grupo}}: lleva costado {{c}} y las ventas parecidas dejan de {{min}} a {{max}}.",
+      {
+        grupo,
+        c: dinero(e.cost),
+        min: dinero(e.netMin),
+        max: dinero(e.netMax),
+      },
+    );
+  } else {
+    frase = tx(
+      "{{grupo}}: lleva costado {{c}} y las ventas parecidas dejan {{media}} de media, el {{pct}} % de lo invertido.",
+      {
+        grupo,
+        c: dinero(e.cost),
+        media: dinero(e.netMean),
+        pct: decimal((100 * e.netMean) / e.cost),
+      },
+    );
+  }
+  return {
+    clasificacion: tx("Dimensión económica"),
+    grupo,
+    color: g.color,
+    frase,
+  };
+}
+
 /** Una clasificación propia (2026-11-18): en qué grupo de ella está. Sin
  *  grupos creados todavía no hay nada que decir y no sale la línea. */
 export function fraseDePropia(
@@ -275,7 +330,7 @@ export function fraseDePropia(
   };
 }
 
-/** Las tres de la app y una por clasificación propia, en el orden de la
+/** Las de la app y una por clasificación propia, en el orden de la
  *  pantalla de Clasificación de jugadores. */
 export function pertenencias(
   datos: ClasesDeJugador,
@@ -289,6 +344,7 @@ export function pertenencias(
     conClave(fraseDeTitularidad(datos, j), "titularidad"),
     conClave(fraseDeRentabilidad(datos, j), "rentabilidad"),
     conClave(fraseDeEtapa(datos, j), "etapa"),
+    fraseDeEconomica(datos, j),
     ...datos.classifications.map((c) => fraseDePropia(c, j)),
   ].filter((p): p is Pertenencia => p != null);
 }

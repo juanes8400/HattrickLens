@@ -2162,5 +2162,15 @@
   "Multiplicador del medio campo": "Mnożnik pomocy",
   "Multiplicador del medio campo por Espíritu y Actitud": "Mnożnik pomocy według Morale drużyny i Nastawienia",
   "medio campo efectivo = medio campo × multiplicador(Espíritu, Actitud)": "skuteczna pomoc = pomoc × mnożnik(Morale drużyny, Nastawienie)",
-  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "To tabela do sprawdzenia: nie odczytuje twojego Morale drużyny ani Nastawienia i nie wchodzi do optymalnej jedenastki, która sumuje wkład według pozycji."
+  "Es una tabla para consultar: no lee tu Espíritu ni tu Actitud, y no entra en el once óptimo, que suma aportes por posición.": "To tabela do sprawdzenia: nie odczytuje twojego Morale drużyny ani Nastawienia i nie wchodzi do optymalnej jedenastki, która sumuje wkład według pozycji.",
+  "Dimensión económica": "Wymiar ekonomiczny",
+  "En qué grupo cae cada jugador según cuánto recuperarías vendiéndolo hoy frente a lo que lleva costado.": "Do której grupy trafia każdy zawodnik według tego, ile odzyskałbyś, sprzedając go dziś, w porównaniu z tym, ile dotąd kosztował.",
+  "Costo hasta ahora": "Koszt dotychczas",
+  "Compra o ascenso, sueldos, intentos de venta y autotraspasos": "Zakup lub awans, pensje, próby sprzedaży i autotransfery",
+  "Ventas parecidas": "Podobne sprzedaże",
+  "El precio por comparables de cada jugador": "Cena według porównywalnych każdego zawodnika",
+  "venta neta = precio de una venta parecida × (1 − comisión de hoy)\n\nGana con cualquier comprador  más barata ≥ costo\nDepende del comprador         más cara ≥ costo > más barata\nCerca del equilibrio          más cara < costo, media ≥ 75 % del costo\nLejos del equilibrio          más cara < costo, media < 75 % del costo\nSin precio                    sin ventas parecidas o sin costo": "sprzedaż netto = cena podobnej sprzedaży × (1 − dzisiejsza prowizja)\n\nZysk z każdym kupcem    najtańsza ≥ koszt\nZależy od kupca         najdroższa ≥ koszt > najtańsza\nBlisko progu            najdroższa < koszt, średnia ≥ 75 % kosztu\nDaleko od progu         najdroższa < koszt, średnia < 75 % kosztu\nBrak ceny               brak podobnych sprzedaży lub brak kosztu",
+  "Con una sola venta parecida no hay horquilla: la más barata, la media y la más cara son la misma, y no puede salir «Depende del comprador».": "Przy jednej podobnej sprzedaży nie ma widełek: najtańsza, średnia i najdroższa są tą samą, i nie może wyjść «Zależy od kupca».",
+  "El precio se mueve cada semana: un jugador puede cambiar de grupo sin cambiar él.": "Cena zmienia się co tydzień: zawodnik może zmienić grupę, choć sam się nie zmienił.",
+  "El 75 % es un corte fijado por el usuario, no sale de tus datos.": "75 % to próg ustalony przez użytkownika, nie wynika z twoich danych."
 }

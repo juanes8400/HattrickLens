@@ -7,6 +7,8 @@
  *  - Rentabilidad deportiva: HTMS a los 28 contra sueldo, cortado en las
  *    medianas (2026-11-17; sustituye a Potencial, HTMS hoy × HTMS28).
  *  - Etapa de carrera: una fila por edad, con el dato que decide la etapa.
+ *  - Dimensión económica (2026-12-09): una fila por jugador, precio de venta
+ *    neto frente a lo que lleva costado.
  *  - Mis clasificaciones: las propias del usuario, con un selector dentro.
  *  - Personalizar: crearlas, y un tablero con los grupos de cada una.
  *
@@ -17,17 +19,25 @@ import { PanelDePestanas, Tabs } from "../Tabs";
 import { usePlayerClasses } from "../../hooks/useTeam";
 import { usePersistido } from "../../hooks/usePersistido";
 import { tx } from "../../i18n/tx";
+import { Economica } from "./Economica";
 import { Etapa } from "./Etapa";
 import { MisClasificaciones } from "./MisClasificaciones";
 import { Personalizar } from "./Personalizar";
 import { Rentabilidad } from "./Rentabilidad";
 import { Titularidad } from "./Titularidad";
 
-type Vista = "titularidad" | "rentabilidad" | "etapa" | "mias" | "personalizar";
+type Vista =
+  | "titularidad"
+  | "rentabilidad"
+  | "etapa"
+  | "economica"
+  | "mias"
+  | "personalizar";
 const VISTAS: Vista[] = [
   "titularidad",
   "rentabilidad",
   "etapa",
+  "economica",
   "mias",
   "personalizar",
 ];
@@ -54,6 +64,7 @@ export function ClasesDeJugador() {
             { key: "titularidad", label: tx("Titularidad") },
             { key: "rentabilidad", label: tx("Rentabilidad deportiva") },
             { key: "etapa", label: tx("Etapa de carrera") },
+            { key: "economica", label: tx("Dimensión económica") },
             // Una pestaña para todas las propias, con selector dentro
             // (2026-11-18): la barra no crece con cada clasificación nueva.
             { key: "mias", label: tx("Mis clasificaciones") },
@@ -70,6 +81,8 @@ export function ClasesDeJugador() {
           <Rentabilidad datos={data} />
         ) : vista === "etapa" ? (
           <Etapa datos={data} />
+        ) : vista === "economica" ? (
+          <Economica datos={data} />
         ) : vista === "mias" ? (
           <MisClasificaciones
             datos={data}

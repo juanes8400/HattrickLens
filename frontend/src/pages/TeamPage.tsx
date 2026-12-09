@@ -12,7 +12,10 @@ import { usePlayerClasses, useSquad } from "../hooks/useTeam";
 import { usePersistido } from "../hooks/usePersistido";
 import { FiltroDeClases } from "../components/clases/FiltroDeClases";
 import { Pastilla } from "../components/clases/comun";
-import { grupoPropioDe } from "../components/clases/clasificaciones";
+import {
+  GRUPOS_ECONOMICOS,
+  grupoPropioDe,
+} from "../components/clases/clasificaciones";
 import { GrupoEnLaTabla } from "../components/clases/GrupoEnLaTabla";
 import {
   idsDelFiltro,
@@ -20,6 +23,7 @@ import {
   type ValorDelFiltro,
 } from "../components/clases/filtro";
 import {
+  fraseDeEconomica,
   fraseDeEtapa,
   fraseDePropia,
   fraseDeRentabilidad,
@@ -134,6 +138,7 @@ const VENTANAS: { key: VentanaDeComparacion; clave: string; texto: string }[] =
 const ORDEN_TITULARIDAD = ["titular", "suplencia", "reserva"];
 const ORDEN_RENTABILIDAD = ["estrellas", "gangas", "caros", "economicos"];
 const ORDEN_ETAPA = ETAPAS_DE_CARRERA.map((e) => e.clave as string);
+const ORDEN_ECONOMICA = GRUPOS_ECONOMICOS.map((g) => g.clave as string);
 
 /** Una columna de clase (2026-11-18): la pastilla del grupo, el mismo nombre
  *  y color que la tarjeta «Sus clases» de la ficha. Desde el 2026-12-04 se ve
@@ -291,6 +296,14 @@ export function TeamPage() {
       porId,
       fraseDeEtapa,
       (j) => ORDEN_ETAPA.indexOf(j.etapa.stage),
+    ),
+    columnaDeClase(
+      "economica",
+      tx("Dimensión económica"),
+      datosDeClases,
+      porId,
+      fraseDeEconomica,
+      (j) => ORDEN_ECONOMICA.indexOf(j.economica),
     ),
     // ENTRE LA ETAPA Y EL ÚLTIMO PARTIDO (2026-12-08, pedido del usuario):
     // lo que vale hoy (TSI), lo que tiene (HTMS) y lo que tendría a los 28
