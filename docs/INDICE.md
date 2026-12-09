@@ -42,7 +42,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10859 | dashboard | 10 | 46 |
 | `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11375 | auth_chpp, dashboard | 10 | 46 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44441 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 133 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44442 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 133 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6494 | club | 5 | 11 |
 | `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 696 | 16375 | clases, plantilla | 17 | 54 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 15884 | clases | 17 | 54 |
@@ -66,7 +66,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25356 | rivals, dashboard | 17 | 92 |
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1285 | 16564 | economy, precio_comparable | 11 | 43 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3853 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32256 | alertas | 30 | 111 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32257 | alertas | 30 | 111 |
 | `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20258 | cambios, dashboard | 18 | 70 |
 | `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23806 | clases, player_balance, cambios, partidos, plantilla | 21 | 71 |
 | `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 19400 | entrenamiento, modelos, modelos | 15 | 42 |

@@ -38,22 +38,22 @@ export const GRUPOS_ECONOMICOS: {
 }[] = [
   {
     clave: "gana",
-    nombre: () => tx("Gana con cualquier comprador"),
+    nombre: () => tx("Vender ya"),
     color: COLOR.verde,
   },
   {
     clave: "depende",
-    nombre: () => tx("Depende del comprador"),
+    nombre: () => tx("Vender con buen comprador"),
     color: COLOR.azul,
   },
   {
     clave: "cerca",
-    nombre: () => tx("Cerca del equilibrio"),
+    nombre: () => tx("Esperar"),
     color: COLOR.naranja,
   },
   {
     clave: "lejos",
-    nombre: () => tx("Lejos del equilibrio"),
+    nombre: () => tx("Retener"),
     color: COLOR.rojo,
   },
   { clave: "sin_precio", nombre: () => tx("Sin precio"), color: COLOR.gris },

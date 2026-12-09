@@ -253,4 +253,4 @@ def test_cambio_en_la_dimension_economica() -> None:
         ("group.economic_change.1", ag.Severity.OPPORTUNITY),
         ("group.economic_change.2", ag.Severity.WARNING),
     ]
-    assert alertas[0].title == "Long: Cerca del equilibrio → Depende del comprador"
+    assert alertas[0].title == "Long: Esperar → Vender con buen comprador"
