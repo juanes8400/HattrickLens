@@ -211,7 +211,7 @@ describe("Dimensión económica", () => {
   it("cerca o lejos dice qué parte de lo invertido recupera la media", () => {
     const j = jugador();
     const p = fraseDeEconomica(datos(j), j);
-    expect(p.grupo).toBe("Cerca del equilibrio");
+    expect(p.grupo).toBe("Rescatable");
     expect(p.frase).toContain("el 80.00 %");
   });
 

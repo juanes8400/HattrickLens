@@ -412,10 +412,10 @@ def tu_grupo_se_movio(
 #: (2026-12-09). «Sin precio» no entra: ganar o perder la primera venta
 #: parecida no dice nada del jugador.
 GRUPOS_ECONOMICOS = {
-    "gana": "Gana con cualquier comprador",
-    "depende": "Depende del comprador",
-    "cerca": "Cerca del equilibrio",
-    "lejos": "Lejos del equilibrio",
+    "gana": "Ganancia",
+    "depende": "Ganancia incierta",
+    "cerca": "Rescatable",
+    "lejos": "Pérdida",
 }
 SIN_PRECIO = "Sin precio"
 

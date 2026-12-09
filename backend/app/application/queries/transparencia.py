@@ -3423,17 +3423,17 @@ def catalogo() -> list[Seccion]:
                     formula=(
                         "venta neta = precio de una venta parecida × (1 − comisión de hoy)\n"
                         "\n"
-                        "Gana con cualquier comprador  más barata ≥ costo\n"
-                        "Depende del comprador         más cara ≥ costo > más barata\n"
-                        "Cerca del equilibrio          más cara < costo, media ≥ 75 % del costo\n"
-                        "Lejos del equilibrio          más cara < costo, media < 75 % del costo\n"
-                        "Sin precio                    sin ventas parecidas o sin costo"
+                        "Ganancia           más barata ≥ costo\n"
+                        "Ganancia incierta  más cara ≥ costo > más barata\n"
+                        "Rescatable         más cara < costo, media ≥ 75 % del costo\n"
+                        "Pérdida            más cara < costo, media < 75 % del costo\n"
+                        "Sin precio         sin ventas parecidas o sin costo"
                     ),
                     limits=[
                         (
                             "Con una sola venta parecida no hay horquilla: la más barata, la "
-                            "media y la más cara son la misma, y no puede salir «Depende del "
-                            "comprador»."
+                            "media y la más cara son la misma, y no puede salir «Ganancia "
+                            "incierta»."
                         ),
                         (
                             "El precio se mueve cada semana: un jugador puede cambiar de grupo "

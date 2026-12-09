@@ -75,8 +75,7 @@ export function Economica({ datos }: { datos: ClasesDeJugador }) {
     ((Math.log10(r) - Math.log10(lo)) / (Math.log10(hi) - Math.log10(lo))) *
       (W - IZQUIERDA - DERECHA);
   const fondo = ARRIBA + FILA * filas.length;
-  const rotulo = (r: number) =>
-    r === 1 ? tx("lo invertido") : `${number(Math.round(r * 100))} %`;
+  const rotulo = (r: number) => `${number(Math.round(r * 100))} %`;
 
   return (
     <div className="space-y-4">
