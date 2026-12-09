@@ -292,6 +292,12 @@ export function TeamPage() {
       fraseDeEtapa,
       (j) => ORDEN_ETAPA.indexOf(j.etapa.stage),
     ),
+    // ENTRE LA ETAPA Y EL ÚLTIMO PARTIDO (2026-12-08, pedido del usuario):
+    // lo que vale hoy (TSI), lo que tiene (HTMS) y lo que tendría a los 28
+    // (HTMS28). Enteros: la tabla les pone el separador de miles.
+    { key: "tsi", header: "TSI", value: (player) => player.tsi },
+    { key: "htms", header: "HTMS", value: (player) => player.htms },
+    { key: "htms28", header: "HTMS28", value: (player) => player.htms28 },
     // UNA COLUMNA POR CLASIFICACIÓN PROPIA (2026-11-18): crear «Mercado»
     // añade la columna «Mercado», borrarla la quita. Sólo las que ya tienen
     // grupos: una columna llena de guiones no diría nada. Desde el
