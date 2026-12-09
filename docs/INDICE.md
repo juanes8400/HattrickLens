@@ -44,7 +44,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11375 | auth_chpp, dashboard | 10 | 46 |
 | `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44329 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 133 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6494 | club | 5 | 11 |
-| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 677 | 10852 | clases, plantilla | 11 | 40 |
+| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 683 | 10858 | clases, plantilla | 11 | 40 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 10203 | clases | 11 | 40 |
 | `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 8852 | clases | 11 | 40 |
 | `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 517 | 12459 | clases, resumen | 12 | 42 |
@@ -259,7 +259,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/team`
 
-- **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (677 líneas)
+- **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (683 líneas)
 - **Componentes y hooks suyos (26):**
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
