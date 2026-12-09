@@ -38,11 +38,11 @@ Cuánto recuperarías vendiéndolo hoy frente a lo que lleva costado. El costo e
 el «Costo hasta ahora» de Plantilla actual (compra o ascenso, sueldos,
 intentos de venta y autotraspasos). El precio es el de las ventas parecidas,
 ya sin la comisión del agente de hoy: la más barata, la media y la más cara.
-Vender ya: hasta la más barata cubre el costo. Vender con buen comprador: la
-más cara lo cubre y la más barata no. Si ni la más cara llega, pierde, y se
-parte por la media: Esperar si recupera al menos el 75 % (corte del usuario),
-Retener si no. Sin ventas parecidas o sin costo, Sin precio. Los nombres son
-los del «semáforo de venta» que eligió el usuario el mismo día.
+Ganancia: hasta la más barata cubre el costo. Ganancia incierta: la más cara
+lo cubre y la más barata no. Si ni la más cara llega, pierde, y se parte por
+la media: Rescatable si recupera al menos el 75 % (corte del usuario),
+Pérdida si no. Sin ventas parecidas o sin costo, Sin precio. Los nombres los
+eligió el usuario el mismo día.
 
 ETAPA DE CARRERA. La de la ficha de cada jugador (`career_stage_engine`); la
 que el usuario confirme a mano allí manda. Cualquier etapa puede partirse en
