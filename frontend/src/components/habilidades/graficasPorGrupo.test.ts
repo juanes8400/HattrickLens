@@ -239,6 +239,7 @@ describe("clasificaciones", () => {
       ageDays: 0,
       titularidad: "titular",
       rentabilidad: "gangas",
+      economica: "gana",
       groupIds: {},
       etapa: { stage: "pico", side: null },
       ...extra,
@@ -258,11 +259,12 @@ describe("clasificaciones", () => {
     }
   });
 
-  it("sin clasificaciones propias, sólo están las tres de la app", () => {
+  it("sin clasificaciones propias, sólo están las de la app", () => {
     expect(clasificaciones(datos).map((c) => c.clave)).toEqual([
       "rentabilidad",
       "titularidad",
       "etapa",
+      "economica",
     ]);
   });
 });
