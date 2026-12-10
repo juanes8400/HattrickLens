@@ -1289,8 +1289,17 @@ async def _cup_sin_cache(
     #
     # Sólo se puede comprobar la copa en la que se sigue vivo: de una ya
     # eliminada CHPP no dice ninguna ronda contra la que contrastar.
+    #
+    # Y sólo la principal (2026-12-09): en las Desafío un equipo se puede
+    # saltar rondas, así que contar sus partidos nunca da la ronda oficial y
+    # el aviso saltaba sin que faltara nada.
     rondas_contadas: int | None = None
-    if still_in_cup and cup_level is not None and cup_level_index is not None:
+    if (
+        still_in_cup
+        and classification["tier"] == "main"
+        and cup_level is not None
+        and cup_level_index is not None
+    ):
         grupo_activo = by_cup_key.get((cup_level, cup_level_index))
         if grupo_activo:
             rondas_contadas = len(grupo_activo)

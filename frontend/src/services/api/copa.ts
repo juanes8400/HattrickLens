@@ -83,7 +83,9 @@ export interface Cup {
     tierLabel: string;
     officialRound: number | null;
     /** Rondas que salen de CONTAR los partidos guardados. Si no coincide con
-     *  `officialRound`, faltan partidos por sincronizar y `notes` lo dice. */
+     *  `officialRound`, faltan partidos por sincronizar y `notes` lo dice.
+     *  Sólo en la Copa principal: en las Desafío se saltan rondas y llega
+     *  `null`. */
     countedRounds: number | null;
     roundsLeft: number | null;
     stageLabel: string | null;
