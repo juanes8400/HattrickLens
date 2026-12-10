@@ -398,6 +398,55 @@ def test_cup_estimates_round_by_counting_matches_in_the_same_cup_level(
     assert body["status"]["officialRound"] == 2
 
 
+def test_cup_warns_when_the_main_cup_is_missing_rounds(
+    seeded: tuple[TestClient, int],
+) -> None:
+    """Copa principal en la ronda 2 con un solo partido guardado: falta uno
+    y se dice."""
+    client, team_id = seeded
+    body = client.get(f"/api/v1/teams/{team_id}/cup").json()
+    assert body["status"]["officialRound"] == 2
+    assert body["status"]["countedRounds"] == 1
+    assert any("Faltan partidos" in n for n in body["notes"])
+
+
+def test_cup_does_not_count_rounds_in_a_challenger_cup(
+    seeded: tuple[TestClient, int],
+) -> None:
+    """2026-12-09: en las Desafío un equipo se puede saltar rondas, así que
+    ronda 3 con dos partidos no es un hueco y no hay aviso."""
+    import asyncio
+
+    client, team_id = seeded
+
+    async def run() -> None:
+        gen = app.dependency_overrides[get_session]()
+        session = await gen.__anext__()
+        team = await session.get(m.Team, team_id)
+        team.current_cup_name = "Copa Macarena Esmeralda"
+        team.current_cup_level = 2
+        team.current_cup_level_index = 1
+        team.current_cup_match_round = 3
+        team.current_cup_match_rounds_left = 6
+        for ht_match_id, day in ((999101, 2), (999102, 9)):
+            session.add(m.Match(
+                ht_match_id=ht_match_id, played_at=datetime(2026, 7, day, tzinfo=UTC),
+                match_type=3, status="FINISHED",
+                home_team_ht_id=team.ht_team_id, away_team_ht_id=43,
+                home_team_name="Pulgas Arrechas", away_team_name="Rival",
+                home_goals=2, away_goals=0, cup_level=2, cup_level_index=1,
+            ))
+        await session.commit()
+        await gen.aclose()
+
+    asyncio.run(run())
+    body = client.get(f"/api/v1/teams/{team_id}/cup").json()
+    assert body["status"]["tier"] == "challenge"
+    assert body["status"]["officialRound"] == 3
+    assert body["status"]["countedRounds"] is None
+    assert not any("Faltan partidos" in n for n in body["notes"])
+
+
 def test_cup_resolves_the_cup_name_from_cup_level(seeded: tuple[TestClient, int]) -> None:
     """CupLevel=1 en la fixture es la copa principal de Colombia, el nombre
     no viene en `matches`, se resuelve contra la tabla real de CupID de CHPP
