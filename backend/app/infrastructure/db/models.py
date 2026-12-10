@@ -1081,6 +1081,13 @@ class Match(Base):
     # contando partidos con el mismo par, ver cup.py.
     cup_level: Mapped[int] = mapped_column(SmallInteger, default=-1)
     cup_level_index: Mapped[int] = mapped_column(SmallInteger, default=-1)
+    # La serie de cada equipo AL JUGAR el partido («V.203»), de su
+    # teamdetails público (2026-12-10, migración 0124). Sólo se rellena en
+    # los de Copa de la temporada en curso: un partido viejo con la serie de
+    # hoy diría una división que el rival no tenía entonces. NULL = no se
+    # sabe.
+    home_series_name: Mapped[str | None] = mapped_column(String(32))
+    away_series_name: Mapped[str | None] = mapped_column(String(32))
     # `matches.xml` identifica el sistema al que pertenece el partido. Es
     # imprescindible para pedir sus órdenes: los torneos usan
     # `htointegrated`, mientras los partidos normales usan `hattrick`.

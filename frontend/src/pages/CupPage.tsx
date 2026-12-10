@@ -502,9 +502,14 @@ export function CupPage() {
 
             <Panel
               title={tx("Historial")}
-              meta={tx("{{v0}} partido(s) jugados esta temporada", {
-                v0: data.history.length,
-              })}
+              meta={
+                tx("{{v0}} partido(s) jugados esta temporada", {
+                  v0: data.history.length,
+                }) +
+                (data.seriesName
+                  ? tx(" · tú: {{v0}}", { v0: data.seriesName })
+                  : "")
+              }
             >
               <HistoryTable data={data} />
             </Panel>
@@ -1088,13 +1093,20 @@ function HistoryTable({ data }: { data: Cup }) {
       header: tx("Rival"),
       value: (row) => row.opponent,
       render: (row) => (
-        <Link
-          to={`/rivals/${row.opponentHtTeamId}`}
-          className="hover:text-[var(--accent)] hover:underline"
-        >
-          {row.isHome ? "" : "@ "}
-          {row.opponent}
-        </Link>
+        <>
+          <Link
+            to={`/rivals/${row.opponentHtTeamId}`}
+            className="hover:text-[var(--accent)] hover:underline"
+          >
+            {row.isHome ? "" : "@ "}
+            {row.opponent}
+          </Link>
+          {row.opponentSeries && (
+            <div className="text-xs text-[var(--muted)]">
+              {row.opponentSeries}
+            </div>
+          )}
+        </>
       ),
     },
     {

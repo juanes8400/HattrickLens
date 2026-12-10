@@ -1420,6 +1420,86 @@ class PartidosMixin(BaseDeSync):
             result.errors.append(f"{_nombre_legible('regiondetails')}: {exc}")
             await _tras_fallo(uow, exc)
 
+    async def _sync_division_de_rivales_de_copa(
+        self,
+        uow: UnitOfWork,
+        ht_team_id: int,
+        result: SyncResult,
+        on_progress: ProgressReporter | None = None,
+    ) -> None:
+        """La serie de cada rival de Copa de esta temporada (2026-12-10).
+
+        El Historial de Copa la enseña bajo el nombre del rival. Sale de su
+        teamdetails público, una llamada por rival, y sólo la primera vez:
+        nadie cambia de división a mitad de temporada, así que la de hoy es
+        la que tenía al jugar. Por eso mismo no se rellenan los partidos de
+        temporadas pasadas, ni sin `worlddetails` para saber cuál es ésta.
+        """
+        from sqlalchemy import or_, select
+
+        from app.application.queries.weekly import season_for_datetime
+        from app.infrastructure.db import models as m
+
+        team = await uow.session.scalar(select(m.Team).where(m.Team.ht_team_id == ht_team_id))
+        if team is None:
+            return
+        world = await uow.session.scalar(
+            select(m.WorldContext).where(m.WorldContext.ht_league_id == team.ht_league_id)
+        )
+        if world is None:
+            return
+        partidos = [
+            mt
+            for mt in (
+                await uow.session.execute(
+                    select(m.Match).where(
+                        or_(
+                            m.Match.home_team_ht_id == ht_team_id,
+                            m.Match.away_team_ht_id == ht_team_id,
+                        ),
+                        m.Match.match_type == MATCH_TYPE_CUP,
+                    )
+                )
+            ).scalars()
+            if season_for_datetime(world, mt.played_at) == world.season
+        ]
+        pendientes: dict[int, list[m.Match]] = {}
+        for mt in partidos:
+            es_local = mt.home_team_ht_id == ht_team_id
+            if es_local and not mt.home_series_name:
+                mt.home_series_name = team.series_name or None
+            elif not es_local and not mt.away_series_name:
+                mt.away_series_name = team.series_name or None
+            rival = mt.away_team_ht_id if es_local else mt.home_team_ht_id
+            falta = not (mt.away_series_name if es_local else mt.home_series_name)
+            if rival and falta:
+                pendientes.setdefault(rival, []).append(mt)
+        if not pendientes:
+            return
+
+        await _report(on_progress, "Consultando la división de los rivales de Copa...")
+        for rival, suyos in pendientes.items():
+            try:
+                detalles = await self._chpp.fetch(
+                    "teamdetails", version=FILE_VERSIONS["teamdetails"], teamID=rival
+                )
+            except Exception as exc:  # noqa: BLE001, la división nunca tumba un sync
+                result.errors.append(f"{_nombre_legible('teamdetails')}: {exc}")
+                await _tras_fallo(uow, exc)
+                return
+            equipo = next(
+                (t for t in detalles.get("teams", []) if t.get("ht_team_id") == rival),
+                None,
+            )
+            serie = (equipo or {}).get("series_name") or None
+            if serie is None:
+                continue
+            for mt in suyos:
+                if mt.home_team_ht_id == rival:
+                    mt.home_series_name = serie
+                else:
+                    mt.away_series_name = serie
+
     async def _fetch_last_match_behaviour(
         self,
         uow: UnitOfWork,

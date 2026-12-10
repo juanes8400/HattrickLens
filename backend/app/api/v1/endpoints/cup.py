@@ -1161,6 +1161,9 @@ async def _cup_sin_cache(
                 "date": mt.played_at.date().isoformat(),
                 "opponent": opponent,
                 "opponent_ht_team_id": opponent_ht_id,
+                # La serie del rival al jugar (2026-12-10); None si no se sabe.
+                "opponent_series": (mt.away_series_name if is_home else mt.home_series_name)
+                or None,
                 "is_home": is_home,
                 "goals_for": own_goals,
                 "goals_against": opp_goals,
@@ -1450,6 +1453,7 @@ async def _cup_sin_cache(
         _camel(
             {
                 "team_name": team.name,
+                "series_name": team.series_name or None,
                 "currency": team.currency_name or "",
                 "matches_played": len(played),
                 "record": f"{won}-{drawn}-{lost}",

@@ -2545,5 +2545,6 @@
   ", que te salta la R{{v0}}": ", w którym omijasz R{{v0}}",
   ", que te salta de la R{{v0}} a la R{{v1}}": ", w którym omijasz rundy R{{v0}}–R{{v1}}",
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Przegrałeś w R{{v0}} i przeszedłeś do {{v1}}",
-  "Campeón de la {{v0}}": "Zwycięzca: {{v0}}"
+  "Campeón de la {{v0}}": "Zwycięzca: {{v0}}",
+  " · tú: {{v0}}": " · ty: {{v0}}"
 }

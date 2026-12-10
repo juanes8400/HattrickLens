@@ -2545,5 +2545,6 @@
   ", que te salta la R{{v0}}": ", wo du R{{v0}} überspringst",
   ", que te salta de la R{{v0}} a la R{{v1}}": ", wo du R{{v0}} bis R{{v1}} überspringst",
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Du hast in R{{v0}} verloren und bist in {{v1}} gewechselt",
-  "Campeón de la {{v0}}": "Sieger von {{v0}}"
+  "Campeón de la {{v0}}": "Sieger von {{v0}}",
+  " · tú: {{v0}}": " · du: {{v0}}"
 }
