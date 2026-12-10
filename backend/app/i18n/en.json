@@ -2179,5 +2179,15 @@
   "Pérdida": "Loss",
   "Sin precio": "No price",
   "Cambió de grupo en la Dimensión económica desde la sincronización anterior.": "He changed group in the Economic dimension since the previous sync.",
-  "Míralo en Clasificación de jugadores, en Dimensión económica.": "See it in Player classification, under Economic dimension."
+  "Míralo en Clasificación de jugadores, en Dimensión económica.": "See it in Player classification, under Economic dimension.",
+  "Principal": "Main",
+  "Consuelo": "Consolation",
+  "Nacional": "National",
+  "Esmeralda": "Emerald",
+  "Zafiro": "Sapphire",
+  "Nivel {}": "Level {}",
+  "Final": "Final",
+  "Semifinal": "Semifinal",
+  "Cuartos": "Quarterfinals",
+  "Octavos": "Round of 16"
 }

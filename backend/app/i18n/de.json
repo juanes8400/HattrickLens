@@ -2179,5 +2179,15 @@
   "Pérdida": "Verlust",
   "Sin precio": "Kein Preis",
   "Cambió de grupo en la Dimensión económica desde la sincronización anterior.": "Er hat seit der letzten Synchronisierung die Gruppe in der Wirtschaftlichen Dimension gewechselt.",
-  "Míralo en Clasificación de jugadores, en Dimensión económica.": "Sieh es dir in der Spielerklassifizierung unter Wirtschaftliche Dimension an."
+  "Míralo en Clasificación de jugadores, en Dimensión económica.": "Sieh es dir in der Spielerklassifizierung unter Wirtschaftliche Dimension an.",
+  "Principal": "Hauptpokal",
+  "Consuelo": "Trostpokal",
+  "Nacional": "National",
+  "Esmeralda": "Smaragd",
+  "Zafiro": "Saphir",
+  "Nivel {}": "Stufe {}",
+  "Final": "Finale",
+  "Semifinal": "Halbfinale",
+  "Cuartos": "Viertelfinale",
+  "Octavos": "Achtelfinale"
 }

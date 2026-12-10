@@ -949,3 +949,29 @@ def test_cup_carries_the_masters_rivals_for_the_rival_picker(
     # La copa sigue igual: el Masters no se cuela en su historial ni en lo próximo.
     assert all(nm["htMatchId"] not in (880_001, 880_002) for nm in body["nextMatches"])
     assert body["matchesPlayed"] == 0
+
+
+def test_cup_labels_are_translated(seeded: tuple[TestClient, int]) -> None:
+    """8.29.1: «Principal», «Nacional», «Consuelo», «Final»... son una sola
+    palabra sin tilde, y la lista de textos a traducir no las recogía: en
+    inglés la Copa las mostraba en español."""
+    from app.i18n.traductor import traductor
+
+    client, team_id = seeded
+    body = client.get(
+        f"/api/v1/teams/{team_id}/cup", headers={"Accept-Language": "en"}
+    ).json()
+    assert body["status"]["tierLabel"] == "Main"
+    assert body["status"]["scopeLabel"] == "National"
+    assert {p["tierLabel"] for p in body["ladder"]} <= {"Main", "Challenger Emerald"}
+    esperado = {
+        "en": ("Main", "Consolation", "Challenger Sapphire", "Level 3", "Quarterfinals"),
+        "de": ("Hauptpokal", "Trostpokal", "Challenger Saphir", "Stufe 3", "Viertelfinale"),
+        "it": ("Principale", "Consolazione", "Sfidante Zaffiro", "Livello 3", "Quarti"),
+        "pl": ("Główny", "Pocieszenie", "Challenger Szafirowy", "Poziom 3", "Ćwierćfinał"),
+    }
+    for idioma, textos in esperado.items():
+        tr = traductor(idioma)
+        assert tr is not None
+        origen = ("Principal", "Consuelo", "Desafío Zafiro", "Nivel 3", "Cuartos")
+        assert tuple(tr.texto(t) for t in origen) == textos, idioma
