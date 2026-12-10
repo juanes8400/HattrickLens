@@ -9,7 +9,7 @@ Nacional/Divisional y CupLevel distingue Principal/Desafío/Consuelo.
 import json
 import logging
 from collections.abc import Callable, Iterable
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any, cast
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -19,6 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.deps import require_team_owner
 from app.api.v1.endpoints.arena import _camel
 from app.application.queries.weekly import season_for_datetime
+from app.domain.engines import rondas_de_copa
 from app.domain.engines.match_analysis import hatstats
 from app.domain.engines.rival_scouting import PitchZoneMethod
 from app.domain.engines.taquilla import taquilla_de_varios
@@ -1079,9 +1080,35 @@ async def _cup_sin_cache(
     for mt in matches_this_season:
         if mt.cup_level >= 0 and mt.cup_level_index >= 0:
             by_cup_key.setdefault((mt.cup_level, mt.cup_level_index), []).append(mt)
-    for group in by_cup_key.values():
-        for index, mt in enumerate(sorted(group, key=lambda item: item.played_at), start=1):
-            round_by_match_id[mt.ht_match_id] = index
+    #
+    # Eso vale en la principal. En las Desafío se entra con la copa empezada
+    # (2026-12-09): la ronda sale de un ancla, ver `rondas_de_copa`.
+    principal = sorted(
+        next((g for k, g in by_cup_key.items() if k[0] == 1), []),
+        key=lambda item: item.played_at,
+    )
+    for key, group in by_cup_key.items():
+        ordenados = sorted(group, key=lambda item: item.played_at)
+        rondas = rondas_de_copa.contadas(len(ordenados))
+        if key[0] != 1:
+            ancla: tuple[date, int] | None = None
+            proximo = next((mt for mt in ordenados if mt.status.upper() != "FINISHED"), None)
+            if (
+                still_in_cup
+                and official_round is not None
+                and key == (cup_level, cup_level_index)
+                and proximo is not None
+            ):
+                ancla = (proximo.played_at.date(), official_round)
+            elif key[0] == 2 and principal:
+                ancla = rondas_de_copa.ancla_por_la_principal(
+                    principal[-1].played_at.date(), len(principal), key[1]
+                )
+            rondas = rondas_de_copa.rondas_desde_ancla(
+                [mt.played_at.date() for mt in ordenados], ancla
+            )
+        for mt, ronda in zip(ordenados, rondas, strict=True):
+            round_by_match_id[mt.ht_match_id] = ronda
 
     won = drawn = lost = goals_for = goals_against = 0
     history = []
@@ -1162,14 +1189,61 @@ async def _cup_sin_cache(
     ):
         ordenados = sorted(group, key=lambda item: item.played_at)
         row = cup_row_of(ordenados[0])
+        clase = _classification(row.cup_league_level if row else None, key[0], key[1])
+        # Una fila por ronda (2026-12-10, la lista que eligió el usuario): las
+        # que se saltó al entrar con la copa empezada, las jugadas y la
+        # próxima.
+        primera = round_by_match_id.get(ordenados[0].ht_match_id, 1)
+        filas: list[dict[str, Any]] = [{"round": r, "status": "skipped"} for r in range(1, primera)]
+        for mt in ordenados:
+            es_local, rival, rival_id = side(mt)
+            jugado = mt.status.upper() == "FINISHED"
+            propios = (mt.home_goals if es_local else mt.away_goals) if jugado else None
+            ajenos = (mt.away_goals if es_local else mt.home_goals) if jugado else None
+            filas.append(
+                {
+                    "round": round_by_match_id.get(mt.ht_match_id),
+                    "status": "played" if jugado else "upcoming",
+                    "ht_match_id": mt.ht_match_id,
+                    "date": mt.played_at.date().isoformat(),
+                    "opponent": rival,
+                    "opponent_ht_team_id": rival_id,
+                    "is_home": es_local,
+                    "goals_for": propios,
+                    "goals_against": ajenos,
+                    "result": None
+                    if propios is None or ajenos is None
+                    else "V"
+                    if propios > ajenos
+                    else "E"
+                    if propios == ajenos
+                    else "D",
+                }
+            )
+        jugadas = [f for f in filas if f["status"] == "played"]
+        campeon = bool(
+            row
+            and jugadas
+            and rondas_de_copa.es_campeon(
+                jugadas[-1]["round"],
+                jugadas[-1]["result"],
+                any(f["status"] == "upcoming" for f in filas),
+                row.match_round,
+                row.match_rounds_left,
+            )
+        )
         ladder.append(
             {
                 "cup_level": key[0],
                 "cup_level_index": key[1],
                 "cup_name": row.cup_name if row else None,
+                "tier": clase["tier"],
+                "tier_label": clase["tier_label"],
                 "from_date": ordenados[0].played_at.date().isoformat(),
                 "to_date": ordenados[-1].played_at.date().isoformat(),
                 "matches": len(ordenados),
+                "rounds": filas,
+                "champion": campeon,
             }
         )
 

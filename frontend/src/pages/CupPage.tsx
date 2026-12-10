@@ -23,6 +23,7 @@ import { date, money, number } from "../hooks/useFormat";
 import type {
   Cup,
   CupHistoryRow,
+  CupLadderRound,
   CupLadderStep,
   CupNextMatch,
   CupPenaltyCandidate,
@@ -924,34 +925,147 @@ function PenaltyOrder({
   );
 }
 
+/** La trayectoria como lista de rondas (2026-12-10, la opción B que eligió
+ *  el usuario): un punto por ronda --verde ganada, rojo perdida, punteado la
+ *  que se saltó, azul la próxima-- unidos por una línea, y entre una copa y
+ *  la siguiente, en rojo, dónde se perdió y adónde se pasó. */
 function Ladder({ steps }: { steps: CupLadderStep[] }) {
   return (
-    <div className="overflow-x-auto p-4">
-      <div className="flex min-w-max items-center gap-2">
-        {steps.map((step, index) => (
-          <div
-            key={`${step.cupLevel}-${step.cupLevelIndex}-${step.fromDate}`}
-            className="flex items-center gap-2"
-          >
-            <div className="w-48 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] p-3">
-              <div className="text-sm font-medium">
-                {step.cupName ?? tx("Nivel {{v0}}", { v0: step.cupLevel })}
-              </div>
-              <div className="mt-1 text-xs text-[var(--muted)]">
-                {date(step.fromDate)}
-                {step.fromDate !== step.toDate && ` – ${date(step.toDate)}`}
-              </div>
-              <div className="text-xs text-[var(--muted)]">
-                {step.matches} {tx("partido(s)")}
-              </div>
+    <div className="p-4">
+      {steps.map((step, index) => {
+        const siguiente = steps[index + 1];
+        return (
+          <div key={`${step.cupLevel}-${step.cupLevelIndex}-${step.fromDate}`}>
+            <div className="mb-2 flex flex-wrap items-center gap-2 text-sm font-semibold">
+              {step.cupName ?? tx("Nivel {{v0}}", { v0: step.cupLevel })}
+              <Badge>{step.tierLabel}</Badge>
             </div>
-            {index < steps.length - 1 && (
-              <span className="text-lg text-[var(--muted)]">→</span>
+            <RondasDeLaCopa rounds={step.rounds} />
+            {step.champion && (
+              <p className="mt-3 rounded-lg border border-[color-mix(in_srgb,var(--positive)_35%,transparent)] bg-[color-mix(in_srgb,var(--positive)_10%,transparent)] px-3 py-2 text-sm font-semibold text-[var(--positive)]">
+                🏆{" "}
+                {tx("Campeón de la {{v0}}", {
+                  v0: step.cupName ?? tx("Nivel {{v0}}", { v0: step.cupLevel }),
+                })}
+              </p>
             )}
+            {siguiente && <Paso desde={step} hacia={siguiente} />}
           </div>
-        ))}
-      </div>
+        );
+      })}
     </div>
+  );
+}
+
+function RondasDeLaCopa({ rounds }: { rounds: CupLadderRound[] }) {
+  return (
+    <div className="relative ml-2.5">
+      <div className="absolute top-3.5 bottom-3.5 left-[10px] w-0.5 -translate-x-1/2 bg-[var(--border)]" />
+      {rounds.map((r, i) => (
+        <div
+          key={r.htMatchId ?? `saltada-${r.round ?? i}`}
+          className="relative grid grid-cols-[20px_1.75rem_auto_minmax(0,1fr)_auto] items-center gap-x-2 border-b border-[var(--border)] py-1.5 text-sm last:border-b-0"
+        >
+          <PuntoDeRonda ronda={r} />
+          <span
+            className={
+              r.status === "skipped" ? "text-[var(--muted)]" : undefined
+            }
+          >
+            {r.round != null ? tx("R{{v0}}", { v0: r.round }) : "-"}
+          </span>
+          <span className="text-xs text-[var(--muted)] tabular-nums">
+            {r.status === "skipped" ? "—" : date(r.date)}
+          </span>
+          {r.status === "skipped" ? (
+            <span className="text-xs text-[var(--muted)]">{tx("saltada")}</span>
+          ) : (
+            <Link
+              to={`/rivals/${r.opponentHtTeamId}`}
+              className="truncate hover:text-[var(--accent)] hover:underline"
+            >
+              {r.isHome ? "" : "@ "}
+              {r.opponent}
+            </Link>
+          )}
+          {r.status === "played" ? (
+            <span
+              className={`text-right font-semibold tabular-nums ${
+                r.result === "D"
+                  ? "text-[var(--danger)]"
+                  : r.result === "V"
+                    ? "text-[var(--positive)]"
+                    : ""
+              }`}
+            >
+              {r.goalsFor}-{r.goalsAgainst}
+            </span>
+          ) : r.status === "upcoming" ? (
+            <span className="text-right text-xs text-[var(--accent)]">
+              {tx("próximo")}
+            </span>
+          ) : (
+            <span />
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PuntoDeRonda({ ronda }: { ronda: CupLadderRound }) {
+  const clase =
+    ronda.status === "skipped"
+      ? "border-[1.5px] border-dashed border-[var(--muted)] bg-[var(--surface)]"
+      : ronda.status === "upcoming"
+        ? "border-2 border-[var(--accent)] bg-[var(--surface)]"
+        : ronda.result === "D"
+          ? "bg-[var(--danger)]"
+          : ronda.result === "V"
+            ? "bg-[var(--positive)]"
+            : "bg-[var(--muted)]";
+  return (
+    <span
+      className={`relative z-[1] h-3.5 w-3.5 justify-self-center rounded-full ${clase}`}
+    />
+  );
+}
+
+/** Lo que pasó entre dos copas: si la última ronda jugada de la primera fue
+ *  una derrota, dónde, adónde se pasó y qué rondas se saltó al entrar. */
+function Paso({
+  desde,
+  hacia,
+}: {
+  desde: CupLadderStep;
+  hacia: CupLadderStep;
+}) {
+  const jugadas = desde.rounds.filter((r) => r.status === "played");
+  const ultima = jugadas[jugadas.length - 1];
+  const saltadas = hacia.rounds.filter((r) => r.status === "skipped");
+  if (!ultima || ultima.result !== "D" || ultima.round == null)
+    return <div className="mb-4" />;
+  const destino = hacia.cupName ?? tx("Nivel {{v0}}", { v0: hacia.cupLevel });
+  const primera = saltadas[0]?.round ?? 1;
+  const ultimaSaltada = saltadas[saltadas.length - 1]?.round ?? saltadas.length;
+  const salto =
+    saltadas.length === 1
+      ? tx(", que te salta la R{{v0}}", { v0: primera })
+      : saltadas.length > 1
+        ? tx(", que te salta de la R{{v0}} a la R{{v1}}", {
+            v0: primera,
+            v1: ultimaSaltada,
+          })
+        : "";
+  return (
+    <p className="my-3 text-xs text-[var(--danger)]">
+      ↓{" "}
+      {tx("Perdiste en la R{{v0}} y pasaste a la {{v1}}", {
+        v0: ultima.round,
+        v1: destino,
+      })}
+      {salto}
+    </p>
   );
 }
 

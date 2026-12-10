@@ -53,6 +53,7 @@ export type {
 export type {
   Cup,
   CupHistoryRow,
+  CupLadderRound,
   CupLadderStep,
   CupNextMatch,
   CupPenaltyCandidate,
