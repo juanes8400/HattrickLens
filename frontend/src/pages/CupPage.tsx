@@ -478,7 +478,12 @@ export function CupPage() {
             {data.ladder.length > 0 && (
               <Panel
                 title={tx("Trayectoria de la temporada")}
-                meta={tx("copas y partidos realmente sincronizados")}
+                meta={
+                  tx("copas y partidos realmente sincronizados") +
+                  (data.seriesName
+                    ? tx(" · tú: {{v0}}", { v0: data.seriesName })
+                    : "")
+                }
               >
                 {/* El único aviso que sobrevive aquí: aparece sólo cuando la
                     ronda que dice Hattrick y la que sale de contar estos
@@ -985,13 +990,20 @@ function RondasDeLaCopa({ rounds }: { rounds: CupLadderRound[] }) {
           {r.status === "skipped" ? (
             <span className="text-xs text-[var(--muted)]">{tx("saltada")}</span>
           ) : (
-            <Link
-              to={`/rivals/${r.opponentHtTeamId}`}
-              className="truncate hover:text-[var(--accent)] hover:underline"
-            >
-              {r.isHome ? "" : "@ "}
-              {r.opponent}
-            </Link>
+            <span className="min-w-0">
+              <Link
+                to={`/rivals/${r.opponentHtTeamId}`}
+                className="block truncate hover:text-[var(--accent)] hover:underline"
+              >
+                {r.isHome ? "" : "@ "}
+                {r.opponent}
+              </Link>
+              {r.opponentSeries && (
+                <span className="block text-xs text-[var(--muted)]">
+                  {r.opponentSeries}
+                </span>
+              )}
+            </span>
           )}
           {r.status === "played" ? (
             <span

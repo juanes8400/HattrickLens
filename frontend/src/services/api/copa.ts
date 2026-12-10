@@ -65,6 +65,8 @@ export interface CupLadderRound {
   date?: string;
   opponent?: string;
   opponentHtTeamId?: number;
+  /** La serie del rival al jugar («V.203») (8.30.1). */
+  opponentSeries?: string | null;
   isHome?: boolean;
   goalsFor?: number | null;
   goalsAgainst?: number | null;

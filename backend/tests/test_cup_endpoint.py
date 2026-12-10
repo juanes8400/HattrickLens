@@ -1005,3 +1005,6 @@ def test_cup_history_shows_the_opponent_series(seeded: tuple[TestClient, int]) -
     assert body["seriesName"] == "IV.48"
     fila = next(row for row in body["history"] if row["htMatchId"] == 999400)
     assert fila["opponentSeries"] == "V.203"
+    rondas = [r for paso in body["ladder"] for r in paso["rounds"]]
+    ronda = next(r for r in rondas if r.get("htMatchId") == 999400)
+    assert ronda["opponentSeries"] == "V.203"
