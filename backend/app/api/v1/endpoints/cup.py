@@ -1092,7 +1092,18 @@ async def _cup_sin_cache(
         rondas = rondas_de_copa.contadas(len(ordenados))
         if key[0] != 1:
             ancla: tuple[date, int] | None = None
-            proximo = next((mt for mt in ordenados if mt.status.upper() != "FINISHED"), None)
+            # El cruce programado de verdad: el primero sin jugar que aún no
+            # ha pasado. Una fila vieja que se quedó sin marcar como jugada
+            # anclaría la ronda oficial a una semana equivocada (revisión del
+            # PR #180).
+            proximo = next(
+                (
+                    mt
+                    for mt in ordenados
+                    if mt.status.upper() != "FINISHED" and _en_utc(mt.played_at) > ahora
+                ),
+                None,
+            )
             if (
                 still_in_cup
                 and official_round is not None
