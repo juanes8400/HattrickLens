@@ -59,3 +59,12 @@ def test_no_es_campeon_si_pierde_la_final_o_aun_no_la_juega() -> None:
 def test_no_es_campeon_si_a_la_copa_le_faltan_rondas_o_no_hay_dato() -> None:
     assert not es_campeon(3, "V", False, 3, 2)
     assert not es_campeon(3, "V", False, -1, 0)
+
+
+def test_ganar_la_semifinal_sin_la_final_publicada_no_es_ser_campeon() -> None:
+    """Hattrick tarda en publicar el siguiente cruce: entre tanto no hay
+    partido próximo, pero eso no basta para dar a nadie por campeón."""
+    # La copa aún figura en la semifinal: le falta una ronda.
+    assert not es_campeon(5, "V", False, 5, 1)
+    # La copa ya pasó a la final: la última ganada fue la semifinal.
+    assert not es_campeon(5, "V", False, 6, 0)
