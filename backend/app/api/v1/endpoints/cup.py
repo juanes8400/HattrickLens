@@ -1222,6 +1222,8 @@ async def _cup_sin_cache(
                     "date": mt.played_at.date().isoformat(),
                     "opponent": rival,
                     "opponent_ht_team_id": rival_id,
+                    "opponent_series": (mt.away_series_name if es_local else mt.home_series_name)
+                    or None,
                     "is_home": es_local,
                     "goals_for": propios,
                     "goals_against": ajenos,
