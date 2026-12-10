@@ -126,3 +126,18 @@ def test_la_especialidad_sigue_intocable() -> None:
     tr = traductor("en")
     assert tr is not None
     assert tr.json({"specialty": "Técnico"}) == {"specialty": "Técnico"}
+
+
+def test_las_palabras_sueltas_sin_tilde_tambien_se_traducen() -> None:
+    """8.29.2: la lista de textos sólo recoge frases o palabras con tilde, y
+    una palabra suelta como «Resultado», «Ganaste» o «Caja» salía en
+    español. Las que sí van a pantalla están en los diccionarios; las claves
+    de lógica en minúscula (``keeper``) siguen sin tocarse."""
+    from app.i18n.traductor import traductor
+
+    tr = traductor("en")
+    assert tr is not None
+    cambio = {"label": "Resultado", "verdict": "Ganaste", "metric": "Caja"}
+    assert tr.json(cambio) == {"label": "Result", "verdict": "You won", "metric": "Cash"}
+    assert tr.json({"columns": ["Edad", "Nivel", "Par"]}) == {"columns": ["Age", "Level", "Pair"]}
+    assert tr.json({"impact": "Medio"}) == {"impact": "Medio"}
