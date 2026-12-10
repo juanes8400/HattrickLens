@@ -975,3 +975,33 @@ def test_cup_labels_are_translated(seeded: tuple[TestClient, int]) -> None:
         assert tr is not None
         origen = ("Principal", "Consuelo", "Desafío Zafiro", "Nivel 3", "Cuartos")
         assert tuple(tr.texto(t) for t in origen) == textos, idioma
+
+
+def test_cup_history_shows_the_opponent_series(seeded: tuple[TestClient, int]) -> None:
+    """2026-12-10, opción A: la serie del rival bajo su nombre en el Historial,
+    y la propia arriba."""
+    import asyncio
+
+    client, team_id = seeded
+
+    async def run() -> None:
+        gen = app.dependency_overrides[get_session]()
+        session = await gen.__anext__()
+        team = await session.get(m.Team, team_id)
+        team.series_name = "IV.48"
+        session.add(m.Match(
+            ht_match_id=999400, played_at=datetime(2026, 11, 18, tzinfo=UTC),
+            match_type=3, status="FINISHED",
+            home_team_ht_id=team.ht_team_id, away_team_ht_id=71,
+            home_team_name="Pulgas Arrechas", away_team_name="Guerreros de la Muerte",
+            home_goals=3, away_goals=0, cup_level=1, cup_level_index=1,
+            home_series_name="IV.48", away_series_name="V.203",
+        ))
+        await session.commit()
+        await gen.aclose()
+
+    asyncio.run(run())
+    body = client.get(f"/api/v1/teams/{team_id}/cup").json()
+    assert body["seriesName"] == "IV.48"
+    fila = next(row for row in body["history"] if row["htMatchId"] == 999400)
+    assert fila["opponentSeries"] == "V.203"

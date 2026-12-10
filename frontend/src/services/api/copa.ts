@@ -12,6 +12,8 @@ export interface CupHistoryRow {
   date: string;
   opponent: string;
   opponentHtTeamId: number;
+  /** La serie del rival al jugar («V.203»); null si no se sabe (8.30.0). */
+  opponentSeries: string | null;
   isHome: boolean;
   goalsFor: number;
   goalsAgainst: number;
@@ -85,6 +87,8 @@ export interface CupLadderStep {
 
 export interface Cup {
   teamName: string;
+  /** Tu serie («IV.48»), para comparar con la del rival (8.30.0). */
+  seriesName: string | null;
   currency: string;
   matchesPlayed: number;
   record: string;

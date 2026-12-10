@@ -2545,5 +2545,6 @@
   ", que te salta la R{{v0}}": ", che ti fa saltare il T{{v0}}",
   ", que te salta de la R{{v0}} a la R{{v1}}": ", che ti fa saltare dal T{{v0}} al T{{v1}}",
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Hai perso al T{{v0}} e sei passato a {{v1}}",
-  "Campeón de la {{v0}}": "Campione di {{v0}}"
+  "Campeón de la {{v0}}": "Campione di {{v0}}",
+  " · tú: {{v0}}": " · tu: {{v0}}"
 }

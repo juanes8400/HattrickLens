@@ -352,6 +352,9 @@ class SyncTeamHandler(  # noqa: D101
                 await self._completar_detalles_historicos(
                     uow, cmd.team_id, cmd.ht_team_id, result, on_progress
                 )
+                await self._sync_division_de_rivales_de_copa(
+                    uow, cmd.ht_team_id, result, on_progress
+                )
                 await self._sync_next_match_weather(
                     uow, cmd.ht_team_id, captured_at, result, on_progress
                 )
