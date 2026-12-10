@@ -54,13 +54,33 @@ export interface CupPrizeStage {
   trophyOnly: boolean;
 }
 
+/** Una ronda de la trayectoria (2026-12-10). `skipped` es la que el equipo
+ *  se salta al entrar en una Desafío ya empezada: no trae partido. */
+export interface CupLadderRound {
+  round: number | null;
+  status: "played" | "upcoming" | "skipped";
+  htMatchId?: number;
+  date?: string;
+  opponent?: string;
+  opponentHtTeamId?: number;
+  isHome?: boolean;
+  goalsFor?: number | null;
+  goalsAgainst?: number | null;
+  result?: "V" | "E" | "D" | null;
+}
+
 export interface CupLadderStep {
   cupLevel: number;
   cupLevelIndex: number;
   cupName: string | null;
+  tier: "main" | "challenge" | "consolation" | "other" | null;
+  tierLabel: string;
   fromDate: string;
   toDate: string;
   matches: number;
+  rounds: CupLadderRound[];
+  /** Ganó la copa: la final, jugada y ganada (8.29.0). */
+  champion: boolean;
 }
 
 export interface Cup {

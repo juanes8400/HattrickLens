@@ -2538,5 +2538,12 @@
   "Comisión de autotraspasos": "Self-transfer commission",
   "lo que se llevó el agente cuando el club fue comprador y vendedor a la vez": "what the agent took when the club was both buyer and seller",
   "de autotraspasos": "in self-transfers",
-  "Mayor TSI": "Highest TSI"
+  "Mayor TSI": "Highest TSI",
+  "R{{v0}}": "R{{v0}}",
+  "saltada": "skipped",
+  "próximo": "next",
+  ", que te salta la R{{v0}}": ", skipping R{{v0}}",
+  ", que te salta de la R{{v0}} a la R{{v1}}": ", skipping R{{v0}} to R{{v1}}",
+  "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "You lost in R{{v0}} and moved to {{v1}}",
+  "Campeón de la {{v0}}": "Champion of {{v0}}"
 }

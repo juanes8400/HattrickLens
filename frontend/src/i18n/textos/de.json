@@ -2538,5 +2538,12 @@
   "Comisión de autotraspasos": "Provision aus Eigentransfers",
   "lo que se llevó el agente cuando el club fue comprador y vendedor a la vez": "was der Agent nahm, als der Verein zugleich Käufer und Verkäufer war",
   "de autotraspasos": "an Eigentransfers",
-  "Mayor TSI": "Höchster TSI"
+  "Mayor TSI": "Höchster TSI",
+  "R{{v0}}": "R{{v0}}",
+  "saltada": "übersprungen",
+  "próximo": "nächstes",
+  ", que te salta la R{{v0}}": ", wo du R{{v0}} überspringst",
+  ", que te salta de la R{{v0}} a la R{{v1}}": ", wo du R{{v0}} bis R{{v1}} überspringst",
+  "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Du hast in R{{v0}} verloren und bist in {{v1}} gewechselt",
+  "Campeón de la {{v0}}": "Sieger von {{v0}}"
 }

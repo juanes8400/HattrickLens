@@ -447,6 +447,225 @@ def test_cup_does_not_count_rounds_in_a_challenger_cup(
     assert not any("Faltan partidos" in n for n in body["notes"])
 
 
+def test_cup_ladder_lists_rounds_with_the_one_skipped_in_a_challenger_cup(
+    seeded: tuple[TestClient, int],
+) -> None:
+    """2026-12-10, la trayectoria como lista de rondas. Principal: R1-R4 con
+    la derrota en la 4. Zafiro, en la que se sigue vivo con la ronda oficial
+    3 y un partido programado: la R1 saltada, la R2 jugada y la R3 próxima."""
+    import asyncio
+
+    client, team_id = seeded
+
+    async def run() -> None:
+        gen = app.dependency_overrides[get_session]()
+        session = await gen.__anext__()
+        team = await session.get(m.Team, team_id)
+        team.current_cup_name = "Copa Tayrona Zafiro"
+        team.current_cup_level = 2
+        team.current_cup_level_index = 3
+        team.current_cup_match_round = 3
+        team.current_cup_match_rounds_left = 6
+        session.add(m.WorldCup(
+            ht_league_id=19, cup_league_level=0, cup_level=2, cup_level_index=3,
+            cup_name="Copa Tayrona Zafiro",
+        ))
+        old = (
+            await session.execute(select(m.Match).where(m.Match.ht_match_id == 767370369))
+        ).scalar_one()
+        await session.delete(old)
+        principal = [(11, 4, 0), (18, 3, 0), (25, 3, 0)]
+        for i, (day, gf, ga) in enumerate(principal):
+            session.add(m.Match(
+                ht_match_id=999200 + i, played_at=datetime(2026, 11, day, tzinfo=UTC),
+                match_type=3, status="FINISHED",
+                home_team_ht_id=team.ht_team_id, away_team_ht_id=70 + i,
+                home_team_name="Pulgas Arrechas", away_team_name=f"Rival {i}",
+                home_goals=gf, away_goals=ga, cup_level=1, cup_level_index=1,
+            ))
+        session.add(m.Match(
+            ht_match_id=999203, played_at=datetime(2026, 12, 2, tzinfo=UTC),
+            match_type=3, status="FINISHED",
+            home_team_ht_id=80, away_team_ht_id=team.ht_team_id,
+            home_team_name="Once Miserables", away_team_name="Pulgas Arrechas",
+            home_goals=6, away_goals=4, cup_level=1, cup_level_index=1,
+        ))
+        session.add(m.Match(
+            ht_match_id=999204, played_at=datetime(2026, 12, 9, tzinfo=UTC),
+            match_type=3, status="FINISHED",
+            home_team_ht_id=81, away_team_ht_id=team.ht_team_id,
+            home_team_name="_SPORT DAGAMA_", away_team_name="Pulgas Arrechas",
+            home_goals=0, away_goals=4, cup_level=2, cup_level_index=3,
+        ))
+        session.add(m.Match(
+            ht_match_id=999205, played_at=datetime(2026, 12, 16, tzinfo=UTC),
+            match_type=3, status="UPCOMING",
+            home_team_ht_id=team.ht_team_id, away_team_ht_id=82,
+            home_team_name="Pulgas Arrechas", away_team_name="Rival Zafiro",
+            cup_level=2, cup_level_index=3,
+        ))
+        await session.commit()
+        await gen.aclose()
+
+    asyncio.run(run())
+    body = client.get(f"/api/v1/teams/{team_id}/cup").json()
+    pasos = {p["cupLevel"]: p for p in body["ladder"]}
+
+    principal = pasos[1]["rounds"]
+    assert [r["round"] for r in principal] == [1, 2, 3, 4]
+    assert [r["result"] for r in principal] == ["V", "V", "V", "D"]
+    assert principal[3]["opponent"] == "Once Miserables"
+    assert (principal[3]["goalsFor"], principal[3]["goalsAgainst"]) == (4, 6)
+    assert pasos[1]["tier"] == "main"
+
+    zafiro = pasos[2]["rounds"]
+    assert [(r["round"], r["status"]) for r in zafiro] == [
+        (1, "skipped"), (2, "played"), (3, "upcoming"),
+    ]
+    assert zafiro[1]["result"] == "V"
+    assert zafiro[2]["result"] is None
+    assert pasos[2]["tier"] == "challenge"
+    assert pasos[1]["champion"] is False
+    assert pasos[2]["champion"] is False
+
+    fila = next(h for h in body["history"] if h["htMatchId"] == 999204)
+    assert fila["round"] == 2
+
+
+def test_a_stale_unplayed_row_does_not_anchor_the_challenger_rounds(
+    seeded: tuple[TestClient, int],
+) -> None:
+    """Revisión del PR #180: una fila de la Desafío ya pasada que se quedó
+    sin marcar como jugada no es el cruce programado. Si anclara la ronda
+    oficial (3) a su fecha, el partido del 09/12 saldría como R4."""
+    import asyncio
+
+    client, team_id = seeded
+
+    async def run() -> None:
+        gen = app.dependency_overrides[get_session]()
+        session = await gen.__anext__()
+        team = await session.get(m.Team, team_id)
+        team.current_cup_name = "Copa Tayrona Zafiro"
+        team.current_cup_level = 2
+        team.current_cup_level_index = 3
+        team.current_cup_match_round = 3
+        team.current_cup_match_rounds_left = 6
+        session.add(m.WorldCup(
+            ht_league_id=19, cup_league_level=0, cup_level=2, cup_level_index=3,
+            cup_name="Copa Tayrona Zafiro",
+        ))
+        old = (
+            await session.execute(select(m.Match).where(m.Match.ht_match_id == 767370369))
+        ).scalar_one()
+        await session.delete(old)
+        principal = [(11, 4, 0), (18, 3, 0), (25, 3, 0)]
+        for i, (day, gf, ga) in enumerate(principal):
+            session.add(m.Match(
+                ht_match_id=999200 + i, played_at=datetime(2026, 11, day, tzinfo=UTC),
+                match_type=3, status="FINISHED",
+                home_team_ht_id=team.ht_team_id, away_team_ht_id=70 + i,
+                home_team_name="Pulgas Arrechas", away_team_name=f"Rival {i}",
+                home_goals=gf, away_goals=ga, cup_level=1, cup_level_index=1,
+            ))
+        session.add(m.Match(
+            ht_match_id=999203, played_at=datetime(2026, 12, 2, tzinfo=UTC),
+            match_type=3, status="FINISHED",
+            home_team_ht_id=80, away_team_ht_id=team.ht_team_id,
+            home_team_name="Once Miserables", away_team_name="Pulgas Arrechas",
+            home_goals=6, away_goals=4, cup_level=1, cup_level_index=1,
+        ))
+        session.add(m.Match(
+            ht_match_id=999204, played_at=datetime(2026, 12, 9, tzinfo=UTC),
+            match_type=3, status="FINISHED",
+            home_team_ht_id=81, away_team_ht_id=team.ht_team_id,
+            home_team_name="_SPORT DAGAMA_", away_team_name="Pulgas Arrechas",
+            home_goals=0, away_goals=4, cup_level=2, cup_level_index=3,
+        ))
+        session.add(m.Match(
+            ht_match_id=999205, played_at=datetime(2026, 12, 16, tzinfo=UTC),
+            match_type=3, status="UPCOMING",
+            home_team_ht_id=team.ht_team_id, away_team_ht_id=82,
+            home_team_name="Pulgas Arrechas", away_team_name="Rival Zafiro",
+            cup_level=2, cup_level_index=3,
+        ))
+        session.add(m.Match(
+            ht_match_id=999206, played_at=datetime(2026, 12, 2, tzinfo=UTC),
+            match_type=3, status="UPCOMING",
+            home_team_ht_id=team.ht_team_id, away_team_ht_id=83,
+            home_team_name="Pulgas Arrechas", away_team_name="Fila vieja",
+            cup_level=2, cup_level_index=3,
+        ))
+        await session.commit()
+        await gen.aclose()
+
+    asyncio.run(run())
+    body = client.get(f"/api/v1/teams/{team_id}/cup").json()
+    zafiro = {r.get("htMatchId"): r["round"] for r in body["ladder"][-1]["rounds"]}
+    assert zafiro[999204] == 2
+    assert zafiro[999205] == 3
+
+
+def test_cup_ladder_marks_the_champion_of_a_challenger_cup(
+    seeded: tuple[TestClient, int],
+) -> None:
+    """2026-12-10, el recuadro «Campeón de…». Zafiro en la final (ronda
+    oficial 3, no faltan rondas) y el último partido, de esa ronda, ganado:
+    campeón. La principal, eliminada en la R4, no."""
+    import asyncio
+
+    client, team_id = seeded
+
+    async def run() -> None:
+        gen = app.dependency_overrides[get_session]()
+        session = await gen.__anext__()
+        team = await session.get(m.Team, team_id)
+        team.still_in_cup = False
+        session.add(m.WorldCup(
+            ht_league_id=19, cup_league_level=0, cup_level=2, cup_level_index=3,
+            cup_name="Copa Tayrona Zafiro", match_round=3, match_rounds_left=0,
+        ))
+        old = (
+            await session.execute(select(m.Match).where(m.Match.ht_match_id == 767370369))
+        ).scalar_one()
+        await session.delete(old)
+        for i, day in enumerate([11, 18, 25]):
+            session.add(m.Match(
+                ht_match_id=999300 + i, played_at=datetime(2026, 11, day, tzinfo=UTC),
+                match_type=3, status="FINISHED",
+                home_team_ht_id=team.ht_team_id, away_team_ht_id=70 + i,
+                home_team_name="Pulgas Arrechas", away_team_name=f"Rival {i}",
+                home_goals=3, away_goals=0, cup_level=1, cup_level_index=1,
+            ))
+        session.add(m.Match(
+            ht_match_id=999303, played_at=datetime(2026, 12, 2, tzinfo=UTC),
+            match_type=3, status="FINISHED",
+            home_team_ht_id=80, away_team_ht_id=team.ht_team_id,
+            home_team_name="Once Miserables", away_team_name="Pulgas Arrechas",
+            home_goals=6, away_goals=4, cup_level=1, cup_level_index=1,
+        ))
+        for i, day in enumerate([9, 16]):
+            session.add(m.Match(
+                ht_match_id=999304 + i, played_at=datetime(2026, 12, day, tzinfo=UTC),
+                match_type=3, status="FINISHED",
+                home_team_ht_id=team.ht_team_id, away_team_ht_id=90 + i,
+                home_team_name="Pulgas Arrechas", away_team_name=f"Zafiro {i}",
+                home_goals=2, away_goals=1, cup_level=2, cup_level_index=3,
+            ))
+        await session.commit()
+        await gen.aclose()
+
+    asyncio.run(run())
+    body = client.get(f"/api/v1/teams/{team_id}/cup").json()
+    pasos = {p["cupLevel"]: p for p in body["ladder"]}
+    zafiro = pasos[2]["rounds"]
+    assert [(r["round"], r["status"]) for r in zafiro] == [
+        (1, "skipped"), (2, "played"), (3, "played"),
+    ]
+    assert pasos[2]["champion"] is True
+    assert pasos[1]["champion"] is False
+
+
 def test_cup_resolves_the_cup_name_from_cup_level(seeded: tuple[TestClient, int]) -> None:
     """CupLevel=1 en la fixture es la copa principal de Colombia, el nombre
     no viene en `matches`, se resuelve contra la tabla real de CupID de CHPP
