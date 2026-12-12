@@ -927,7 +927,7 @@
     "tocoTecho": "hat seine Obergrenze erreicht: steigt nicht weiter",
     "cola": "Die Warteschlange jeder Fähigkeit",
     "colaMeta": "{{n}} Jugendspieler · {{habilidad}}",
-    "colaExplica": "Daraus entsteht die Verteilung oben: es wird der Reihe nach genommen, bis jeder Bereich voll ist.",
+    "colaExplica": "Daraus entsteht die Aufstellung des nächsten Spiels: es wird der Reihe nach genommen, bis jeder Bereich voll ist.",
     "peldanoDe": "Stufe {{n}} von 9",
     "peldano": {
       "1": "ausgezeichnet",
