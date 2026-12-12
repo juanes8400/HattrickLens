@@ -339,7 +339,12 @@ export function AcademyPage() {
         ) : view === "ultimo" ? (
           <UltimoEntrenamientoJuvenil />
         ) : view === "train" ? (
-          <WhatToTrain data={data} irALaFormacion={llevarALaFormacion} />
+          <>
+            <WhatToTrain data={data} irALaFormacion={llevarALaFormacion} />
+            {/* La cola vive aquí desde la 8.30.2 (2026-12-12, pedido del
+                usuario): antes iba debajo de la formación. */}
+            <WhoToTrain data={data} />
+          </>
         ) : view === "who" ? (
           <QuienEntrena data={data} />
         ) : view === "scouts" ? (
@@ -1309,7 +1314,7 @@ function WhoToTrain({ data }: { data: Academy }) {
       <p className="border-b border-[var(--border)] px-4 py-2 text-xs text-[var(--muted)]">
         {t(
           "juveniles.colaExplica",
-          "De aquí sale el reparto de arriba: se va tomando por orden hasta llenar cada región.",
+          "De aquí sale la formación del siguiente partido: se va tomando por orden hasta llenar cada región.",
         )}
       </p>
       <label className="block border-b border-[var(--border)] p-4">
@@ -1415,11 +1420,10 @@ function WhoToTrain({ data }: { data: Academy }) {
   );
 }
 
-/** La pestaña de «A quién entrenar»: el reparto y la cola de cada habilidad.
+/** La pestaña «Formación siguiente partido»: el reparto.
  *
- * La lista de entrenamientos se pide UNA vez aquí y baja a los dos paneles:
- * pedirla dos veces daría dos respuestas distintas si el usuario mueve los
- * mandos de la otra pestaña entre medias.
+ * La cola de cada habilidad, de la que sale ese reparto, se ve en
+ * «Selección de entrenamiento» desde la 8.30.2 (pedido del usuario).
  */
 function QuienEntrena({ data }: { data: Academy }) {
   const tuned = useAcademySkillScores({
@@ -1436,7 +1440,6 @@ function QuienEntrena({ data }: { data: Academy }) {
         soonMaxDays={SOON_MAX_DAYS_POR_DEFECTO}
         weightBase={WEIGHT_BASE_POR_DEFECTO}
       />
-      <WhoToTrain data={data} />
     </div>
   );
 }

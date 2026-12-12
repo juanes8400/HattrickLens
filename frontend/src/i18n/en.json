@@ -927,7 +927,7 @@
     "tocoTecho": "already at their ceiling: won't go any higher",
     "cola": "Each skill's queue",
     "colaMeta": "{{n}} youth players · {{habilidad}}",
-    "colaExplica": "The split above comes from here: players are taken in order until each group is filled.",
+    "colaExplica": "The next match formation comes from here: players are taken in order until each group is filled.",
     "peldanoDe": "Rung {{n}} of 9",
     "peldano": {
       "1": "excellent",
