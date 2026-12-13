@@ -18,6 +18,7 @@
  *  con su color y su nombre entero. Con más, los nombres largos se pisaban y
  *  los añadidos salían todos del mismo color. */
 import { useId } from "react";
+import { useAncho } from "../../hooks/useAncho";
 import type { AprovechamientoOpcion } from "../../services/api";
 import { tx } from "../../i18n/tx";
 import { percent } from "../../hooks/useFormat";
@@ -43,12 +44,11 @@ const BANDAS = [
 ];
 const FONDO = "#f5f7fb";
 
-const W = 360;
-const H = 340;
-const X0 = 36;
-const X1 = W - 8;
+/** Se dibuja al ancho real, hasta 480 px (8.31.1): antes era un lienzo de
+ *  360 que el móvil encogía y dejaba la letra en 7 px. */
+const ANCHO_MAXIMO = 480;
+const X0 = 42;
 const Y1 = 8;
-const Y0 = H - 38;
 
 export function GraficaDelAprovechamiento({
   opciones,
@@ -64,6 +64,11 @@ export function GraficaDelAprovechamiento({
   color: (o: AprovechamientoOpcion) => string;
 }) {
   const id = useId().replace(/:/g, "");
+  const { lienzo, ancho } = useAncho(ANCHO_MAXIMO);
+  const W = Math.min(ancho, ANCHO_MAXIMO);
+  const H = Math.round((W * 340) / 360);
+  const X1 = W - 8;
+  const Y0 = H - 42;
   const conPunto = opciones.filter(
     (o) => o.semanasPorNivel && o.aportePorCasilla > 0,
   );
@@ -72,7 +77,12 @@ export function GraficaDelAprovechamiento({
   const tMin = Math.min(3, ...ts.map((t) => t / 1.3));
   const tMax = Math.max(30, ...ts.map((t) => t * 1.3));
   const yMin = Math.min(0.3, ...ys.map((y) => y / 1.6));
-  const yMax = Math.max(6, ...ys.map((y) => y * 1.8));
+  // El techo se pega a la diagonal del 100 % (8.31.1, pedido del usuario):
+  // la esquina de arriba a la derecha es (tMin, yMax), y el 100 % pasa por
+  // ella cuando yMax = tMin. Con 1,25 queda un triángulo pequeño por encima
+  // para su rótulo. Antes era 6, el doble, y el 100 % caía lejos de la
+  // esquina. Un punto muy alto sigue subiendo el techo.
+  const yMax = Math.max(tMin * 1.25, ...ys.map((y) => y * 1.4));
   const L = Math.log10;
   const sx = (t: number) =>
     X1 - ((L(t) - L(tMin)) / (L(tMax) - L(tMin))) * (X1 - X0);
@@ -103,21 +113,42 @@ export function GraficaDelAprovechamiento({
   });
 
   // Rótulo de cada diagonal: arriba, donde entra, o en el borde izquierdo.
-  const rotulos = NIVELES.flatMap((c, b) => {
+  const candidatos = NIVELES.flatMap((c, b) => {
     const tArriba = yMax / c;
     if (tArriba <= tMax && tArriba >= tMin) {
       const x = sx(tArriba) - 14;
-      return x > X0 + 18 ? [{ x, y: Y1 + 11, c, b }] : [];
+      return x > X0 + 18 ? [{ x, y: Y1 + 13, c, b }] : [];
     }
     const y = sy(c * tMax) + 3;
     return y < Y0 - 4 && y > Y1 + 8 ? [{ x: X0 + 18, y, c, b }] : [];
   });
+  // Si dos rótulos se pisan (pasa en un móvil, en la esquina de arriba a la
+  // izquierda), se queda el primero: el de la diagonal más alta.
+  const rotulos: typeof candidatos = [];
+  for (const r of candidatos)
+    if (
+      rotulos.every((o) => Math.abs(o.x - r.x) > 30 || Math.abs(o.y - r.y) > 14)
+    )
+      rotulos.push(r);
 
   const ang =
     (Math.atan2(sy(0.05 * tMin) - sy(0.05 * tMax), sx(tMin) - sx(tMax)) * 180) /
     Math.PI;
   const cDiag = 0.03;
-  const tDiag = Math.sqrt(tMin * tMax) * 1.6;
+  // El rótulo inclinado va centrado en el tramo de su diagonal que se ve, y
+  // encoge (o se calla) si no cabe: en un móvil se salía del recuadro.
+  const tA = Math.max(tMin, yMin / cDiag);
+  const tB = Math.min(tMax, yMax / cDiag);
+  const tDiag = Math.sqrt(tA * tB);
+  const textoDiag = tx("misma diagonal = mismo % del ideal");
+  const tramoDiag = Math.hypot(
+    sx(tA) - sx(tB),
+    sy(cDiag * tA) - sy(cDiag * tB),
+  );
+  const letraDiag = Math.min(
+    11.5,
+    (tramoDiag * 0.8) / (textoDiag.length * 0.52),
+  );
 
   const marcasX = [3, 4, 5, 7, 10, 15, 20, 30, 50].filter(
     (t) => t >= tMin && t <= tMax,
@@ -165,8 +196,8 @@ export function GraficaDelAprovechamiento({
     .sort((a, b) => b.o.aprovechado - a.o.aprovechado)
     .map(({ o, cx, cy, r }) => {
       const texto = `${nombre(o)} ${percent(o.aprovechado * 100, 2)}`;
-      const w = texto.length * 5.7;
-      const h = 12;
+      const w = texto.length * 6.9;
+      const h = 14;
       const sitios: Caja[] = [
         [cx + r + 5, cy - h / 2],
         [cx - r - 5 - w, cy - h / 2],
@@ -181,143 +212,150 @@ export function GraficaDelAprovechamiento({
     });
 
   return (
-    <svg
-      viewBox={`0 0 ${W} ${H}`}
-      className="h-auto w-full max-w-[480px]"
-      role="img"
-      aria-label={tx(
-        "Aprovechamiento de cada entrenamiento: aporte por casilla contra semanas por nivel, en escala logarítmica",
-      )}
-    >
-      <defs>
-        <clipPath id={`recuadro-${id}`}>
-          <rect x={X0} y={Y1} width={X1 - X0} height={Y0 - Y1} />
-        </clipPath>
-      </defs>
-      <g clipPath={`url(#recuadro-${id})`}>
-        <rect x={X0} y={Y1} width={X1 - X0} height={Y0 - Y1} fill={FONDO} />
-        {bandas.map((b, i) => (
-          <polygon key={i} points={b.puntos} fill={b.fill} />
-        ))}
-        {NIVELES.map((c) => {
-          const [[x1, y1], [x2, y2]] = recta(c);
-          return (
-            <line
-              key={c}
-              x1={x1}
-              y1={y1}
-              x2={x2}
-              y2={y2}
-              stroke="#fff"
-              strokeOpacity={0.5}
-              strokeWidth={1}
-            />
-          );
-        })}
-      </g>
-      {rotulos.map((r) => (
-        <text
-          key={r.c}
-          x={r.x}
-          y={r.y}
-          textAnchor="middle"
-          fontSize={9}
-          fontWeight={600}
-          fill={r.b < 4 ? "#fff" : "#123f7a"}
-        >
-          {percent(r.c * 100, 0)}
-        </text>
-      ))}
-      <text
-        x={sx(tDiag)}
-        y={sy(cDiag * tDiag) - 5}
-        fontSize={9.5}
-        fontStyle="italic"
-        fill="#123f7a"
-        transform={`rotate(${ang} ${sx(tDiag)} ${sy(cDiag * tDiag) - 5})`}
+    <div ref={lienzo} className="w-full max-w-[480px]">
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        width={W}
+        height={H}
+        className="block max-w-full"
+        role="img"
+        aria-label={tx(
+          "Aprovechamiento de cada entrenamiento: aporte por casilla contra semanas por nivel, en escala logarítmica",
+        )}
       >
-        {tx("misma diagonal = mismo % del ideal")}
-      </text>
-      {marcasX.map((t) => (
-        <g key={t}>
-          <line
-            x1={sx(t)}
-            x2={sx(t)}
-            y1={Y0}
-            y2={Y0 + 4}
-            stroke="var(--muted)"
-          />
-          <text
-            x={sx(t)}
-            y={Y0 + 15}
-            textAnchor="middle"
-            fontSize={10}
-            fill="var(--muted)"
-          >
-            {t}
-          </text>
+        <defs>
+          <clipPath id={`recuadro-${id}`}>
+            <rect x={X0} y={Y1} width={X1 - X0} height={Y0 - Y1} />
+          </clipPath>
+        </defs>
+        <g clipPath={`url(#recuadro-${id})`}>
+          <rect x={X0} y={Y1} width={X1 - X0} height={Y0 - Y1} fill={FONDO} />
+          {bandas.map((b, i) => (
+            <polygon key={i} points={b.puntos} fill={b.fill} />
+          ))}
+          {NIVELES.map((c) => {
+            const [[x1, y1], [x2, y2]] = recta(c);
+            return (
+              <line
+                key={c}
+                x1={x1}
+                y1={y1}
+                x2={x2}
+                y2={y2}
+                stroke="#fff"
+                strokeOpacity={0.5}
+                strokeWidth={1}
+              />
+            );
+          })}
         </g>
-      ))}
-      <text
-        x={(X0 + X1) / 2}
-        y={H - 6}
-        textAnchor="middle"
-        fontSize={10.5}
-        fill="var(--muted)"
-      >
-        {tx("← más lento · semanas por nivel (media) · más rápido →")}
-      </text>
-      {marcasY.map((v) => (
+        {rotulos.map((r) => (
+          <text
+            key={r.c}
+            x={r.x}
+            y={r.y}
+            textAnchor="middle"
+            fontSize={11}
+            fontWeight={600}
+            fill={r.b < 4 ? "#fff" : "#123f7a"}
+          >
+            {percent(r.c * 100, 0)}
+          </text>
+        ))}
+        {letraDiag >= 9 && (
+          <text
+            x={sx(tDiag)}
+            y={sy(cDiag * tDiag) - 5}
+            textAnchor="middle"
+            fontSize={letraDiag}
+            fontStyle="italic"
+            fill="#123f7a"
+            transform={`rotate(${ang} ${sx(tDiag)} ${sy(cDiag * tDiag) - 5})`}
+          >
+            {textoDiag}
+          </text>
+        )}
+        {marcasX.map((t) => (
+          <g key={t}>
+            <line
+              x1={sx(t)}
+              x2={sx(t)}
+              y1={Y0}
+              y2={Y0 + 4}
+              stroke="var(--muted)"
+            />
+            <text
+              x={sx(t)}
+              y={Y0 + 17}
+              textAnchor="middle"
+              fontSize={12}
+              fill="var(--muted)"
+            >
+              {t}
+            </text>
+          </g>
+        ))}
         <text
-          key={v}
-          x={X0 - 5}
-          y={sy(v) + 3.5}
-          textAnchor="end"
-          fontSize={10}
+          x={(X0 + X1) / 2}
+          y={H - 6}
+          textAnchor="middle"
+          fontSize={12}
           fill="var(--muted)"
         >
-          {v}
+          {tx("← más lento · semanas por nivel (media) · más rápido →")}
         </text>
-      ))}
-      <text
-        transform={`translate(10,${(Y0 + Y1) / 2}) rotate(-90)`}
-        textAnchor="middle"
-        fontSize={10.5}
-        fill="var(--muted)"
-      >
-        {tx("aporte por casilla →")}
-      </text>
-      {[...activos]
-        .filter((o) => o.semanasPorNivel && o.aportePorCasilla > 0)
-        .map((o) => (
-          <circle
-            key={o.trainingType}
-            cx={sx(o.semanasPorNivel as number)}
-            cy={sy(o.aportePorCasilla)}
-            r={radio(o)}
-            fill={color(o)}
-            stroke="#fff"
-            strokeWidth={1.5}
+        {marcasY.map((v) => (
+          <text
+            key={v}
+            x={X0 - 6}
+            y={sy(v) + 4}
+            textAnchor="end"
+            fontSize={12}
+            fill="var(--muted)"
           >
-            <title>{`${o.name}: ${percent(o.aprovechado * 100, 2)}`}</title>
-          </circle>
+            {v}
+          </text>
         ))}
-      {etiquetas.map(({ o, x, y, texto }) => (
         <text
-          key={o.trainingType}
-          x={x}
-          y={y}
-          fontSize={10}
-          fontWeight={650}
-          fill="#1f1e1c"
-          paintOrder="stroke"
-          stroke="#fff"
-          strokeWidth={3.2}
+          transform={`translate(11,${(Y0 + Y1) / 2}) rotate(-90)`}
+          textAnchor="middle"
+          fontSize={12}
+          fill="var(--muted)"
         >
-          {texto}
+          {tx("aporte por casilla →")}
         </text>
-      ))}
-    </svg>
+        {[...activos]
+          .filter((o) => o.semanasPorNivel && o.aportePorCasilla > 0)
+          .map((o) => (
+            <circle
+              key={o.trainingType}
+              cx={sx(o.semanasPorNivel as number)}
+              cy={sy(o.aportePorCasilla)}
+              r={radio(o)}
+              fill={color(o)}
+              stroke="#fff"
+              strokeWidth={1.5}
+            >
+              <title>{`${o.name}: ${percent(o.aprovechado * 100, 2)}`}</title>
+            </circle>
+          ))}
+        {etiquetas.map(({ o, x, y, texto }) => (
+          <text
+            key={o.trainingType}
+            x={x}
+            y={y}
+            fontSize={12}
+            fontWeight={650}
+            fill="#1f1e1c"
+            paintOrder="stroke"
+            stroke="#fff"
+            strokeWidth={3.2}
+          >
+            {texto}
+          </text>
+        ))}
+      </svg>
+    </div>
   );
 }
 

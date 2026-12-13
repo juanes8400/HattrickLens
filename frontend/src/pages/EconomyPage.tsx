@@ -288,72 +288,76 @@ function ListaDeMovimientos({
     );
   };
   return (
-    <table className="w-full text-sm">
-      <caption className="pb-2 text-left text-xs font-medium tracking-wide text-[var(--muted)] uppercase">
-        {titulo}
-      </caption>
-      <thead className="text-xs text-[var(--muted)]">
-        <tr>
-          <th scope="col" className="pb-1 pr-3 text-left font-normal">
-            <span className="sr-only">{tx("Partida")}</span>
-          </th>
-          {/* La moneda en todos lados, cabeceras y celdas (2026-09-13, pedido
+    // Con su propio desplazamiento (8.31.1): en un móvil, las cuatro columnas
+    // ensanchaban la página entera.
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <caption className="pb-2 text-left text-xs font-medium tracking-wide text-[var(--muted)] uppercase">
+          {titulo}
+        </caption>
+        <thead className="text-xs text-[var(--muted)]">
+          <tr>
+            <th scope="col" className="pb-1 pr-3 text-left font-normal">
+              <span className="sr-only">{tx("Partida")}</span>
+            </th>
+            {/* La moneda en todos lados, cabeceras y celdas (2026-09-13, pedido
               del usuario). Las celdas no parten línea. */}
-          <th scope="col" className="pb-1 pl-2 text-right font-normal">
-            {tx("Actual")}
-            {moneda ? ` (${moneda})` : ""}
-          </th>
-          <th scope="col" className="pb-1 pl-2 text-right font-normal">
-            {tx("Pasada")}
-            {moneda ? ` (${moneda})` : ""}
-          </th>
-          <th scope="col" className="pb-1 pl-2 text-right font-normal">
-            {tx("Cambio")}
-            {moneda ? ` (${moneda})` : ""}
-          </th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-[var(--border)]">
-        {filas.map((fila) => (
-          <tr key={fila.label}>
-            <th scope="row" className="py-2 pr-3 text-left font-normal">
-              {fila.label}
+            <th scope="col" className="pb-1 pl-2 text-right font-normal">
+              {tx("Actual")}
+              {moneda ? ` (${moneda})` : ""}
+            </th>
+            <th scope="col" className="pb-1 pl-2 text-right font-normal">
+              {tx("Pasada")}
+              {moneda ? ` (${moneda})` : ""}
+            </th>
+            <th scope="col" className="pb-1 pl-2 text-right font-normal">
+              {tx("Cambio")}
+              {moneda ? ` (${moneda})` : ""}
+            </th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-[var(--border)]">
+          {filas.map((fila) => (
+            <tr key={fila.label}>
+              <th scope="row" className="py-2 pr-3 text-left font-normal">
+                {fila.label}
+              </th>
+              <td
+                className="whitespace-nowrap py-2 pl-2 text-right tabular-nums"
+                style={{ color: tono }}
+              >
+                {fila.amount != null ? money(fila.amount, moneda) : "-"}
+              </td>
+              <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums text-[var(--muted)]">
+                {fila.previous != null ? money(fila.previous, moneda) : "-"}
+              </td>
+              <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">
+                {cambio(fila.amount, fila.previous)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+        <tfoot className="border-t-2 border-[var(--border)] font-semibold">
+          <tr>
+            <th scope="row" className="py-2 pr-3 text-left">
+              {tx("Total")}
             </th>
             <td
-              className="whitespace-nowrap py-2 pl-2 text-right tabular-nums"
+              className="py-2 pl-2 text-right tabular-nums"
               style={{ color: tono }}
             >
-              {fila.amount != null ? money(fila.amount, moneda) : "-"}
+              <span className="whitespace-nowrap">{money(total, moneda)}</span>
             </td>
             <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums text-[var(--muted)]">
-              {fila.previous != null ? money(fila.previous, moneda) : "-"}
+              {totalAnterior != null ? money(totalAnterior, moneda) : "-"}
             </td>
             <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">
-              {cambio(fila.amount, fila.previous)}
+              {cambio(total, totalAnterior)}
             </td>
           </tr>
-        ))}
-      </tbody>
-      <tfoot className="border-t-2 border-[var(--border)] font-semibold">
-        <tr>
-          <th scope="row" className="py-2 pr-3 text-left">
-            {tx("Total")}
-          </th>
-          <td
-            className="py-2 pl-2 text-right tabular-nums"
-            style={{ color: tono }}
-          >
-            <span className="whitespace-nowrap">{money(total, moneda)}</span>
-          </td>
-          <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums text-[var(--muted)]">
-            {totalAnterior != null ? money(totalAnterior, moneda) : "-"}
-          </td>
-          <td className="whitespace-nowrap py-2 pl-2 text-right tabular-nums">
-            {cambio(total, totalAnterior)}
-          </td>
-        </tr>
-      </tfoot>
-    </table>
+        </tfoot>
+      </table>
+    </div>
   );
 }
 

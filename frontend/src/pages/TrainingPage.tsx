@@ -1353,7 +1353,7 @@ export function TrainingPage() {
               )}
             >
               <div className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] px-4 py-3">
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
                   <span className="text-[var(--muted)]">
                     {t("entrenamiento.jugador", "Jugador")}
                   </span>
@@ -1364,7 +1364,7 @@ export function TrainingPage() {
                         e.target.value ? Number(e.target.value) : null,
                       )
                     }
-                    className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
+                    className="min-w-0 max-w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
                   >
                     {candidatosAMejoras.length === 0 && (
                       <option value="">
@@ -1384,7 +1384,7 @@ export function TrainingPage() {
                       ))}
                   </select>
                 </label>
-                <label className="flex items-center gap-2 text-sm">
+                <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
                   <span className="text-[var(--muted)]">
                     {t("entrenamiento.entrenamiento", "Entrenamiento")}
                   </span>
@@ -1393,7 +1393,7 @@ export function TrainingPage() {
                     onChange={(e) =>
                       setSelectedTraining(Number(e.target.value))
                     }
-                    className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
+                    className="min-w-0 max-w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
                   >
                     {data.availableTrainings.map((o) => (
                       <option key={o.trainingType} value={o.trainingType}>
@@ -1403,7 +1403,7 @@ export function TrainingPage() {
                   </select>
                 </label>
                 {veteranos > 0 && (
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       checked={mostrarVeteranosEnMejoras}
@@ -1579,8 +1579,8 @@ export function TrainingPage() {
                 <span className="text-xs font-medium uppercase tracking-wide text-[var(--muted)]">
                   {t("entrenamiento.configVista", "Configuración de la vista")}
                 </span>
-                <div className="flex flex-wrap items-center gap-3">
-                  <label className="flex items-center gap-2 text-sm">
+                <div className="flex min-w-0 max-w-full flex-wrap items-center gap-3">
+                  <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
                     <span className="text-[var(--muted)]">
                       {t("entrenamiento.entrenamiento", "Entrenamiento")}
                     </span>
@@ -1589,7 +1589,7 @@ export function TrainingPage() {
                       onChange={(e) =>
                         setSelectedTraining(Number(e.target.value))
                       }
-                      className="rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
+                      className="min-w-0 max-w-full rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
                     >
                       {data.availableTrainings.map((o) => (
                         <option key={o.trainingType} value={o.trainingType}>
@@ -1598,7 +1598,7 @@ export function TrainingPage() {
                       ))}
                     </select>
                   </label>
-                  <label className="flex items-center gap-2 text-sm">
+                  <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
                     <input
                       type="checkbox"
                       checked={includeThisWeek}
@@ -1610,7 +1610,7 @@ export function TrainingPage() {
                     )}
                   </label>
                   {veteranos > 0 && (
-                    <label className="flex items-center gap-2 text-sm">
+                    <label className="flex min-w-0 max-w-full items-center gap-2 text-sm">
                       <input
                         type="checkbox"
                         checked={mostrarVeteranos}

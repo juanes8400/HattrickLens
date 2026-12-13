@@ -3,6 +3,7 @@
  *  pueden tocar. La comparten los mapas de Transferencias y de Jugadores
  *  (2026-11-28). */
 import { useId } from "react";
+import { useAncho } from "../../hooks/useAncho";
 import clsx from "clsx";
 import "flag-icons/css/flag-icons.min.css";
 import { puntosDelMundo, type Dibujo } from "./mundo";
@@ -57,6 +58,9 @@ export function Lamina({
   etiqueta: string;
 }) {
   const rayas = useId().replace(/:/g, "");
+  // La letra del círculo, con un mínimo en píxeles de pantalla (8.31.1): el
+  // mapa se encoge en un móvil y, escalada sólo con el dibujo, quedaba en 5 px.
+  const { lienzo, ancho } = useAncho();
   const { caja, p } = dibujo;
   const eventos = (clave: string) =>
     pintura.tiene(clave)
@@ -69,10 +73,16 @@ export function Lamina({
       : {};
   const escala = caja.ancho / 560;
   const [ax, ay] = p(...ATLANTICO);
-  const radio = circulo ? (6 + Math.sqrt(circulo.n) * 1.4) * escala : 0;
+  const pantalla = ancho / caja.ancho;
+  const letra = (px: number) => Math.max(px * escala, (px + 1) / pantalla);
+  // El número cabe dentro del círculo aunque la letra haya crecido.
+  const radio = circulo
+    ? Math.max((6 + Math.sqrt(circulo.n) * 1.4) * escala, letra(10) * 0.95)
+    : 0;
 
   return (
     <svg
+      ref={lienzo}
       role="img"
       aria-label={etiqueta}
       viewBox={`${caja.x} ${caja.y} ${caja.ancho} ${caja.alto}`}
@@ -160,9 +170,9 @@ export function Lamina({
           />
           <text
             x={ax}
-            y={ay + 3.5 * escala}
+            y={ay + letra(10) * 0.35}
             textAnchor="middle"
-            fontSize={10 * escala}
+            fontSize={letra(10)}
             fontWeight={700}
             fill={colores.raya}
           >
@@ -170,12 +180,12 @@ export function Lamina({
           </text>
           <text
             x={ax}
-            y={ay + radio + 11 * escala}
+            y={ay + radio + letra(11)}
             textAnchor="middle"
-            fontSize={9 * escala}
+            fontSize={letra(9)}
             fill={colores.raya}
             stroke={colores.mar}
-            strokeWidth={3 * escala}
+            strokeWidth={letra(3)}
             paintOrder="stroke"
           >
             {circulo.etiqueta}

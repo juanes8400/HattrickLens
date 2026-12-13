@@ -5,11 +5,14 @@ import { tx } from "../../i18n/tx";
 import { number } from "../../hooks/useFormat";
 import type { ClasesDeJugador } from "../../services/api";
 import { COLOR, colocarEtiquetas, type Grupo } from "./colores";
+import { useAncho } from "../../hooks/useAncho";
 import { ListaDeGrupos } from "./comun";
 
-const W = 1000;
-const H = 520;
-const M = { izquierda: 76, derecha: 24, arriba: 16, abajo: 44 };
+/** Por debajo de este ancho la nube se hace más alta que ancha y los
+ *  márgenes se estrechan (8.31.1). */
+const ESTRECHO = 640;
+/** Separación mínima entre rótulos del eje horizontal, en píxeles. */
+const ENTRE_MARCAS = 44;
 
 /** Un eje con margen y marcas redondas. */
 function escala(min: number, max: number, paso: number) {
@@ -46,6 +49,13 @@ function corto(v: number): string {
 
 export function Rentabilidad({ datos }: { datos: ClasesDeJugador }) {
   const navigate = useNavigate();
+  const { lienzo, ancho } = useAncho();
+  const W = ancho;
+  const estrecho = W < ESTRECHO;
+  const H = estrecho ? Math.round(Math.max(460, W * 1.4)) : 520;
+  const M = estrecho
+    ? { izquierda: 64, derecha: 12, arriba: 16, abajo: 44 }
+    : { izquierda: 76, derecha: 24, arriba: 16, abajo: 44 };
   const grupos: Grupo[] = [
     {
       clave: "estrellas",
@@ -106,15 +116,52 @@ export function Rentabilidad({ datos }: { datos: ClasesDeJugador }) {
       (Math.log10(sMax) - Math.log10(sMin) || 1)) *
       (H - M.arriba - M.abajo);
 
+  // Con poco ancho, un rótulo de cada tantos para que no se pisen.
+  const pasoX =
+    ex.marcas.length > 1 ? X(ex.marcas[1]!) - X(ex.marcas[0]!) : ENTRE_MARCAS;
+  const saltoX = Math.max(1, Math.ceil(ENTRE_MARCAS / pasoX));
+
   const puntos = [...dentro]
     .sort((a, b) => b.salary - a.salary)
     .map((j) => ({ j, x: X(j.htms28), y: Y(j.salary), texto: j.shortName }));
-  const etiquetas = colocarEtiquetas(puntos, {
-    izquierda: M.izquierda,
-    derecha: W - M.derecha,
-  });
   const px = X(m.htms28);
   const py = Y(m.salary);
+  // Los rótulos de las esquinas, como cajas que los nombres no pueden pisar.
+  const LETRA_ESQUINA = 7.8;
+  const cajaDe = (
+    texto: string,
+    x: number,
+    y: number,
+    anchor: "start" | "end",
+  ): [number, number, number, number] => {
+    const a = texto.length * LETRA_ESQUINA;
+    const x0 = anchor === "start" ? x : x - a;
+    return [x0, y - 12, x0 + a, y + 3];
+  };
+  // «Estrellas» empieza en la mediana; si no cabe hasta el borde, se apoya
+  // en el borde derecho.
+  const estrellas = tx("Estrellas");
+  const caben = px + 8 + estrellas.length * LETRA_ESQUINA <= W - M.derecha - 4;
+  const esquinas: [string, string, number, number, "start" | "end"][] = [
+    caben
+      ? [estrellas, "estrellas", px + 8, M.arriba + 16, "start"]
+      : [estrellas, "estrellas", W - M.derecha - 8, M.arriba + 16, "end"],
+    [tx("Gangas"), "gangas", W - M.derecha - 8, H - M.abajo - 10, "end"],
+    [tx("Caros"), "caros", M.izquierda + 8, M.arriba + 16, "start"],
+    [tx("Económicos"), "economicos", M.izquierda + 8, py + 18, "start"],
+  ];
+  const letra = estrecho ? 11 : 12;
+  const etiquetas = colocarEtiquetas(
+    puntos,
+    {
+      izquierda: M.izquierda,
+      derecha: W - M.derecha,
+      arriba: M.arriba,
+      abajo: H - M.abajo,
+    },
+    estrecho ? 6 : 6.6,
+    esquinas.map(([t, , x, y, a]) => cajaDe(t, x, y, a)),
+  );
   const esquina = (
     texto: string,
     clave: string,
@@ -142,182 +189,177 @@ export function Rentabilidad({ datos }: { datos: ClasesDeJugador }) {
           { f: number(m.htms28), s: dinero(m.salary) },
         )}
       </p>
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full"
-        role="img"
-        aria-label={tx(
-          "HTMS a los 28 frente al sueldo semanal de cada jugador",
-        )}
-      >
-        {/* Estrellas arriba a la derecha, Gangas abajo a la derecha, Caros
+      <div ref={lienzo} className="w-full">
+        <svg
+          viewBox={`0 0 ${W} ${H}`}
+          width={W}
+          height={H}
+          className="block max-w-full"
+          role="img"
+          aria-label={tx(
+            "HTMS a los 28 frente al sueldo semanal de cada jugador",
+          )}
+        >
+          {/* Estrellas arriba a la derecha, Gangas abajo a la derecha, Caros
             arriba a la izquierda, Económicos abajo a la izquierda. */}
-        <rect
-          x={px}
-          y={M.arriba}
-          width={W - M.derecha - px}
-          height={py - M.arriba}
-          fill={COLOR.azul}
-          opacity={0.06}
-        />
-        <rect
-          x={px}
-          y={py}
-          width={W - M.derecha - px}
-          height={H - M.abajo - py}
-          fill={COLOR.verde}
-          opacity={0.06}
-        />
-        <rect
-          x={M.izquierda}
-          y={M.arriba}
-          width={px - M.izquierda}
-          height={py - M.arriba}
-          fill={COLOR.rojo}
-          opacity={0.06}
-        />
-        <rect
-          x={M.izquierda}
-          y={py}
-          width={px - M.izquierda}
-          height={H - M.abajo - py}
-          fill={COLOR.gris}
-          opacity={0.06}
-        />
-        {ex.marcas.map((v) => (
-          <g key={`x${v}`}>
-            <line
-              x1={X(v)}
-              x2={X(v)}
-              y1={M.arriba}
-              y2={H - M.abajo}
-              stroke="var(--border)"
-            />
-            <text
-              x={X(v)}
-              y={H - M.abajo + 18}
-              textAnchor="middle"
-              fontSize={11}
-              fill="var(--muted)"
-            >
-              {number(v)}
-            </text>
-          </g>
-        ))}
-        {marcasLog(sMin, sMax).map((v) => (
-          <g key={`y${v}`}>
-            <line
-              x1={M.izquierda}
-              x2={W - M.derecha}
-              y1={Y(v)}
-              y2={Y(v)}
-              stroke="var(--border)"
-            />
-            <text
-              x={M.izquierda - 8}
-              y={Y(v) + 4}
-              textAnchor="end"
-              fontSize={11}
-              fill="var(--muted)"
-            >
-              {corto(v)}
-            </text>
-          </g>
-        ))}
-        <text
-          x={(M.izquierda + W - M.derecha) / 2}
-          y={H - 6}
-          textAnchor="middle"
-          fontSize={12}
-          fill="var(--muted)"
-        >
-          {tx("HTMS a los 28")}
-        </text>
-        <text
-          x={14}
-          y={(M.arriba + H - M.abajo) / 2}
-          textAnchor="middle"
-          fontSize={12}
-          fill="var(--muted)"
-          transform={`rotate(-90 14 ${(M.arriba + H - M.abajo) / 2})`}
-        >
-          {tx("Sueldo semanal ({{moneda}}, escala logarítmica)", {
-            moneda,
-          })}
-        </text>
-        <line
-          x1={px}
-          x2={px}
-          y1={M.arriba}
-          y2={H - M.abajo}
-          stroke="var(--muted)"
-          strokeDasharray="5 4"
-        />
-        <line
-          x1={M.izquierda}
-          x2={W - M.derecha}
-          y1={py}
-          y2={py}
-          stroke="var(--muted)"
-          strokeDasharray="5 4"
-        />
-        {esquina(tx("Estrellas"), "estrellas", px + 8, M.arriba + 16, "start")}
-        {esquina(
-          tx("Gangas"),
-          "gangas",
-          W - M.derecha - 8,
-          H - M.abajo - 10,
-          "end",
-        )}
-        {esquina(tx("Caros"), "caros", M.izquierda + 8, M.arriba + 16, "start")}
-        {esquina(
-          tx("Económicos"),
-          "economicos",
-          M.izquierda + 8,
-          py + 18,
-          "start",
-        )}
-        {/* Cada punto y su nombre llevan a la ficha (2026-11-18, pedido del
+          <rect
+            x={px}
+            y={M.arriba}
+            width={W - M.derecha - px}
+            height={py - M.arriba}
+            fill={COLOR.azul}
+            opacity={0.06}
+          />
+          <rect
+            x={px}
+            y={py}
+            width={W - M.derecha - px}
+            height={H - M.abajo - py}
+            fill={COLOR.verde}
+            opacity={0.06}
+          />
+          <rect
+            x={M.izquierda}
+            y={M.arriba}
+            width={px - M.izquierda}
+            height={py - M.arriba}
+            fill={COLOR.rojo}
+            opacity={0.06}
+          />
+          <rect
+            x={M.izquierda}
+            y={py}
+            width={px - M.izquierda}
+            height={H - M.abajo - py}
+            fill={COLOR.gris}
+            opacity={0.06}
+          />
+          {ex.marcas.map((v, i) => (
+            <g key={`x${v}`}>
+              <line
+                x1={X(v)}
+                x2={X(v)}
+                y1={M.arriba}
+                y2={H - M.abajo}
+                stroke="var(--border)"
+              />
+              {i % saltoX === 0 && (
+                <text
+                  x={X(v)}
+                  y={H - M.abajo + 18}
+                  textAnchor="middle"
+                  fontSize={11}
+                  fill="var(--muted)"
+                >
+                  {number(v)}
+                </text>
+              )}
+            </g>
+          ))}
+          {marcasLog(sMin, sMax).map((v) => (
+            <g key={`y${v}`}>
+              <line
+                x1={M.izquierda}
+                x2={W - M.derecha}
+                y1={Y(v)}
+                y2={Y(v)}
+                stroke="var(--border)"
+              />
+              <text
+                x={M.izquierda - 8}
+                y={Y(v) + 4}
+                textAnchor="end"
+                fontSize={11}
+                fill="var(--muted)"
+              >
+                {corto(v)}
+              </text>
+            </g>
+          ))}
+          <text
+            x={(M.izquierda + W - M.derecha) / 2}
+            y={H - 6}
+            textAnchor="middle"
+            fontSize={12}
+            fill="var(--muted)"
+          >
+            {tx("HTMS a los 28")}
+          </text>
+          <text
+            x={14}
+            y={(M.arriba + H - M.abajo) / 2}
+            textAnchor="middle"
+            fontSize={12}
+            fill="var(--muted)"
+            transform={`rotate(-90 14 ${(M.arriba + H - M.abajo) / 2})`}
+          >
+            {tx("Sueldo semanal ({{moneda}}, escala logarítmica)", {
+              moneda,
+            })}
+          </text>
+          <line
+            x1={px}
+            x2={px}
+            y1={M.arriba}
+            y2={H - M.abajo}
+            stroke="var(--muted)"
+            strokeDasharray="5 4"
+          />
+          <line
+            x1={M.izquierda}
+            x2={W - M.derecha}
+            y1={py}
+            y2={py}
+            stroke="var(--muted)"
+            strokeDasharray="5 4"
+          />
+          {esquinas.map(([t, clave, x, y, a]) => (
+            <g key={clave}>{esquina(t, clave, x, y, a)}</g>
+          ))}
+          {/* Cada punto y su nombre llevan a la ficha (2026-11-18, pedido del
             usuario): el resto de la app enlaza todos los nombres. Es un <a> de
             SVG, que sí abre en otra pestaña con el botón central; el clic
             normal navega sin recargar, como un Link. */}
-        {puntos.map((p, i) => (
-          <a
-            key={p.j.htPlayerId}
-            href={`/players/${p.j.htPlayerId}`}
-            className="group cursor-pointer"
-            onClick={(e) => {
-              if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey)
-                return;
-              e.preventDefault();
-              navigate(`/players/${p.j.htPlayerId}`);
-            }}
-          >
-            <circle
-              cx={p.x}
-              cy={p.y}
-              r={7}
-              fill={color[p.j.rentabilidad]}
-              stroke="var(--surface)"
-              strokeWidth={2}
+          {puntos.map((p, i) => (
+            <a
+              key={p.j.htPlayerId}
+              href={`/players/${p.j.htPlayerId}`}
+              className="group cursor-pointer"
+              onClick={(e) => {
+                if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey)
+                  return;
+                e.preventDefault();
+                navigate(`/players/${p.j.htPlayerId}`);
+              }}
             >
-              <title>
-                {`${p.j.name} · ${p.j.ageYears} · HTMS28 ${number(p.j.htms28)} · ${dinero(p.j.salary)}`}
-              </title>
-            </circle>
-            <text
-              x={etiquetas[i]?.x}
-              y={etiquetas[i]?.y}
-              textAnchor={etiquetas[i]?.anchor}
-              fontSize={12}
-              fill="var(--text)"
-              className="underline decoration-[var(--border)] underline-offset-2 group-hover:fill-[var(--accent)]"
-            >
-              {p.texto}
-            </text>
-          </a>
-        ))}
-      </svg>
+              <circle
+                cx={p.x}
+                cy={p.y}
+                r={7}
+                fill={color[p.j.rentabilidad]}
+                stroke="var(--surface)"
+                strokeWidth={2}
+              >
+                <title>
+                  {`${p.j.name} · ${p.j.ageYears} · HTMS28 ${number(p.j.htms28)} · ${dinero(p.j.salary)}`}
+                </title>
+              </circle>
+              {(!estrecho || etiquetas[i]?.libre) && (
+                <text
+                  x={etiquetas[i]?.x}
+                  y={etiquetas[i]?.y}
+                  textAnchor={etiquetas[i]?.anchor}
+                  fontSize={letra}
+                  fill="var(--text)"
+                  className="underline decoration-[var(--border)] underline-offset-2 group-hover:fill-[var(--accent)]"
+                >
+                  {p.texto}
+                </text>
+              )}
+            </a>
+          ))}
+        </svg>
+      </div>
       {fuera.length > 0 && (
         <p className="text-xs text-[var(--muted)]">
           {tx("Fuera del gráfico, con HTMS28 negativo o sin sueldo: {{v}}.", {

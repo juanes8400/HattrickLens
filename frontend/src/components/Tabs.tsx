@@ -188,7 +188,15 @@ export function Tabs<T extends string>({
     // el borde, con el tercero escondido, parecían rotos; partidos en dos
     // renglones se leen todos. Las secciones siguen desplazándose: son siete y
     // partirlas empujaría el contenido hacia abajo.
-    <div className={esFiltro ? "min-w-0 max-w-full" : "relative"}>
+    //
+    // min-w-0 también en las secciones (8.31.1): dentro de una fila flex (con
+    // su «?» al lado) el carril crecía hasta su contenido y la página de
+    // Transferencias medía 917 px en un móvil.
+    <div
+      className={
+        esFiltro ? "min-w-0 max-w-full" : "relative min-w-0 max-w-full"
+      }
+    >
       <div
         ref={carril}
         onScroll={esFiltro ? undefined : medir}
