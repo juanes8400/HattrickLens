@@ -40,14 +40,23 @@ export interface Etiqueta {
   x: number;
   y: number;
   anchor: "start" | "middle" | "end";
+  /** Falso si no encontró hueco y se quedó a la derecha, pisando algo. */
+  libre: boolean;
 }
 
 export function colocarEtiquetas(
   puntos: { x: number; y: number; texto: string }[],
-  limites: { izquierda: number; derecha: number },
+  limites: {
+    izquierda: number;
+    derecha: number;
+    arriba?: number;
+    abajo?: number;
+  },
   anchoDeLetra = 6.6,
+  /** Cajas ya ocupadas de antemano (los rótulos de las esquinas). */
+  ocupadas: [number, number, number, number][] = [],
 ): Etiqueta[] {
-  const cajas: [number, number, number, number][] = [];
+  const cajas: [number, number, number, number][] = [...ocupadas];
   const opciones: [number, number, Etiqueta["anchor"]][] = [
     [10, 4, "start"],
     [-10, 4, "end"],
@@ -63,6 +72,8 @@ export function colocarEtiquetas(
   const choca = (b: [number, number, number, number]) =>
     b[0] < limites.izquierda ||
     b[2] > limites.derecha ||
+    b[1] < (limites.arriba ?? -Infinity) ||
+    b[3] > (limites.abajo ?? Infinity) ||
     cajas.some(
       (c) => !(b[2] < c[0] || b[0] > c[2] || b[3] < c[1] || b[1] > c[3]),
     ) ||
@@ -72,7 +83,12 @@ export function colocarEtiquetas(
     );
   return puntos.map((p) => {
     const ancho = p.texto.length * anchoDeLetra;
-    let elegida: Etiqueta = { x: p.x + 10, y: p.y + 4, anchor: "start" };
+    let elegida: Etiqueta = {
+      x: p.x + 10,
+      y: p.y + 4,
+      anchor: "start",
+      libre: false,
+    };
     let caja: [number, number, number, number] = [
       p.x + 10,
       p.y - 6,
@@ -93,7 +109,7 @@ export function colocarEtiquetas(
         p.y + dy + 2,
       ];
       if (!choca(b)) {
-        elegida = { x: p.x + dx, y: p.y + dy, anchor };
+        elegida = { x: p.x + dx, y: p.y + dy, anchor, libre: true };
         caja = b;
         break;
       }
