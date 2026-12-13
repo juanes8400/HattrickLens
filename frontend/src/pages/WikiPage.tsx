@@ -67,7 +67,7 @@ export function WikiPage() {
         className="w-full max-w-xl rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
       />
 
-      <div className="grid gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[14rem_minmax(0,1fr)]">
         <nav
           aria-label={tx("Índice de la Wiki")}
           className="self-start rounded-lg border border-[var(--border)] bg-[var(--surface)] p-3 text-sm lg:sticky lg:top-4"
