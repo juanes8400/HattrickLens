@@ -77,7 +77,12 @@ export function GraficaDelAprovechamiento({
   const tMin = Math.min(3, ...ts.map((t) => t / 1.3));
   const tMax = Math.max(30, ...ts.map((t) => t * 1.3));
   const yMin = Math.min(0.3, ...ys.map((y) => y / 1.6));
-  const yMax = Math.max(6, ...ys.map((y) => y * 1.8));
+  // El techo se pega a la diagonal del 100 % (8.31.1, pedido del usuario):
+  // la esquina de arriba a la derecha es (tMin, yMax), y el 100 % pasa por
+  // ella cuando yMax = tMin. Con 1,25 queda un triángulo pequeño por encima
+  // para su rótulo. Antes era 6, el doble, y el 100 % caía lejos de la
+  // esquina. Un punto muy alto sigue subiendo el techo.
+  const yMax = Math.max(tMin * 1.25, ...ys.map((y) => y * 1.4));
   const L = Math.log10;
   const sx = (t: number) =>
     X1 - ((L(t) - L(tMin)) / (L(tMax) - L(tMin))) * (X1 - X0);
@@ -108,7 +113,7 @@ export function GraficaDelAprovechamiento({
   });
 
   // Rótulo de cada diagonal: arriba, donde entra, o en el borde izquierdo.
-  const rotulos = NIVELES.flatMap((c, b) => {
+  const candidatos = NIVELES.flatMap((c, b) => {
     const tArriba = yMax / c;
     if (tArriba <= tMax && tArriba >= tMin) {
       const x = sx(tArriba) - 14;
@@ -117,6 +122,14 @@ export function GraficaDelAprovechamiento({
     const y = sy(c * tMax) + 3;
     return y < Y0 - 4 && y > Y1 + 8 ? [{ x: X0 + 18, y, c, b }] : [];
   });
+  // Si dos rótulos se pisan (pasa en un móvil, en la esquina de arriba a la
+  // izquierda), se queda el primero: el de la diagonal más alta.
+  const rotulos: typeof candidatos = [];
+  for (const r of candidatos)
+    if (
+      rotulos.every((o) => Math.abs(o.x - r.x) > 30 || Math.abs(o.y - r.y) > 14)
+    )
+      rotulos.push(r);
 
   const ang =
     (Math.atan2(sy(0.05 * tMin) - sy(0.05 * tMax), sx(tMin) - sx(tMax)) * 180) /
