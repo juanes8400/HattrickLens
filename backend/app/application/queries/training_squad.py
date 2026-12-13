@@ -103,6 +103,14 @@ def _skill_id_for(skill: str) -> int | None:
     return None
 
 
+def _la_mas_reciente(*semanas: str) -> str:
+    """La más nueva de varias etiquetas «TT-ss»; vacía si no hay ninguna."""
+    validas = [e for e in semanas if e]
+    if not validas:
+        return ""
+    return max(validas, key=lambda e: tuple(int(x) for x in e.split("-")))
+
+
 @dataclass
 class SquadTrainingRow:
     ht_player_id: int
@@ -486,6 +494,10 @@ class TrainingSquadQueryService:
         Hattrick da temporada y jornada por separado, así que la etiqueta no se
         deduce de una fecha. Sin fila para ese par, no hay mejora que enseñar y
         la celda se queda vacía.
+
+        SÓLO LAS SUBIDAS (2026-12-12, caso de Moisés Llaugé). El mismo fichero
+        trae las bajadas, y la columna «Última mejora» enseñaba la semana de
+        la última BAJADA de Resistencia como si fuera una mejora.
         """
         filas = (
             await self._s.execute(
@@ -495,7 +507,10 @@ class TrainingSquadQueryService:
                     m.SkillUp.season,
                     m.SkillUp.match_round,
                 )
-                .where(m.SkillUp.team_id == team_id)
+                .where(
+                    m.SkillUp.team_id == team_id,
+                    m.SkillUp.new_level > m.SkillUp.old_level,
+                )
                 .order_by(m.SkillUp.season, m.SkillUp.match_round)
             )
         ).all()
@@ -681,6 +696,11 @@ class TrainingSquadQueryService:
         mejoras = await self._last_improvements(team_id)
         subidas_fidelidad = await self._snapshot_improvements(team_id, "loyalty")
         subidas_experiencia = await self._snapshot_improvements(team_id, "experience")
+        # Resistencia, de las DOS fuentes (2026-12-12). Hattrick no siempre
+        # lista en trainingevents una subida de Resistencia que la ficha sí
+        # enseña: en la cuenta real, una caída de 7 a 6 visible en la ficha
+        # no aparecía en el fichero. Gana la más reciente de las dos.
+        subidas_resistencia = await self._snapshot_improvements(team_id, "stamina")
         history = PlayerHistoryQueryService(self._s)
         experience_rows: list[ExperienceRow] = []
         loyalty_rows: list[LoyaltyRow] = []
@@ -790,8 +810,9 @@ class TrainingSquadQueryService:
                 trend = "estable"
             stamina_rows.append(
                 StaminaRow(
-                    last_improvement=mejoras.get(
-                        (player["ht_player_id"], _skill_id_for("stamina") or -1), ""
+                    last_improvement=_la_mas_reciente(
+                        mejoras.get((player["ht_player_id"], _skill_id_for("stamina") or -1), ""),
+                        subidas_resistencia.get(player["ht_player_id"], ""),
                     ),
                     ht_player_id=player["ht_player_id"],
                     name=player["name"],

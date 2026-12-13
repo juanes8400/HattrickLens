@@ -613,3 +613,89 @@ def test_el_selector_es_de_entrenamiento_y_cada_uno_lleva_su_ritmo() -> None:
     assert all(r.weeks_total > por_id[r.ht_player_id] for r in posiciones.rows)
     assert tiros.skill == "scoring"
     assert [t for t, _ in defensa.available_trainings] == [9, 3, 11, 8, 7, 10, 5, 12, 4, 6, 2]
+
+
+# ── «Última mejora» de Resistencia (2026-12-12, caso de Moisés Llaugé) ───────
+
+
+async def _jugador_con_resistencia(s, team_id):
+    world = await s.scalar(select(m.WorldContext))
+    team = await s.get(m.Team, team_id)
+    assert world is not None and team is not None
+    team.ht_league_id = world.ht_league_id
+    latest = await s.scalar(
+        select(m.PlayerSnapshot)
+        .join(m.Player, m.Player.id == m.PlayerSnapshot.player_id)
+        .where(
+            m.Player.team_id == team_id,
+            m.Player.left_team_at.is_(None),
+            m.PlayerSnapshot.stamina < 9,
+        )
+        .order_by(m.PlayerSnapshot.captured_at.desc())
+    )
+    assert latest is not None
+    player = await s.get(m.Player, latest.player_id)
+    return world, latest, player
+
+
+def test_una_bajada_de_resistencia_no_es_la_ultima_mejora() -> None:
+    async def go():
+        factory, team_id = await seeded_session()
+        async with factory() as s:
+            _world, latest, player = await _jugador_con_resistencia(s, team_id)
+            comun = {"team_id": team_id, "ht_player_id": player.ht_player_id, "skill_id": 2}
+            s.add(
+                m.SkillUp(**comun, old_level=5, new_level=6, season=83, match_round=3, day_number=0)
+            )
+            s.add(
+                m.SkillUp(
+                    **comun, old_level=6, new_level=5, season=83, match_round=13, day_number=0
+                )
+            )
+            await s.commit()
+            view = await TrainingSquadQueryService(s).development_view(team_id)
+            assert view is not None
+            return next(r for r in view.stamina if r.ht_player_id == player.ht_player_id)
+
+    fila = _run(go())
+    assert fila.last_improvement == "83-03"
+
+
+def test_la_subida_de_resistencia_que_solo_ve_la_ficha_tambien_cuenta() -> None:
+    from app.application.queries.weekly import season_week_for_datetime
+
+    async def go():
+        factory, team_id = await seeded_session()
+        async with factory() as s:
+            world, latest, player = await _jugador_con_resistencia(s, team_id)
+            # Hattrick no la listó en trainingevents: sólo una vieja.
+            s.add(
+                m.SkillUp(
+                    team_id=team_id,
+                    ht_player_id=player.ht_player_id,
+                    skill_id=2,
+                    old_level=4,
+                    new_level=5,
+                    season=80,
+                    match_round=1,
+                    day_number=0,
+                )
+            )
+            values = {
+                column.name: getattr(latest, column.name)
+                for column in m.PlayerSnapshot.__table__.columns
+                if column.name != "id"
+            }
+            values["captured_at"] = latest.captured_at + timedelta(days=7)
+            values["stamina"] = latest.stamina + 1
+            values["content_hash"] = b"subida-de-resistencia"
+            s.add(m.PlayerSnapshot(**values))
+            await s.commit()
+            view = await TrainingSquadQueryService(s).development_view(team_id)
+            assert view is not None
+            fila = next(r for r in view.stamina if r.ht_player_id == player.ht_player_id)
+            return fila, season_week_for_datetime(world, values["captured_at"])
+
+    fila, esperada = _run(go())
+    assert esperada
+    assert fila.last_improvement == esperada
