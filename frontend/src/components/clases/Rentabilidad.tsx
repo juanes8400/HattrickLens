@@ -5,7 +5,7 @@ import { tx } from "../../i18n/tx";
 import { number } from "../../hooks/useFormat";
 import type { ClasesDeJugador } from "../../services/api";
 import { COLOR, colocarEtiquetas, type Grupo } from "./colores";
-import { useAncho } from "./ancho";
+import { useAncho } from "../../hooks/useAncho";
 import { ListaDeGrupos } from "./comun";
 
 /** Por debajo de este ancho la nube se hace más alta que ancha y los

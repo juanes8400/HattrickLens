@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { number } from "../hooks/useFormat";
+import { useAncho } from "../hooks/useAncho";
 
 /**
  * Una serie temporal donde cada tramo dice a qué obedece.
@@ -129,15 +130,20 @@ export function SerieConCausas({
     null,
   );
   const uid = useId().replace(/:/g, "");
+  // Se dibuja al ancho real (8.31.1): antes era un lienzo de 720 que el
+  // móvil encogía hasta dejar la letra en 4 px.
+  const { lienzo, ancho } = useAncho(720);
 
   if (readings.length < 2) return null;
 
   const hayMercado = (buyDays?.length ?? 0) + (sellDays?.length ?? 0) > 0;
-  const W = 720;
-  const L = scale ? 108 : 66;
+  const W = ancho;
+  const L = scale ? 120 : 72;
   const R = 14;
   const T = 32;
-  const B = hayMercado ? 54 : 26;
+  // Con mercado, las fechas van debajo de la última fila de compras y su
+  // «+N», no encima (8.31.1).
+  const B = hayMercado ? 76 : 26;
   const alto = height;
   const H = T + alto + B;
 
@@ -155,11 +161,17 @@ export function SerieConCausas({
     : Math.min(...readings.map((r) => r.level));
   const Y = (v: number) => T + ((max - v) / (max - min || 1)) * alto;
 
+  const fechas = ejeSemanal(new Date(from), new Date(to));
+  const pasoDeFecha =
+    fechas.length > 1
+      ? X(fechas[1]!.toISOString()) - X(fechas[0]!.toISOString())
+      : W;
+  const saltoDeFecha = Math.max(1, Math.ceil(38 / Math.max(pasoDeFecha, 1)));
   const vistos = new Set(readings.map((r) => r.level));
   const porFecha = new Map(movements.map((m) => [m.at, m]));
 
   return (
-    <div className="relative">
+    <div ref={lienzo} className="relative">
       {/* `role="img"` con su etiqueta: sin esto la gráfica es invisible para
           un lector de pantalla, y en Psicología es el contenido principal de
           la pantalla, no un adorno. El resumen se arma con los datos reales
@@ -169,7 +181,9 @@ export function SerieConCausas({
         role="img"
         aria-label={`${ariaLabel}. ${resumenHablado(readings, scale)}`}
         viewBox={`0 0 ${W} ${H}`}
-        className="block h-auto w-full overflow-visible"
+        width={W}
+        height={H}
+        className="block max-w-full overflow-visible"
       >
         {/* Rejilla. En la ordinal sale TODA la escala; el nivel nunca pisado
             va en fantasma, para que se vea cuánto recorrido queda. */}
@@ -189,7 +203,7 @@ export function SerieConCausas({
                 x={L - 9}
                 y={Y(p.level) + 3.2}
                 textAnchor="end"
-                fontSize="9.5"
+                fontSize="11.5"
                 fill={hay ? "var(--muted)" : "var(--border)"}
               >
                 {p.label}
@@ -213,7 +227,7 @@ export function SerieConCausas({
                   x={L - 9}
                   y={Y(v) + 3.2}
                   textAnchor="end"
-                  fontSize="9.5"
+                  fontSize="11.5"
                   fill="var(--muted)"
                 >
                   {number(v)}
@@ -249,7 +263,7 @@ export function SerieConCausas({
                 x={W - R}
                 y={Y(equilibrium) + 13}
                 textAnchor="end"
-                fontSize="9"
+                fontSize="11"
                 fill="var(--warning)"
               >
                 {equilibriumLabel}
@@ -263,7 +277,7 @@ export function SerieConCausas({
           x={L - 9}
           y={T - 12}
           textAnchor="end"
-          fontSize="9"
+          fontSize="11"
           fill="var(--muted)"
         >
           {eventsLabel}
@@ -376,7 +390,7 @@ export function SerieConCausas({
               x={L - 9}
               y={T + alto + 20}
               textAnchor="end"
-              fontSize="9"
+              fontSize="11"
               fill="var(--muted)"
             >
               {t("serie.ventas", "ventas")}
@@ -385,7 +399,7 @@ export function SerieConCausas({
               x={L - 9}
               y={T + alto + 37}
               textAnchor="end"
-              fontSize="9"
+              fontSize="11"
               fill="var(--muted)"
             >
               {t("serie.compras", "compras")}
@@ -414,7 +428,7 @@ export function SerieConCausas({
                         T + alto + 15 - visibles * PASO_MERCADO,
                       )}
                       textAnchor="middle"
-                      fontSize="8"
+                      fontSize="10"
                       fontWeight="600"
                       fill="var(--mercado-venta)"
                     >
@@ -448,7 +462,7 @@ export function SerieConCausas({
                         T + alto + 32 + visibles * PASO_MERCADO,
                       )}
                       textAnchor="middle"
-                      fontSize="8"
+                      fontSize="10"
                       fontWeight="600"
                       fill="var(--mercado-compra)"
                     >
@@ -461,18 +475,21 @@ export function SerieConCausas({
           </>
         )}
 
-        {ejeSemanal(new Date(from), new Date(to)).map((d, i) => (
-          <text
-            key={`${uid}x${i}`}
-            x={X(d.toISOString())}
-            y={H - 4}
-            textAnchor="middle"
-            fontSize="8.5"
-            fill="var(--muted)"
-          >
-            {d.getDate()}/{d.getMonth() + 1}
-          </text>
-        ))}
+        {/* Una fecha de cada tantas, para que no se pisen en un móvil. */}
+        {fechas
+          .filter((_, i) => i % saltoDeFecha === 0)
+          .map((d, i) => (
+            <text
+              key={`${uid}x${i}`}
+              x={X(d.toISOString())}
+              y={H - 4}
+              textAnchor="middle"
+              fontSize="10.5"
+              fill="var(--muted)"
+            >
+              {d.getDate()}/{d.getMonth() + 1}
+            </text>
+          ))}
       </svg>
 
       {tip && (

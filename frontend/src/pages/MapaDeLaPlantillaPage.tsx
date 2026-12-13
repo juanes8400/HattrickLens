@@ -210,7 +210,7 @@ export function MapaDeLaPlantillaPage() {
         }
       >
         <div className="grid gap-4 p-4 xl:grid-cols-[3fr_2fr]">
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             {!dibujos ? (
               <div className="aspect-[2/1] w-full animate-pulse rounded-md bg-[var(--surface-2)]" />
             ) : (
@@ -271,7 +271,7 @@ export function MapaDeLaPlantillaPage() {
             )}
           </div>
 
-          <div className="space-y-3">
+          <div className="min-w-0 space-y-3">
             {detalle ? (
               <div className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-3 py-2 text-sm">
                 <div className="flex items-center gap-1.5 font-semibold">
@@ -346,78 +346,80 @@ export function MapaDeLaPlantillaPage() {
               </p>
             )}
 
-            <table className="w-full text-xs">
-              <thead>
-                <tr className="text-[var(--muted)]">
-                  <th className="py-1 text-left font-normal">
-                    {tx("Nacionalidad")}
-                  </th>
-                  <th className="py-1 pl-2 text-right font-normal">
-                    {tx("Jugadores")}
-                  </th>
-                  <th className="py-1 pl-2 text-right font-normal">TSI</th>
-                  <th className="py-1 pl-2 text-right font-normal">
-                    {tx("Sueldo")}
-                  </th>
-                  <th className="py-1 pl-2 text-right font-normal">
-                    {tx("Valor")}
-                  </th>
-                  <th className="py-1 pl-2 text-right font-normal">HTMS</th>
-                  <th className="py-1 pl-2 text-right font-normal">HTMS28</th>
-                </tr>
-              </thead>
-              <tbody>
-                {[...orden, ...(sinZona ? [sinZona] : [])].map((p) => {
-                  const n = p.jugadores.length;
-                  return (
-                    <tr
-                      key={p.clave}
-                      onClick={() => tocar(p.clave)}
-                      className={clsx(
-                        "cursor-pointer border-t border-[var(--border)] hover:bg-[var(--surface-2)]",
-                        activa === p.clave && "bg-[var(--surface-2)]",
-                      )}
-                    >
-                      <td className="py-1">
-                        <span className="flex items-center gap-1.5">
-                          <span
-                            className="inline-block h-2 w-2 shrink-0 rounded-[2px]"
-                            style={{ background: pintura.relleno(p.clave) }}
-                          />
-                          <Bandera clave={p.clave} />
-                          {nombreDeLaZona(p.clave, "nacionalidad")}
-                        </span>
-                      </td>
-                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {n}
-                      </td>
-                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {compact(p.tsi)}
-                      </td>
-                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {compact(p.sueldo)}
-                      </td>
-                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {!precios.data
-                          ? "?"
-                          : p.sinValor === n
-                            ? "-"
-                            : compact(p.valor)}
-                        {precios.data && p.sinValor > 0 && p.sinValor < n
-                          ? "*"
-                          : ""}
-                      </td>
-                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {n ? decimal(p.htms / n, 2) : "-"}
-                      </td>
-                      <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
-                        {n ? decimal(p.htms28 / n, 2) : "-"}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="text-[var(--muted)]">
+                    <th className="py-1 text-left font-normal">
+                      {tx("Nacionalidad")}
+                    </th>
+                    <th className="py-1 pl-2 text-right font-normal">
+                      {tx("Jugadores")}
+                    </th>
+                    <th className="py-1 pl-2 text-right font-normal">TSI</th>
+                    <th className="py-1 pl-2 text-right font-normal">
+                      {tx("Sueldo")}
+                    </th>
+                    <th className="py-1 pl-2 text-right font-normal">
+                      {tx("Valor")}
+                    </th>
+                    <th className="py-1 pl-2 text-right font-normal">HTMS</th>
+                    <th className="py-1 pl-2 text-right font-normal">HTMS28</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...orden, ...(sinZona ? [sinZona] : [])].map((p) => {
+                    const n = p.jugadores.length;
+                    return (
+                      <tr
+                        key={p.clave}
+                        onClick={() => tocar(p.clave)}
+                        className={clsx(
+                          "cursor-pointer border-t border-[var(--border)] hover:bg-[var(--surface-2)]",
+                          activa === p.clave && "bg-[var(--surface-2)]",
+                        )}
+                      >
+                        <td className="py-1">
+                          <span className="flex items-center gap-1.5">
+                            <span
+                              className="inline-block h-2 w-2 shrink-0 rounded-[2px]"
+                              style={{ background: pintura.relleno(p.clave) }}
+                            />
+                            <Bandera clave={p.clave} />
+                            {nombreDeLaZona(p.clave, "nacionalidad")}
+                          </span>
+                        </td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                          {n}
+                        </td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                          {compact(p.tsi)}
+                        </td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                          {compact(p.sueldo)}
+                        </td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                          {!precios.data
+                            ? "?"
+                            : p.sinValor === n
+                              ? "-"
+                              : compact(p.valor)}
+                          {precios.data && p.sinValor > 0 && p.sinValor < n
+                            ? "*"
+                            : ""}
+                        </td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                          {n ? decimal(p.htms / n, 2) : "-"}
+                        </td>
+                        <td className="whitespace-nowrap py-1 pl-2 text-right tabular-nums">
+                          {n ? decimal(p.htms28 / n, 2) : "-"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
             <p className="text-[11px] text-[var(--muted)]">
               {tx(
                 "TSI, sueldo y valor, sumados por país; HTMS y HTMS28, la media de sus jugadores. * a algún jugador le falta el precio por comparables.",

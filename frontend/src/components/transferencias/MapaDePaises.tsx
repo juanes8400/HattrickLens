@@ -299,67 +299,69 @@ export function MapaDePaises({
               v0: MINIMO_DE_VENTAS,
             })}
           </p>
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="text-[var(--muted)]">
-                <th className="py-1 text-left font-normal">
-                  {campo === "destino" ? tx("País") : tx("Nacionalidad")}
-                </th>
-                <th className="py-1 text-right font-normal">
-                  {campo === "destino" ? tx("Ventas") : tx("Jugadores")}
-                </th>
-                <th className="py-1 text-right font-normal">
-                  {etiquetaDelValor}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {[...tabla, ...(sinZona ? [sinZona] : [])].map((z, i) =>
-                z == null ? (
-                  <tr key={`…${i}`}>
-                    <td
-                      colSpan={3}
-                      className="py-0.5 text-center text-[var(--muted)]"
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="text-[var(--muted)]">
+                  <th className="py-1 text-left font-normal">
+                    {campo === "destino" ? tx("País") : tx("Nacionalidad")}
+                  </th>
+                  <th className="py-1 text-right font-normal">
+                    {campo === "destino" ? tx("Ventas") : tx("Jugadores")}
+                  </th>
+                  <th className="py-1 text-right font-normal">
+                    {etiquetaDelValor}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {[...tabla, ...(sinZona ? [sinZona] : [])].map((z, i) =>
+                  z == null ? (
+                    <tr key={`…${i}`}>
+                      <td
+                        colSpan={3}
+                        className="py-0.5 text-center text-[var(--muted)]"
+                      >
+                        …
+                      </td>
+                    </tr>
+                  ) : (
+                    <tr
+                      key={z.clave}
+                      onClick={() => tocar(z.clave)}
+                      className={clsx(
+                        "cursor-pointer border-t border-[var(--border)] hover:bg-[var(--surface-2)]",
+                        activa === z.clave && "bg-[var(--surface-2)]",
+                      )}
                     >
-                      …
-                    </td>
-                  </tr>
-                ) : (
-                  <tr
-                    key={z.clave}
-                    onClick={() => tocar(z.clave)}
-                    className={clsx(
-                      "cursor-pointer border-t border-[var(--border)] hover:bg-[var(--surface-2)]",
-                      activa === z.clave && "bg-[var(--surface-2)]",
-                    )}
-                  >
-                    <td className="py-1">
-                      <span className="flex items-center gap-1.5">
-                        <span
-                          className="inline-block h-2 w-2 shrink-0 rounded-[2px]"
-                          style={{
-                            background: colorDelValor(
-                              valorDeLaZona(z, modo) ?? 0,
-                              modo,
-                              paleta,
-                            ),
-                          }}
-                        />
-                        <Bandera clave={z.clave} />
-                        {nombreDeLaZona(z.clave, campo)}
-                      </span>
-                    </td>
-                    <td className="py-1 text-right tabular-nums">{z.n}</td>
-                    <td className="py-1 text-right tabular-nums">
-                      {valorDeLaZona(z, modo) == null
-                        ? "?"
-                        : formatoDelValor(valorDeLaZona(z, modo)!, modo)}
-                    </td>
-                  </tr>
-                ),
-              )}
-            </tbody>
-          </table>
+                      <td className="py-1">
+                        <span className="flex items-center gap-1.5">
+                          <span
+                            className="inline-block h-2 w-2 shrink-0 rounded-[2px]"
+                            style={{
+                              background: colorDelValor(
+                                valorDeLaZona(z, modo) ?? 0,
+                                modo,
+                                paleta,
+                              ),
+                            }}
+                          />
+                          <Bandera clave={z.clave} />
+                          {nombreDeLaZona(z.clave, campo)}
+                        </span>
+                      </td>
+                      <td className="py-1 text-right tabular-nums">{z.n}</td>
+                      <td className="py-1 text-right tabular-nums">
+                        {valorDeLaZona(z, modo) == null
+                          ? "?"
+                          : formatoDelValor(valorDeLaZona(z, modo)!, modo)}
+                      </td>
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
         </div>
       </div>
     </Panel>

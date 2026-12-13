@@ -8,7 +8,7 @@ import { compact, decimal, number } from "../../hooks/useFormat";
 import type { ClasesDeJugador, JugadorDeClases } from "../../services/api";
 import { GRUPOS_ECONOMICOS } from "./clasificaciones";
 import type { Grupo } from "./colores";
-import { useAncho } from "./ancho";
+import { useAncho } from "../../hooks/useAncho";
 import { ListaDeGrupos } from "./comun";
 
 /** Se dibuja al ancho real, en píxeles, para que la letra no encoja en un
