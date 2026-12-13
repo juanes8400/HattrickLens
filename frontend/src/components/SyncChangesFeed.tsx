@@ -19,6 +19,7 @@ const CATEGORY_LABELS: Record<string, string> = {
   economia: "Economía",
   economía: "Economía",
   transferencias: "Transferencias",
+  juveniles: "Juveniles",
 };
 
 /** El nombre de una categoría de Cambios, en el idioma de la app. Lo usan
@@ -40,6 +41,9 @@ const CATEGORY_TONE: Record<string, string> = {
   liga: "bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] text-[var(--warning)]",
   economia: "bg-[var(--surface-2)] text-[var(--muted)]",
   economía: "bg-[var(--surface-2)] text-[var(--muted)]",
+  // Un canterano nuevo (8.31.0): buena noticia de la casa, como Entrenamiento.
+  juveniles:
+    "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]",
 };
 
 type NumericDelta = {

@@ -67,8 +67,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1285 | 16564 | economy, precio_comparable | 11 | 44 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3853 | arena | 3 | 12 |
 | `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32260 | alertas | 30 | 112 |
-| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20279 | cambios, dashboard | 18 | 70 |
-| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23806 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
+| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20307 | cambios, dashboard | 18 | 70 |
+| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23834 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
 | `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 19400 | entrenamiento, modelos, modelos | 15 | 42 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
 | `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1637 | 4869 | uso | 1 | 6 |
@@ -1101,7 +1101,7 @@ ello, y correr los tests generales enteros.
 - `app.infrastructure.db.session`
 - `app.infrastructure.security.jwt`
 
-**Tests que cubren esa parte compartida (95):** correrlos al tocarla.
+**Tests que cubren esa parte compartida (96):** correrlos al tocarla.
 
 ## Qué conviene partir
 

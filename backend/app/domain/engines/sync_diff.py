@@ -352,6 +352,30 @@ def diff_player_arrival(
     )
 
 
+def diff_youth_arrival(player_name: str, age_years: int | None = None) -> Change:
+    """Un canterano nuevo en la academia (2026-12-12, pedido del usuario: «si
+    un juvenil llega, eso vale la pena ponerlo en Cambios»).
+
+    La edad va en la frase porque es lo primero que se mira de un juvenil:
+    cuánto tiempo queda para entrenarlo. Las dos frases van enteras, como en
+    el alta de la plantilla, para que el traductor del servidor las case.
+    """
+    frase = (
+        f"{player_name} llegó a la cantera con {age_years} años"
+        if age_years
+        else f"{player_name} llegó a la cantera"
+    )
+    return Change(
+        category="juveniles",
+        subject=player_name,
+        metric="youth_arrival",
+        label="Llegada",
+        kind="event",
+        good=True,
+        summary=frase,
+    )
+
+
 def diff_player_departure(
     player_name: str,
     sale_price: int | None,

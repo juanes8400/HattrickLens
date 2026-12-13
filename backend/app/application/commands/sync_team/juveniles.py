@@ -15,11 +15,13 @@ from app.application.commands.sync_team.comun import (
     FILE_VERSIONS,
     ProgressReporter,
     SyncResult,
+    _as_change_row,
     _full_player_name,
     _nombre_legible,
     _parse_dt,
     _report,
 )
+from app.domain.engines.sync_diff import diff_youth_arrival
 from app.domain.ports.repositories import UnitOfWork
 
 
@@ -43,12 +45,22 @@ class JuvenilesMixin(BaseDeSync):
         pantalla de Juveniles tenía toda la lógica construida (categorías,
         potencial, plazos, ROI) alimentándose de una tabla vacía.
         """
-        from sqlalchemy import select
+        from sqlalchemy import func, select
 
         from app.infrastructure.db import models as m
 
         roster = payload.get("youth_players", [])
         seen_ids: set[int] = set()
+        # Las llegadas se anuncian en Cambios, salvo en la primera lectura de
+        # la academia: ahí todos son «nuevos» para nosotros y ninguno lo es
+        # para el club.
+        ya_habia_cantera = bool(
+            await uow.session.scalar(
+                select(func.count())
+                .select_from(m.YouthPlayer)
+                .where(m.YouthPlayer.team_id == team_id)
+            )
+        )
 
         for row in roster:
             ht_id = row.get("ht_youth_player_id", 0)
@@ -70,6 +82,11 @@ class JuvenilesMixin(BaseDeSync):
                 )
                 uow.session.add(youth)
                 await uow.session.flush()
+                if ya_habia_cantera:
+                    nombre = _full_player_name(row.get("first_name"), row.get("last_name"))
+                    result.changes.append(
+                        _as_change_row(diff_youth_arrival(nombre, row.get("age_years")))
+                    )
             else:
                 youth.first_name = row.get("first_name") or youth.first_name
                 youth.last_name = row.get("last_name") or youth.last_name
