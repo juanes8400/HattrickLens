@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import type { LastMatchReport } from "../services/api";
 import { date, decimal, percent } from "../hooks/useFormat";
 import { tx } from "../i18n/tx";
@@ -34,7 +35,16 @@ function etiquetaDe(tramo: Resultado, parte: LastMatchReport): string {
   return tramo === "home" ? parte.home : parte.away;
 }
 
-export function ParteDelPartido({ parte }: { parte: LastMatchReport }) {
+/** `enlace`: el parte lleva a la pestaña «Último partido» de Partidos, donde
+ *  está entero con la autopsia debajo (2026-12-13, pedido del usuario). Sólo
+ *  desde Cambios: dentro de esa pestaña el enlace llevaría a sí mismo. */
+export function ParteDelPartido({
+  parte,
+  enlace = false,
+}: {
+  parte: LastMatchReport;
+  enlace?: boolean;
+}) {
   const { homeGoals, awayGoals, prediction: dicho } = parte;
   const paso = resultadoDe(homeGoals, awayGoals);
   const propio: Resultado = parte.isHome ? "home" : "away";
@@ -80,6 +90,14 @@ export function ParteDelPartido({ parte }: { parte: LastMatchReport }) {
             <span aria-hidden="true">·</span>
             <span>{date(parte.playedAt)}</span>
           </>
+        )}
+        {enlace && (
+          <Link
+            to="/matches?tab=ultimo"
+            className="ml-auto underline decoration-[var(--border)] underline-offset-2 hover:text-[var(--accent)]"
+          >
+            {tx("Ver en Partidos")}
+          </Link>
         )}
       </div>
 
