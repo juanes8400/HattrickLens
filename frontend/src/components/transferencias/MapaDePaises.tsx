@@ -85,6 +85,10 @@ function Detalle({
   modo: ModoDelMapa;
   moneda: string;
 }) {
+  // «y N más» abre la lista entera (2026-12-14, pedido del usuario: no
+  // encontraba a Ireneo Rodríguez, el 35.º de 45 ventas a Italia, porque sólo
+  // se veían las 8 mejores y el resto no había forma de verlo).
+  const [todos, setTodos] = useState(false);
   if (!zona)
     return (
       <p className="rounded-md border border-dashed border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)]">
@@ -123,29 +127,38 @@ function Detalle({
         )}
       </div>
       <ul className="mt-1.5 grid gap-x-4 gap-y-0.5 text-xs sm:grid-cols-2">
-        {zona.jugadores.slice(0, VISIBLES).map((j, i) => (
-          <li
-            key={`${j.id}-${i}`}
-            className="flex min-w-0 justify-between gap-2"
-          >
-            <span className="truncate">
-              <PlayerLink htPlayerId={j.id} name={j.nombre} />
-            </span>
-            <span
-              className="shrink-0 tabular-nums"
-              style={{
-                color: j.saldo >= 0 ? "var(--positive)" : "var(--danger)",
-              }}
+        {(todos ? zona.jugadores : zona.jugadores.slice(0, VISIBLES)).map(
+          (j, i) => (
+            <li
+              key={`${j.id}-${i}`}
+              className="flex min-w-0 justify-between gap-2"
             >
-              {formatoDelValor(j.saldo, "absoluto")}
-            </span>
-          </li>
-        ))}
+              <span className="truncate">
+                <PlayerLink htPlayerId={j.id} name={j.nombre} />
+              </span>
+              <span
+                className="shrink-0 tabular-nums"
+                style={{
+                  color: j.saldo >= 0 ? "var(--positive)" : "var(--danger)",
+                }}
+              >
+                {formatoDelValor(j.saldo, "absoluto")}
+              </span>
+            </li>
+          ),
+        )}
       </ul>
       {zona.jugadores.length > VISIBLES && (
-        <p className="mt-1 text-xs text-[var(--muted)]">
-          {tx("y {{v0}} más", { v0: zona.jugadores.length - VISIBLES })}
-        </p>
+        <button
+          type="button"
+          aria-expanded={todos}
+          onClick={() => setTodos((antes) => !antes)}
+          className="mt-1 text-xs text-[var(--muted)] underline decoration-[var(--border)] underline-offset-2 hover:text-[var(--accent)]"
+        >
+          {todos
+            ? tx("Ver menos")
+            : tx("y {{v0}} más", { v0: zona.jugadores.length - VISIBLES })}
+        </button>
       )}
       {modo === "roi" && (
         <p className="mt-1 text-[11px] text-[var(--muted)]">
@@ -288,6 +301,7 @@ export function MapaDePaises({
         )}
         <Leyenda modo={modo} paleta={paleta} />
         <Detalle
+          key={activa ?? ""}
           zona={activa ? (datos.get(activa) ?? null) : null}
           campo={campo}
           modo={modo}
