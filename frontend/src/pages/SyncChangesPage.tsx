@@ -644,7 +644,7 @@ export function SyncChangesPage() {
           Si todavía no ha llegado, aquí no se pinta nada: un hueco de carga
           empujando la página entera hacia abajo en cada visita molesta más
           que esperar medio segundo. */}
-      {parte.data != null && <ParteDelPartido parte={parte.data} />}
+      {parte.data != null && <ParteDelPartido parte={parte.data} enlace />}
 
       {/* Un informe se lee una vez. Si el último sync no movió nada, aquí no
           hay nada: no se reenseña lo de antes. El archivo sigue accesible

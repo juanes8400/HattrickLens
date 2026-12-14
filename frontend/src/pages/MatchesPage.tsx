@@ -1,6 +1,6 @@
 import { EnlaceATransparencia } from "../components/EnlaceATransparencia";
-import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
 import { Chart } from "../charts/Chart";
 import {
   facingBarsOption,
@@ -68,6 +68,17 @@ export function MatchesPage() {
     "partidos.vista",
     "historial",
   );
+  // `?tab=ultimo` abre en «Último partido»: es a donde lleva el parte de
+  // Cambios (2026-12-13). Se guarda como la pestaña elegida y se quita de la
+  // dirección, para que luego «Historial» se pueda pulsar sin que la URL la
+  // vuelva a imponer. Antes de pintar, para no enseñar un instante la otra.
+  const [parametros, setParametros] = useSearchParams();
+  const pedida = parametros.get("tab");
+  useLayoutEffect(() => {
+    if (pedida !== "ultimo") return;
+    setVista("ultimo");
+    setParametros({}, { replace: true });
+  }, [pedida, setVista, setParametros]);
   return (
     <div className="space-y-4">
       <header>
