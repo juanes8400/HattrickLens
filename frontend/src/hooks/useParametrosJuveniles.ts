@@ -1,4 +1,4 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { api, type ParametrosJuveniles } from "../services/api";
 import { useConsulta } from "./useConsulta";
 import { recordado } from "./usePersistido";
@@ -22,12 +22,18 @@ export const ORIGINALES: ParametrosJuveniles = {
   trainableWeight: null,
 };
 
-const CLAVE = ["parametros-juveniles", TEAM_ID];
+export const CLAVE = ["parametros-juveniles", TEAM_ID];
 /** Cuánto hay que dejar quieto un mando para que se guarde. */
 const ESPERA_MS = 500;
+export interface EnPantalla {
+  valores: ParametrosJuveniles;
+  /** El último intento de llevarlos a la cuenta falló. */
+  noSeGuardo: boolean;
+}
+
 /** Lo que se movió y el servidor todavía no ha confirmado. Va en el módulo y
  *  no en el componente: cambiar de pestaña no debe perderlo. */
-let pendiente: ParametrosJuveniles | null = null;
+let pendiente: EnPantalla | null = null;
 let reloj: ReturnType<typeof setTimeout> | undefined;
 
 /** Lo mismo, dicho como lo pregunta el servidor. «A mano» sin haber escrito
@@ -92,45 +98,68 @@ function olvidarLosDelNavegador() {
   }
 }
 
-async function leer(): Promise<ParametrosJuveniles> {
+/** Los guardados, en fila: cada uno lleva el objeto entero, y si dos viajaran
+ *  a la vez el viejo podría llegar el último y quedarse en la cuenta. */
+let cola: Promise<unknown> = Promise.resolve();
+async function guardar(valores: ParametrosJuveniles) {
+  const turno = cola.then(() => api.saveAcademyParams(valores));
+  cola = turno.catch(() => undefined);
+  await turno;
+  olvidarLosDelNavegador();
+}
+
+export async function leer(): Promise<EnPantalla> {
   // Una lectura que se cruza con un cambio sin confirmar traería lo de antes.
   if (pendiente) return pendiente;
   const r = await api.academyParams();
   if (pendiente) return pendiente;
-  if (r.params) return r.params;
+  if (r.params) return { valores: r.params, noSeGuardo: false };
   const deAntes = heredados(r.slotCounts, r.suggestedTrainableWeight);
-  if (!deAntes) return ORIGINALES;
+  if (!deAntes) return { valores: ORIGINALES, noSeGuardo: false };
   try {
-    await api.saveAcademyParams(deAntes);
-    olvidarLosDelNavegador();
+    await guardar(deAntes);
+    return { valores: deAntes, noSeGuardo: false };
   } catch {
-    // Siguen en el navegador: se vuelve a intentar en la próxima visita.
+    // Siguen en el navegador y se reintenta en la próxima lectura, pero se
+    // dice: los demás dispositivos no los tienen.
+    return { valores: deAntes, noSeGuardo: true };
   }
-  return deAntes;
+}
+
+/** El mando se mueve al instante; a la cuenta va cuando se queda quieto. */
+export function mover(
+  cliente: QueryClient,
+  parte: Partial<ParametrosJuveniles>,
+) {
+  const ahora = cliente.getQueryData<EnPantalla>(CLAVE);
+  const nuevo: EnPantalla = {
+    valores: { ...(ahora?.valores ?? ORIGINALES), ...parte },
+    noSeGuardo: ahora?.noSeGuardo ?? false,
+  };
+  pendiente = nuevo;
+  void cliente.cancelQueries({ queryKey: CLAVE });
+  cliente.setQueryData(CLAVE, nuevo);
+  clearTimeout(reloj);
+  reloj = setTimeout(() => {
+    const termina = (noSeGuardo: boolean) => {
+      // Si entre tanto se movió otra cosa, manda el guardado que viene.
+      if (pendiente !== nuevo) return;
+      const queda = { ...nuevo, noSeGuardo };
+      pendiente = noSeGuardo ? queda : null;
+      cliente.setQueryData(CLAVE, queda);
+    };
+    guardar(nuevo.valores).then(
+      () => termina(false),
+      () => termina(true),
+    );
+  }, ESPERA_MS);
 }
 
 export function useParametrosJuveniles() {
   const cliente = useQueryClient();
   const consulta = useConsulta({ queryKey: CLAVE, queryFn: leer });
-  const guardado = useMutation({
-    mutationFn: api.saveAcademyParams,
-    onSuccess: (_r, enviado) => {
-      if (pendiente === enviado) pendiente = null;
-      olvidarLosDelNavegador();
-    },
-  });
-
-  /** El mando se mueve al instante; a la cuenta va cuando se queda quieto. */
-  const cambiar = (parte: Partial<ParametrosJuveniles>) => {
-    const ahora =
-      cliente.getQueryData<ParametrosJuveniles>(CLAVE) ?? ORIGINALES;
-    const nuevo = { ...ahora, ...parte };
-    pendiente = nuevo;
-    void cliente.cancelQueries({ queryKey: CLAVE });
-    cliente.setQueryData(CLAVE, nuevo);
-    clearTimeout(reloj);
-    reloj = setTimeout(() => guardado.mutate(nuevo), ESPERA_MS);
+  return {
+    consulta,
+    cambiar: (parte: Partial<ParametrosJuveniles>) => mover(cliente, parte),
   };
-
-  return { consulta, cambiar, noSeGuardo: guardado.isError };
 }

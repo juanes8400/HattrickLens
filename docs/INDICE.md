@@ -58,7 +58,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1904 | 15894 | entrenamiento, jugadores, club | 11 | 48 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4152 | 25566 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 65 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 137 | 1300 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4132 | 17235 | academy | 13 | 35 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4136 | 17268 | academy | 13 | 35 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 756 | 9357 | matches, partidos | 5 | 26 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1769 | 19674 | league | 13 | 79 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1236 | 17076 | cup | 16 | 87 |
@@ -709,7 +709,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/academy`
 
-- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4132 líneas)
+- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4136 líneas)
 - **Componentes y hooks suyos (23):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
@@ -734,9 +734,9 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/utils/chiCuadrado.ts](../frontend/src/utils/chiCuadrado.ts)
   - [frontend/src/utils/countryCodes.ts](../frontend/src/utils/countryCodes.ts)
   - [frontend/src/utils/skillLevels.ts](../frontend/src/utils/skillLevels.ts)
-- **Pide a `api.`:** `academy`, `academyComparativa`, `academyScouts`, `academyScoutsLedger`, `academySkillScores`, `academyTrainingPlan`, `saveAcademyParams`
+- **Pide a `api.`:** `academy`, `academyComparativa`, `academyScouts`, `academyScoutsLedger`, `academySkillScores`, `academyTrainingPlan`
 - **Donde se escriben esas llamadas:** [frontend/src/services/api/juveniles.ts](../frontend/src/services/api/juveniles.ts)
-- **Rutas HTTP:** `/academy/params`, `/teams/:x/academy`, `/teams/:x/academy/comparativa`, `/teams/:x/academy/scouts`, `/teams/:x/academy/scouts-ledger`, `/teams/:x/academy/skill-scores`, `/teams/:x/academy/training-plan`
+- **Rutas HTTP:** `/teams/:x/academy`, `/teams/:x/academy/comparativa`, `/teams/:x/academy/scouts`, `/teams/:x/academy/scouts-ledger`, `/teams/:x/academy/skill-scores`, `/teams/:x/academy/training-plan`
 - **Endpoints:** [backend/app/api/v1/endpoints/academy.py](../backend/app/api/v1/endpoints/academy.py)
 - **Aplicación:** `app.application.queries.academy`, `app.application.queries.ojeadores`, `app.application.queries.player_balance` (24 rutas), `app.application.queries.team_overview` (5 rutas), `app.application.queries.weekly` (27 rutas)
 - **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.academy_engine`, `app.domain.engines.asignacion_optima` (18 rutas), `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.player_balance` (11 rutas), `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.salary_model` (11 rutas), `app.domain.engines.youth_skill_score`, `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.formations` (18 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.ht_time` (14 rutas)

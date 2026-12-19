@@ -673,9 +673,13 @@ function ConParametros({
 }: {
   children: (mandos: Mandos) => ReactNode;
 }) {
-  const { consulta, cambiar, noSeGuardo } = useParametrosJuveniles();
+  const { consulta, cambiar } = useParametrosJuveniles();
   if (consulta.data)
-    return children({ parametros: consulta.data, cambiar, noSeGuardo });
+    return children({
+      parametros: consulta.data.valores,
+      cambiar,
+      noSeGuardo: consulta.data.noSeGuardo,
+    });
   return consulta.isError ? <ErrorState error={consulta.error} /> : <Loading />;
 }
 
