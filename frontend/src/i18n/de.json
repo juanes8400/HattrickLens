@@ -1144,7 +1144,9 @@
     "variosNivelesFrase": "Die Stufe von {{n}} Fähigkeiten wurde aufgedeckt.",
     "nivelRevelado": "Stufe aufgedeckt: {{v}}",
     "llegoAlMaximo": "hat das Maximum erreicht ({{v}})",
-    "llegoAlMaximoSinNivel": "hat das Maximum erreicht"
+    "llegoAlMaximoSinNivel": "hat das Maximum erreicht",
+    "parametrosEnLaCuenta": "Werden in deinem Konto gespeichert und gelten auch für „Aufstellung des nächsten Spiels“.",
+    "parametrosNoGuardados": "Sie konnten nicht in deinem Konto gespeichert werden. Bewege einen Parameter, um es erneut zu versuchen."
   },
   "apoyo": {
     "boton": "Lad mich auf einen Kaffee ein",

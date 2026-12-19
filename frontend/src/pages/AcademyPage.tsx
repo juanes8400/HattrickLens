@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import i18n from "../i18n";
@@ -30,10 +30,16 @@ import { date, dateTime, decimal, money, number } from "../hooks/useFormat";
 import { chiCuadrado } from "../utils/chiCuadrado";
 import { useAsentado } from "../hooks/useAsentado";
 import { usePersistido } from "../hooks/usePersistido";
+import {
+  ORIGINALES,
+  paraPuntuar,
+  useParametrosJuveniles,
+} from "../hooks/useParametrosJuveniles";
 import type {
   Academy,
   AcademySkillScores,
   LineaDeEntrenamiento,
+  ParametrosJuveniles,
   ScoutsLedger,
   TrainingSlot,
   VeredictoDeMetodo,
@@ -339,14 +345,26 @@ export function AcademyPage() {
         ) : view === "ultimo" ? (
           <UltimoEntrenamientoJuvenil />
         ) : view === "train" ? (
-          <>
-            <WhatToTrain data={data} irALaFormacion={llevarALaFormacion} />
-            {/* La cola vive aquí desde la 8.30.2 (2026-12-12, pedido del
-                usuario): antes iba debajo de la formación. */}
-            <WhoToTrain data={data} />
-          </>
+          <ConParametros>
+            {(mandos) => (
+              <>
+                <WhatToTrain
+                  data={data}
+                  irALaFormacion={llevarALaFormacion}
+                  mandos={mandos}
+                />
+                {/* La cola vive aquí desde la 8.30.2 (2026-12-12, pedido del
+                    usuario): antes iba debajo de la formación. */}
+                <WhoToTrain parametros={mandos.parametros} />
+              </>
+            )}
+          </ConParametros>
         ) : view === "who" ? (
-          <QuienEntrena data={data} />
+          <ConParametros>
+            {({ parametros }) => (
+              <QuienEntrena data={data} parametros={parametros} />
+            )}
+          </ConParametros>
         ) : view === "scouts" ? (
           <Ojeadores />
         ) : (data.allGraduates ?? []).length > 0 ? (
@@ -638,50 +656,45 @@ function explicaElMovimiento(r: {
   );
 }
 
+interface Mandos {
+  parametros: ParametrosJuveniles;
+  cambiar: (parte: Partial<ParametrosJuveniles>) => void;
+  noSeGuardo: boolean;
+}
+
+/** Espera a los Parámetros de la cuenta y se los da a lo de dentro.
+ *
+ *  Las dos pestañas que puntúan --«Selección de entrenamiento» y «Formación
+ *  siguiente partido»-- pasan por aquí, así que leen la misma definición
+ *  (2026-12-19, pedido del usuario). No se pinta nada antes de tenerla: con
+ *  los originales puestos un instante se vería una sugerencia que no es. */
+function ConParametros({
+  children,
+}: {
+  children: (mandos: Mandos) => ReactNode;
+}) {
+  const { consulta, cambiar, noSeGuardo } = useParametrosJuveniles();
+  if (consulta.data)
+    return children({ parametros: consulta.data, cambiar, noSeGuardo });
+  return consulta.isError ? <ErrorState error={consulta.error} /> : <Loading />;
+}
+
 function WhatToTrain({
   data,
   irALaFormacion,
+  mandos,
 }: {
   data: Academy;
   irALaFormacion: (main: string, secondary: string) => void;
+  mandos: Mandos;
 }) {
-  const [soonMaxDays, setSoonMaxDays] = usePersistido(
-    "juveniles.soonMaxDays",
-    DEFAULT_SOON_MAX_DAYS,
-  );
-  const [weightBase, setWeightBase] = usePersistido(
-    "juveniles.weightBase",
-    DEFAULT_WEIGHT_BASE,
-  );
-  const [trainableMethod, setTrainableMethod] = usePersistido(
-    "juveniles.trainableMethod",
-    "edit",
-  );
-  // Arranca en las plazas que de verdad entrena cada cosa, no en ceros: son
-  // números que la aplicación ya sabe, y hacérselos teclear era pedirle al
-  // usuario que copiara una tabla nuestra a mano.
-  const [trainable, setTrainable] = usePersistido<Record<string, number>>(
-    "juveniles.trainable",
-    {},
-  );
-  const [sembrado, setSembrado] = useState(false);
-  // El peso del bonus es INDEPENDIENTE de la escalera (pedido del usuario,
-  // 2026-09-01: «cuando muevo la barra de Separación entre peldaños se mueve
-  // automáticamente Peso del bonus personalizado, eso es incorrecto»).
-  //
-  // Antes `null` significaba «que lo sugiera la escalera», y como la
-  // sugerencia se recalcula con la base, arrastrar un mando movía el otro
-  // delante de tus ojos. La escalera describe a la cantera; este peso
-  // describe cuánto quieres que cuente TU criterio. No tienen por qué
-  // moverse juntos.
-  //
-  // `null` sigue existiendo pero sólo hasta la primera respuesta: se siembra
-  // con la sugerencia y a partir de ahí es un número tuyo que no se mueve
-  // solo. El enlace «volver al sugerido» sigue ahí para pedirla a propósito.
-  const [bonusWeight, setBonusWeight] = usePersistido<number | null>(
-    "juveniles.bonusWeight",
-    null,
-  );
+  const { parametros, cambiar, noSeGuardo } = mandos;
+  const {
+    soonMaxDays,
+    weightBase,
+    trainableMethod,
+    trainableWeight: bonusWeight,
+  } = parametros;
   // Contra qué se compara el puntaje. La misma clave la lee la tabla de la
   // plantilla, que es otra pestaña y por tanto se remonta al abrirla: así las
   // dos hablan de la misma ventana sin tener que subir el estado a la página
@@ -695,27 +708,11 @@ function WhatToTrain({
   // pares. Arrastrar una barra disparaba una peticion por pixel --ocho en dos
   // segundos, cada una rehaciendo la tabla entera--, y con la respuesta lenta
   // eso se siente como un mando que no responde (QA del 2026-09-19).
-  const soonAsentado = useAsentado(soonMaxDays);
-  const baseAsentada = useAsentado(weightBase);
-  const trainableAsentado = useAsentado(trainable);
-  const bonusAsentado = useAsentado(bonusWeight);
-  const tuned = useAcademySkillScores({
-    soonMaxDays: soonAsentado,
-    weightBase: baseAsentada,
-    trainableMethod,
-    trainable: trainableAsentado,
-    trainableWeight: bonusAsentado,
-  });
+  const preguntados = paraPuntuar(useAsentado(parametros));
+  const tuned = useAcademySkillScores(preguntados);
   // Los MISMOS parámetros: un puntaje de antes calculado con otra opinión no
   // se puede restar del de ahora.
-  const movimiento = useAcademyComparativa({
-    ventana,
-    soonMaxDays: soonAsentado,
-    weightBase: baseAsentada,
-    trainableMethod,
-    trainable: trainableAsentado,
-    trainableWeight: bonusAsentado,
-  });
+  const movimiento = useAcademyComparativa({ ventana, ...preguntados });
   const deltas = new Map(
     (movimiento.data?.scores ?? []).map((x) => [x.skill, x.delta]),
   );
@@ -744,34 +741,10 @@ function WhatToTrain({
   const rows = tuned.data?.skillScores ?? data.skillScores ?? [];
   const sugerencia = tuned.data?.suggestion ?? null;
   const plazas = plazasPorHabilidad(rows, tuned.data?.slotCounts);
-  // Sembrar es para la PRIMERA vez. Si ya hay algo guardado, es lo que el
-  // usuario tecleó y no se pisa.
-  //
-  // Se ajusta durante el renderizado en vez de en un efecto: es el patrón que
-  // React documenta para "corregir el estado cuando cambian los datos", y un
-  // efecto aquí provocaba un renderizado en cascada --pintar, medir, volver a
-  // pintar-- que además es lo que avisaba el linter.
-  if (!sembrado && Object.keys(plazas).length > 0) {
-    setSembrado(true);
-    if (Object.keys(trainable).length === 0) setTrainable(plazas);
-  }
-  // `null` significa «adopta la sugerencia», y en cuanto se sabe cuál es, se
-  // convierte en un número propio que la escalera ya no empuja.
-  //
-  // Se siembra desde `suggestedWeight` y NO desde `trainableWeight`: al pulsar
-  // «usar el sugerido» el estado pasa a `null` y esto corre en el mismo
-  // renderizado, cuando `trainableWeight` todavía trae el valor ANTERIOR. Con
-  // él, el enlace se quedaba inerte --sembraba de vuelta lo mismo que acababas
-  // de descartar-- (visto al probarlo, 2026-09-01).
-  if (bonusWeight === null && suggestedWeight != null) {
-    setBonusWeight(suggestedWeight);
-  }
+  const trainable = parametros.trainable ?? plazas;
   const top = rows[0];
   if (!top) return null;
   const max = Math.max(...rows.map((r) => r.score), 1e-9);
-  // «Está en los valores originales» ya no puede mirar si el peso del bonus
-  // es `null`: desde que se siembra nunca vuelve a serlo. Lo que importa es
-  // si COINCIDE con el que sugiere la escalera.
   const bonusEsElSugerido =
     bonusWeight === null ||
     suggestedWeight == null ||
@@ -780,8 +753,8 @@ function WhatToTrain({
     // aunque el mando estuviera en el punto mas cercano que puede marcar.
     Math.abs(bonusWeight - suggestedWeight) < 5e-4;
   const isDefault =
-    soonMaxDays === DEFAULT_SOON_MAX_DAYS &&
-    weightBase === DEFAULT_WEIGHT_BASE &&
+    soonMaxDays === ORIGINALES.soonMaxDays &&
+    weightBase === ORIGINALES.weightBase &&
     trainableMethod === "edit" &&
     bonusEsElSugerido &&
     plazasIguales(trainable, plazas);
@@ -965,10 +938,16 @@ function WhatToTrain({
                       max={16}
                       value={trainable[r.skill] ?? 0}
                       onChange={(e) =>
-                        setTrainable((t) => ({
-                          ...t,
-                          [r.skill]: Number(e.target.value) || 0,
-                        }))
+                        cambiar({
+                          trainable: {
+                            ...trainable,
+                            // Los topes del servidor: pasarse no guardaría nada.
+                            [r.skill]: Math.min(
+                              16,
+                              Math.max(0, Number(e.target.value) || 0),
+                            ),
+                          },
+                        })
                       }
                       className="w-12 rounded border border-[var(--border)] bg-[var(--surface)] px-1 py-0.5 text-right tabular-nums"
                     />
@@ -1049,10 +1028,7 @@ function WhatToTrain({
           {!isDefault && (
             <button
               onClick={() => {
-                setBonusWeight(null);
-                setSoonMaxDays(DEFAULT_SOON_MAX_DAYS);
-                setWeightBase(DEFAULT_WEIGHT_BASE);
-                setTrainable(plazas ?? {});
+                cambiar({ ...ORIGINALES, trainableMethod });
               }}
               className="text-xs text-[var(--accent)] hover:underline"
             >
@@ -1069,7 +1045,7 @@ function WhatToTrain({
           </div>
           <select
             value={trainableMethod}
-            onChange={(e) => setTrainableMethod(e.target.value)}
+            onChange={(e) => cambiar({ trainableMethod: e.target.value })}
             className="mt-1 w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-2 py-1.5 text-sm text-[var(--text)] md:w-auto"
           >
             {TRAINABLE_METHODS.map(([key, label, hint]) => (
@@ -1099,7 +1075,7 @@ function WhatToTrain({
               max={112}
               step={1}
               value={soonMaxDays}
-              onChange={(e) => setSoonMaxDays(Number(e.target.value))}
+              onChange={(e) => cambiar({ soonMaxDays: Number(e.target.value) })}
               className="mt-1 w-full accent-[var(--youth-known)]"
             />
           </label>
@@ -1116,7 +1092,17 @@ function WhatToTrain({
               max={4}
               step={0.5}
               value={weightBase}
-              onChange={(e) => setWeightBase(Number(e.target.value))}
+              onChange={(e) =>
+                cambiar({
+                  weightBase: Number(e.target.value),
+                  // El peso del bonus es INDEPENDIENTE de la escalera (pedido
+                  // del usuario, 2026-09-01: «cuando muevo la barra de
+                  // Separación entre peldaños se mueve automáticamente Peso
+                  // del bonus personalizado, eso es incorrecto»). Si seguía a
+                  // la sugerencia, se queda en el número que marcaba.
+                  trainableWeight: bonusWeight ?? suggestedWeight ?? null,
+                })
+              }
               className="mt-1 w-full accent-[var(--youth-known)]"
             />
           </label>
@@ -1142,7 +1128,9 @@ function WhatToTrain({
               step={0.001}
               value={pesoDelBonus}
               disabled={sinBonus}
-              onChange={(e) => setBonusWeight(Number(e.target.value))}
+              onChange={(e) =>
+                cambiar({ trainableWeight: Number(e.target.value) })
+              }
               className="mt-1 w-full accent-[var(--youth-known)]"
             />
             {/* La escalera SUGIERE un peso, pero no lo mueve: este mando es
@@ -1159,7 +1147,7 @@ function WhatToTrain({
               ) : (
                 <button
                   type="button"
-                  onClick={() => setBonusWeight(null)}
+                  onClick={() => cambiar({ trainableWeight: null })}
                   className="underline"
                 >
                   {t("juveniles.usarSugerido", "usar el sugerido ({{v}})", {
@@ -1170,6 +1158,20 @@ function WhatToTrain({
             </div>
           </label>
         </div>
+        <p className="mt-4 text-[11px] text-[var(--muted)]">
+          {t(
+            "juveniles.parametrosEnLaCuenta",
+            "Se guardan en tu cuenta y valen también para «Formación siguiente partido».",
+          )}
+        </p>
+        {noSeGuardo && (
+          <p role="alert" className="mt-1 text-[11px] text-[var(--danger)]">
+            {t(
+              "juveniles.parametrosNoGuardados",
+              "No se pudieron guardar en tu cuenta. Mueve cualquier parámetro para volver a intentarlo.",
+            )}
+          </p>
+        )}
       </div>
     </Panel>
   );
@@ -1182,11 +1184,6 @@ function WhatToTrain({
  * buenos: un canterano sin revelar es la única forma de descubrir si vale, y
  * los minutos son lo que lo revela. Por eso van al final pero van.
  */
-//: Los mismos valores por defecto que trae «Qué entrenar». El reparto no tiene
-//: mandos propios: mover el corte del plazo ahí y aquí por separado daría dos
-//: colas distintas para la misma cantera.
-const SOON_MAX_DAYS_POR_DEFECTO = 38;
-const WEIGHT_BASE_POR_DEFECTO = 3;
 
 /** El nivel de una habilidad, como en Hattrick.
  *
@@ -1306,8 +1303,11 @@ const PELDAÑOS: Record<number, string> = {
   9: "débil o menos",
 };
 
-function WhoToTrain({ data }: { data: Academy }) {
-  const rows = data.skillScores ?? [];
+function WhoToTrain({ parametros }: { parametros: ParametrosJuveniles }) {
+  // Con los mismos parámetros que el ranking de arriba: el corte del plazo
+  // decide el orden de la cola, y de ella sale la formación.
+  const tuned = useAcademySkillScores(paraPuntuar(useAsentado(parametros)));
+  const rows = tuned.data?.skillScores ?? [];
   const [skill, setSkill] = useState<string | null>(null);
   const chosen = rows.find((r) => r.skill === skill) ?? rows[0];
   if (!chosen) return null;
@@ -1439,20 +1439,21 @@ function WhoToTrain({ data }: { data: Academy }) {
  * La cola de cada habilidad, de la que sale ese reparto, se ve en
  * «Selección de entrenamiento» desde la 8.30.2 (pedido del usuario).
  */
-function QuienEntrena({ data }: { data: Academy }) {
-  const tuned = useAcademySkillScores({
-    soonMaxDays: SOON_MAX_DAYS_POR_DEFECTO,
-    weightBase: WEIGHT_BASE_POR_DEFECTO,
-    trainableMethod: "slots",
-    trainable: {},
-  });
+function QuienEntrena({
+  data,
+  parametros,
+}: {
+  data: Academy;
+  parametros: ParametrosJuveniles;
+}) {
+  const tuned = useAcademySkillScores(paraPuntuar(parametros));
   return (
     <div className="space-y-4">
       <TrainingPlan
         data={data}
         tuned={tuned.data}
-        soonMaxDays={SOON_MAX_DAYS_POR_DEFECTO}
-        weightBase={WEIGHT_BASE_POR_DEFECTO}
+        soonMaxDays={parametros.soonMaxDays}
+        weightBase={parametros.weightBase}
       />
     </div>
   );

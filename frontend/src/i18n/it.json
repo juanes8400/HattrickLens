@@ -1144,7 +1144,9 @@
     "variosNivelesFrase": "È stato rivelato il livello di {{n}} abilità.",
     "nivelRevelado": "livello rivelato: {{v}}",
     "llegoAlMaximo": "ha raggiunto il massimo ({{v}})",
-    "llegoAlMaximoSinNivel": "ha raggiunto il massimo"
+    "llegoAlMaximoSinNivel": "ha raggiunto il massimo",
+    "parametrosEnLaCuenta": "Si salvano nel tuo account e valgono anche per «Formazione della prossima partita».",
+    "parametrosNoGuardados": "Non è stato possibile salvarli nel tuo account. Sposta un parametro per riprovare."
   },
   "apoyo": {
     "boton": "Offrimi un caffè",

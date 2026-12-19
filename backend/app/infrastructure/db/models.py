@@ -79,6 +79,9 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column(String(128))
     plan: Mapped[str] = mapped_column(String(16), default="free")
     created_at: Mapped[datetime | None] = mapped_column(UtcDateTime())
+    #: Los Parámetros de Juveniles, en JSON; ver `YouthParams` en
+    #: `endpoints/academy`. `None` = nunca los ha tocado. Migración 0125.
+    youth_params: Mapped[str | None] = mapped_column(Text)
 
 
 class CHPPToken(Base):

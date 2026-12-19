@@ -397,7 +397,30 @@ export interface AcademyScouts {
   }[];
 }
 
+/** Los Parámetros de «Selección de entrenamiento». Son de la cuenta, no del
+ *  equipo ni del navegador. */
+export interface ParametrosJuveniles {
+  soonMaxDays: number;
+  weightBase: number;
+  trainableMethod: string;
+  /** `null` = las plazas que entrena cada cosa. */
+  trainable: Record<string, number> | null;
+  /** `null` = el que sugiere la escalera. */
+  trainableWeight: number | null;
+}
+
 export const apiJuveniles = {
+  academyParams: () =>
+    request<{
+      params: ParametrosJuveniles | null;
+      slotCounts: Record<string, number>;
+      suggestedTrainableWeight: number;
+    }>("/academy/params"),
+  saveAcademyParams: (params: ParametrosJuveniles) =>
+    request<ParametrosJuveniles>("/academy/params", {
+      method: "PUT",
+      body: JSON.stringify(params),
+    }),
   academy: (teamId: number) => request<Academy>(`/teams/${teamId}/academy`),
   academyScouts: (teamId: number) =>
     request<AcademyScouts>(`/teams/${teamId}/academy/scouts`),
