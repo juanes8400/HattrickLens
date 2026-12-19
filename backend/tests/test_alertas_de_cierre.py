@@ -187,10 +187,30 @@ def test_b4_precio_que_sube_un_15() -> None:
 
 def test_b5_comision_a_la_vista_hasta_que_cierra() -> None:
     ahora = datetime(2026, 11, 18, 12)
-    abierta = ap.Reventa(482265359, "Domenico Moffa", ahora + timedelta(days=3), 0.025)
+    abierta = ap.Reventa(482265359, "Domenico Moffa", ahora + timedelta(days=3), 7)
     cerrada = ap.Reventa(2, "J2", ahora - timedelta(hours=1), None)
     out = ap.comision_a_la_vista([abierta, cerrada], ahora)
     assert len(out) == 1 and "2.5%" in out[0].detail
+
+
+def test_b5_un_canterano_cobra_ademas_los_derechos_de_formacion() -> None:
+    """Caso real de Julián Álvarez (2026-12-19): canterano sin un solo partido
+    con el primer equipo. La alerta decía «te toca el 0.0%» y es un 2%."""
+    ahora = datetime(2026, 12, 19, 12)
+
+    def detalle(partidos: int | None, formado: bool) -> str:
+        r = ap.Reventa(1, "J1", ahora + timedelta(days=1), partidos, formado)
+        return ap.comision_a_la_vista([r], ahora)[0].detail
+
+    assert "te toca el 2.0% por derechos de formación." in detalle(0, True)
+    assert "te toca al menos el 2.0% por derechos" in detalle(None, True)
+    assert (
+        "te toca el 2.25%: 2.0% por derechos de formación y 0.25% como club anterior."
+        in detalle(1, True)
+    )
+    # Sin cantera de por medio, lo de siempre.
+    assert "te toca el 0.25% como club anterior." in detalle(1, False)
+    assert "te toca comisión como club anterior." in detalle(None, False)
 
 
 def test_b9_titular_tres_niveles_por_debajo_de_la_media() -> None:

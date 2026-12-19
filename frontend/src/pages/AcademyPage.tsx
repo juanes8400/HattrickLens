@@ -591,6 +591,8 @@ function ConMovimiento({
 function explicaElMovimiento(r: {
   skillsUp: number;
   ceilingsRevealed: number;
+  levelsRevealed: number;
+  maxReached: number;
   arrivals: number;
 }): string {
   const partes: string[] = [];
@@ -604,6 +606,18 @@ function explicaElMovimiento(r: {
     partes.push(
       t("juveniles.revelo", "el ojeador reveló {{n}} techo(s)", {
         n: r.ceilingsRevealed,
+      }),
+    );
+  if (r.levelsRevealed)
+    partes.push(
+      t("juveniles.nivelesRevelados", "se reveló el nivel de {{n}}", {
+        n: r.levelsRevealed,
+      }),
+    );
+  if (r.maxReached)
+    partes.push(
+      t("juveniles.topesAlcanzados", "{{n}} llegaron a su máximo", {
+        n: r.maxReached,
       }),
     );
   if (r.arrivals)
@@ -3450,10 +3464,16 @@ function UltimoEntrenamientoJuvenil() {
     return (
       <Panel title={titulo}>
         <Empty>
-          {t(
-            "juveniles.sinCitaJuvenil",
-            "Todavía no se sabe cuándo entrenó la cantera: sincroniza y sale la fecha de su partido de entrenamiento.",
-          )}
+          {datos?.windowStart
+            ? t(
+                "juveniles.sinFotoAnterior",
+                "La cantera entrenó el {{fecha}}, antes de tu primera sincronización: no hay con qué comparar. El próximo entrenamiento ya saldrá aquí.",
+                { fecha: dateTime(datos.windowStart) },
+              )
+            : t(
+                "juveniles.sinCitaJuvenil",
+                "Todavía no se sabe cuándo entrenó la cantera: sincroniza y sale la fecha de su partido de entrenamiento.",
+              )}
         </Empty>
       </Panel>
     );
@@ -3469,6 +3489,10 @@ function UltimoEntrenamientoJuvenil() {
           ([, v]) =>
             v.before != null ||
             v.maxNewlyKnown ||
+            // Salen de comparar las dos fotos (2026-12-19, Gonzalo
+            // Satizábal): un nivel que no se sabía, y llegar al máximo.
+            v.currentNewlyKnown ||
+            v.maxJustReached ||
             // UN RECIÉN LLEGADO NO TIENE ANTES (2026-09-20). Sin esta línea
             // el chico sólo salía nombrado en la frase de arriba y ni una
             // línea más: se le veía llegar sin saber si traía algo. Lo que se
@@ -3486,6 +3510,8 @@ function UltimoEntrenamientoJuvenil() {
           before: v.before,
           current: v.current,
           techo: v.maxNewlyKnown ? v.max : null,
+          revelado: v.currentNewlyKnown ? v.current : null,
+          tope: v.maxJustReached,
           /** Llegó con esto puesto: ni subida ni descubrimiento. */
           llegaCon: j.isNew && v.before == null ? v.current : null,
         })),
@@ -3499,17 +3525,47 @@ function UltimoEntrenamientoJuvenil() {
         Number(a.llegaCon != null) - Number(b.llegaCon != null) ||
         Number(b.subida != null) - Number(a.subida != null) ||
         (b.subida ?? 0) - (a.subida ?? 0) ||
+        Number(b.tope) - Number(a.tope) ||
+        Number(b.revelado != null) - Number(a.revelado != null) ||
         a.name.localeCompare(b.name),
     );
 
   const subidas = filas.filter((f) => (f.subida ?? 0) > 0).length;
   const techos = filas.filter((f) => f.techo != null).length;
+  const topes = filas.filter((f) => f.tope).length;
+  const revelados = filas.filter((f) => f.revelado != null).length;
   const frase = [
     subidas === 1
       ? t("juveniles.subioUno", "Subió un canterano.")
       : subidas > 1
         ? t("juveniles.subieronN", "Subieron {{n}} canteranos.", { n: subidas })
-        : t("juveniles.nadieSeMovio", "Nadie se movió en este entrenamiento."),
+        : techos + topes + revelados > 0
+          ? t(
+              "juveniles.nadieSubio",
+              "Nadie subió de nivel en este entrenamiento.",
+            )
+          : t(
+              "juveniles.nadieSeMovio",
+              "Nadie se movió en este entrenamiento.",
+            ),
+    topes === 1
+      ? t("juveniles.unTopeFrase", "Una habilidad llegó a su máximo.")
+      : topes > 1
+        ? t(
+            "juveniles.variosTopesFrase",
+            "{{n}} habilidades llegaron a su máximo.",
+            { n: topes },
+          )
+        : null,
+    revelados === 1
+      ? t("juveniles.unNivelFrase", "Se reveló el nivel de una habilidad.")
+      : revelados > 1
+        ? t(
+            "juveniles.variosNivelesFrase",
+            "Se reveló el nivel de {{n}} habilidades.",
+            { n: revelados },
+          )
+        : null,
     techos === 1
       ? t("juveniles.unTechoFrase", "El ojeador reveló un techo.")
       : techos > 1
@@ -3645,7 +3701,29 @@ function UltimoEntrenamientoJuvenil() {
                     })}{" "}
                     <span className="tabular-nums">({f.llegaCon})</span>
                   </span>
-                ) : (
+                ) : f.revelado != null ? (
+                  <span className="font-medium text-[var(--youth-known)]">
+                    {t("juveniles.nivelRevelado", "nivel revelado: {{v}}", {
+                      v: skillLevelLabel(f.revelado),
+                    })}{" "}
+                    <span className="tabular-nums">({f.revelado})</span>
+                  </span>
+                ) : null}
+                {f.tope && (
+                  <span className="font-medium text-[var(--youth-known)]">
+                    {f.current != null
+                      ? t(
+                          "juveniles.llegoAlMaximo",
+                          "llegó a su máximo ({{v}})",
+                          { v: f.current },
+                        )
+                      : t(
+                          "juveniles.llegoAlMaximoSinNivel",
+                          "llegó a su máximo",
+                        )}
+                  </span>
+                )}
+                {f.techo != null && (
                   <span className="font-medium text-[var(--youth-known)]">
                     {t("juveniles.techoDescubierto", "techo {{v}}", {
                       v: f.techo,

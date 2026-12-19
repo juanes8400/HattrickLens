@@ -168,3 +168,25 @@ body {
 .cancha > * {
   --pitch-card: min(9rem, calc((100cqw - 3rem) / 5));
 }
+
+/* Lo de antes mientras llega lo nuevo: se adivina, no se lee. Ver
+   `VeloDeEspera`. El retraso evita el parpadeo si la respuesta es inmediata. */
+.velo-de-espera {
+  animation: velo-de-espera 0.15s 0.15s forwards;
+  user-select: none;
+}
+.velo-de-espera-aviso {
+  opacity: 0;
+  animation: velo-de-espera-aviso 0.15s 0.15s forwards;
+}
+@keyframes velo-de-espera {
+  to {
+    filter: blur(8px);
+    opacity: 0.35;
+  }
+}
+@keyframes velo-de-espera-aviso {
+  to {
+    opacity: 1;
+  }
+}

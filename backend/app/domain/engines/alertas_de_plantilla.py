@@ -19,6 +19,7 @@ from datetime import datetime
 
 from app.domain.engines.cruces_de_equilibrio import Cruce
 from app.domain.engines.insights import Insight, Severity
+from app.domain.engines.previous_club_bonus import FORMATION_RIGHTS_PCT, resale_commission_pct
 from app.domain.value_objects.formatting import thousands
 
 NIVELES_DE_RESISTENCIA_BAJA = 2
@@ -209,21 +210,53 @@ class Reventa:
     ht_player_id: int
     name: str
     cierra: datetime
-    #: Lo que nos toca de su venta, si se sabe cuántos partidos jugó.
-    porcentaje: float | None
+    #: Partidos que cuentan para cobrar como club anterior de ESTA venta. Cero
+    #: si ya lo revendieron antes; `None`, si no se han contado.
+    partidos: int | None
+    #: Salió de nuestra cantera: 2 % de cada venta, pase lo que pase.
+    formado_aqui: bool = False
+
+
+def _pct(valor: float) -> str:
+    """Un decimal, o dos cuando hacen falta: 2.0%, 2.25%. La tabla de club
+    anterior empieza en 0,25 %, que con un decimal se leía 0.2%."""
+    texto = f"{valor * 100:.2f}"
+    return f"{texto[:-1] if texto.endswith('0') else texto}%"
 
 
 def _detalle_de_la_reventa(r: Reventa) -> str:
     # Cada variante es UNA frase entera: el traductor reconoce plantillas
     # completas, y dos trozos pegados no casarían con ninguna.
     cierre = r.cierra.strftime("%d/%m %H:%M")
-    if r.porcentaje is None:
+    total = resale_commission_pct(r.partidos, formado_aqui=r.formado_aqui)
+    if total is None:
         return (
             "Si se vende, te toca comisión como club anterior. "
             f"La subasta cierra el {cierre} (UTC)."
         )
-    pct = f"{r.porcentaje:.1%}"
-    return f"Si se vende, te toca el {pct} como club anterior. La subasta cierra el {cierre} (UTC)."
+    pct = _pct(total)
+    if not r.formado_aqui:
+        return (
+            f"Si se vende, te toca el {pct} como club anterior. "
+            f"La subasta cierra el {cierre} (UTC)."
+        )
+    formacion = _pct(FORMATION_RIGHTS_PCT)
+    if r.partidos is None:
+        # Sin contar sus partidos, el 2 % es el suelo, no el total.
+        return (
+            f"Si se vende, te toca al menos el {formacion} por derechos de formación. "
+            f"La subasta cierra el {cierre} (UTC)."
+        )
+    if total == FORMATION_RIGHTS_PCT:
+        return (
+            f"Si se vende, te toca el {formacion} por derechos de formación. "
+            f"La subasta cierra el {cierre} (UTC)."
+        )
+    return (
+        f"Si se vende, te toca el {pct}: {formacion} por derechos de formación y "
+        f"{_pct(total - FORMATION_RIGHTS_PCT)} como club anterior. "
+        f"La subasta cierra el {cierre} (UTC)."
+    )
 
 
 def comision_a_la_vista(reventas: Sequence[Reventa], ahora: datetime) -> list[Insight]:

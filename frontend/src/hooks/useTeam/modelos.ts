@@ -4,7 +4,7 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import i18n from "../../i18n";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
@@ -28,19 +28,19 @@ import { TEAM_ID } from "./nucleo";
  *  No multiplica el gasto: son cinco idiomas como mucho, una petición cada
  *  uno, y el catálogo no cambia entre sincronizaciones. */
 export const useCalculos = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["calculos", i18n.language],
     queryFn: api.calculos,
   });
 
 export const useExperienceModel = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["experience-model", TEAM_ID],
     queryFn: () => api.experienceModel(TEAM_ID),
   });
 
 export const useLoyaltyModel = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["loyalty-model", TEAM_ID],
     queryFn: () => api.loyaltyModel(TEAM_ID),
   });

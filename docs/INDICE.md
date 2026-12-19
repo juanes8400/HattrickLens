@@ -36,42 +36,42 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | Ruta | Página | Líneas | Leer | Endpoints | Dominio | Tests |
 | --- | --- | --: | --: | --- | --: | --: |
 | `/connected` | [ConnectedPage.tsx](../frontend/src/pages/ConnectedPage.tsx) | 59 | - | - | 0 | 0 |
-| `/welcome` | [WelcomePage.tsx](../frontend/src/pages/WelcomePage.tsx) | 268 | 2038 | auth_chpp | 0 | 0 |
+| `/welcome` | [WelcomePage.tsx](../frontend/src/pages/WelcomePage.tsx) | 268 | 2041 | auth_chpp | 0 | 0 |
 | `/guia` | [GuiaPage.tsx](../frontend/src/pages/GuiaPage.tsx) | 52 | - | - | 0 | 0 |
 | `/privacidad` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
-| `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10880 | dashboard | 10 | 46 |
-| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11396 | auth_chpp, dashboard | 10 | 46 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44594 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 133 |
-| `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6547 | club | 5 | 12 |
-| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 696 | 16399 | clases, plantilla | 17 | 55 |
-| `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 16026 | clases | 17 | 55 |
-| `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 14321 | clases | 17 | 55 |
-| `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 517 | 17669 | clases, resumen | 17 | 55 |
-| `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 433 | 11345 | precio_comparable, plantilla | 6 | 31 |
-| `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 352 | 5909 | plantilla | 4 | 22 |
-| `/skills/depth` | [SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) | 757 | 6392 | skills | 6 | 20 |
-| `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5200 | skills | 6 | 20 |
-| `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6456 | resumen | 5 | 25 |
-| `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1581 | 23342 | clases, jugadores, player_balance, precio_comparable | 20 | 64 |
-| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 966 | 11513 | alineacion, plantilla | 10 | 30 |
-| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1904 | 15796 | entrenamiento, jugadores, club | 11 | 48 |
-| `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4151 | 25465 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 65 |
-| `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 136 | 1207 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4053 | 16811 | academy | 13 | 34 |
-| `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 756 | 9265 | matches, partidos | 5 | 26 |
-| `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1769 | 19582 | league | 13 | 79 |
-| `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1236 | 16984 | cup | 16 | 87 |
-| `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 351 | 19048 | cup, league | 18 | 91 |
-| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25388 | rivals, dashboard | 17 | 92 |
-| `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1289 | 16576 | economy, precio_comparable | 11 | 44 |
-| `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3861 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32260 | alertas | 30 | 112 |
-| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20307 | cambios, dashboard | 18 | 70 |
-| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 884 | 23876 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
-| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 19408 | entrenamiento, modelos, modelos | 15 | 42 |
+| `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10975 | dashboard | 10 | 46 |
+| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11494 | auth_chpp, dashboard | 10 | 46 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44809 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 133 |
+| `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6642 | club | 5 | 12 |
+| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 696 | 16499 | clases, plantilla | 17 | 55 |
+| `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 16126 | clases | 17 | 55 |
+| `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 14421 | clases | 17 | 55 |
+| `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 517 | 17769 | clases, resumen | 17 | 55 |
+| `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 433 | 11437 | precio_comparable, plantilla | 6 | 31 |
+| `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 352 | 6001 | plantilla | 4 | 22 |
+| `/skills/depth` | [SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) | 757 | 6485 | skills | 6 | 20 |
+| `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5293 | skills | 6 | 20 |
+| `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6556 | resumen | 5 | 25 |
+| `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1585 | 23449 | clases, jugadores, player_balance, precio_comparable | 20 | 64 |
+| `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 966 | 11605 | alineacion, plantilla | 10 | 30 |
+| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1904 | 15894 | entrenamiento, jugadores, club | 11 | 48 |
+| `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4152 | 25566 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 65 |
+| `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 137 | 1300 | libro | 0 | 1 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4131 | 17014 | academy | 13 | 34 |
+| `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 756 | 9357 | matches, partidos | 5 | 26 |
+| `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1769 | 19674 | league | 13 | 79 |
+| `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1236 | 17076 | cup | 16 | 87 |
+| `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 351 | 19140 | cup, league | 18 | 91 |
+| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25483 | rivals, dashboard | 17 | 92 |
+| `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1289 | 16668 | economy, precio_comparable | 11 | 44 |
+| `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3953 | arena | 3 | 12 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32472 | alertas | 30 | 112 |
+| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20423 | cambios, dashboard | 18 | 70 |
+| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 885 | 23998 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
+| `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 1022 | 19503 | entrenamiento, modelos, modelos | 15 | 42 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
-| `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1637 | 4877 | uso | 1 | 6 |
+| `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1633 | 4965 | uso | 1 | 6 |
 | `/autor` | [AutorPage.tsx](../frontend/src/pages/AutorPage.tsx) | 331 | - | - | 0 | 0 |
 | `/*` | [frontend/src/components/Consentimiento.tsx](../frontend/src/components/Consentimiento.tsx) | 77 | - | - | 0 | 0 |
 
@@ -151,11 +151,12 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/apoyar`
 
 - **Página:** [frontend/src/pages/ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) (159 líneas)
-- **Componentes y hooks suyos (8):**
+- **Componentes y hooks suyos (9):**
   - [frontend/src/components/ApoyarProyecto.tsx](../frontend/src/components/ApoyarProyecto.tsx)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/config/apoyo.ts](../frontend/src/config/apoyo.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
@@ -171,9 +172,10 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/setup`
 
 - **Página:** [frontend/src/pages/SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) (428 líneas)
-- **Componentes y hooks suyos (7):**
+- **Componentes y hooks suyos (8):**
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/SyncProgressPanel.tsx](../frontend/src/components/SyncProgressPanel.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useTeam/auth.ts](../frontend/src/hooks/useTeam/auth.ts)
   - [frontend/src/hooks/useTeam/dashboard.ts](../frontend/src/hooks/useTeam/dashboard.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -190,7 +192,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/dashboard`
 
 - **Página:** [frontend/src/pages/DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) (925 líneas)
-- **Componentes y hooks suyos (26):**
+- **Componentes y hooks suyos (27):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/BarraDePrediccion.tsx](../frontend/src/components/BarraDePrediccion.tsx)
   - [frontend/src/components/FlorDeFuerza.tsx](../frontend/src/components/FlorDeFuerza.tsx)
@@ -200,6 +202,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/PitchField.tsx](../frontend/src/components/PitchField.tsx)
   - [frontend/src/components/PrecioDeEquilibrio.tsx](../frontend/src/components/PrecioDeEquilibrio.tsx)
   - [frontend/src/components/SplitSelector.tsx](../frontend/src/components/SplitSelector.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFocoDeLista.ts](../frontend/src/hooks/useFocoDeLista.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/alertas.ts](../frontend/src/hooks/useTeam/alertas.ts)
@@ -222,14 +225,14 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 - **Rutas HTTP:** `/teams/:x/changes/history`, `/teams/:x/cup`, `/teams/:x/dashboard`, `/teams/:x/economy`, `/teams/:x/insights`, `/teams/:x/insights/:x/archive`, `/teams/:x/league`, `/teams/:x/league/comparison`, `/teams/:x/league/sectores-recientes`, `/teams/:x/lineup`, `/teams/:x/matches`, `/teams/:x/next-official-match`
 - **Endpoints:** [backend/app/api/v1/endpoints/analysis/alertas.py](../backend/app/api/v1/endpoints/analysis/alertas.py), [backend/app/api/v1/endpoints/analysis/alineacion.py](../backend/app/api/v1/endpoints/analysis/alineacion.py), [backend/app/api/v1/endpoints/cup.py](../backend/app/api/v1/endpoints/cup.py), [backend/app/api/v1/endpoints/economy.py](../backend/app/api/v1/endpoints/economy.py), [backend/app/api/v1/endpoints/league.py](../backend/app/api/v1/endpoints/league.py), [backend/app/api/v1/endpoints/matches.py](../backend/app/api/v1/endpoints/matches.py), [backend/app/api/v1/endpoints/teams/cambios.py](../backend/app/api/v1/endpoints/teams/cambios.py), [backend/app/api/v1/endpoints/teams/dashboard.py](../backend/app/api/v1/endpoints/teams/dashboard.py), [backend/app/api/v1/endpoints/teams/partidos.py](../backend/app/api/v1/endpoints/teams/partidos.py)
 - **Aplicación:** `app.application.commands.mercado_comparable` (12 rutas), `app.application.commands.partidos_de_rivales`, `app.application.commands.sync_team` (6 rutas), `app.application.commands.sync_team.comun` (6 rutas), `app.application.dto.dashboard` (23 rutas), `app.application.dto.squad` (23 rutas), `app.application.queries.academy`, `app.application.queries.alertas_de_cierre`, `app.application.queries.alineacion_enviada` (6 rutas), `app.application.queries.aprovechamiento`, `app.application.queries.arena`, `app.application.queries.cambios_de_clase`, `app.application.queries.changes_history`, `app.application.queries.clases_de_jugador` (9 rutas), `app.application.queries.cruces_de_equilibrio`, `app.application.queries.dashboard` (5 rutas), `app.application.queries.economy` (8 rutas), `app.application.queries.flor_de_fuerza`, `app.application.queries.league`, `app.application.queries.lo_dicho` (6 rutas), `app.application.queries.matches`, `app.application.queries.nombre_del_torneo` (5 rutas), `app.application.queries.player_balance` (24 rutas), `app.application.queries.player_history` (15 rutas), `app.application.queries.post_match_training` (7 rutas), `app.application.queries.precio_comparable` (12 rutas), `app.application.queries.prediccion_liga` (6 rutas), `app.application.queries.promocion`, `app.application.queries.proximo_partido_oficial`, `app.application.queries.squad` (23 rutas), `app.application.queries.team_overview` (5 rutas), `app.application.queries.training_context` (9 rutas), `app.application.queries.training_squad` (6 rutas), `app.application.queries.weekly` (27 rutas)
-- **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.academy_engine`, `app.domain.engines.arena_engine` (5 rutas), `app.domain.engines.asignacion_optima` (18 rutas), `app.domain.engines.career_stage_engine` (9 rutas), `app.domain.engines.clases_de_jugador` (9 rutas), `app.domain.engines.criterios_hattrick` (12 rutas), `app.domain.engines.cruces_de_equilibrio`, `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.insights`, `app.domain.engines.lineup_optimizer` (16 rutas), `app.domain.engines.loyalty_engine` (8 rutas), `app.domain.engines.match_analysis`, `app.domain.engines.mercado_comparable` (12 rutas), `app.domain.engines.minutos_del_partido` (7 rutas), `app.domain.engines.next_match_analysis`, `app.domain.engines.player_balance` (11 rutas), `app.domain.engines.plazas_de_entrenamiento`, `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.prediccion` (10 rutas), `app.domain.engines.previous_club_bonus`, `app.domain.engines.pricing_engine` (9 rutas), `app.domain.engines.rival_scouting` (6 rutas), `app.domain.engines.salary_model` (11 rutas), `app.domain.engines.season_simulator` (5 rutas), `app.domain.engines.semilla` (6 rutas), `app.domain.engines.stats` (18 rutas), `app.domain.engines.taquilla`, `app.domain.engines.team_rating_engine`, `app.domain.engines.training_engine` (9 rutas), `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.formations` (18 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.ht_time` (14 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
+- **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.academy_engine`, `app.domain.engines.arena_engine` (5 rutas), `app.domain.engines.asignacion_optima` (18 rutas), `app.domain.engines.career_stage_engine` (9 rutas), `app.domain.engines.clases_de_jugador` (9 rutas), `app.domain.engines.criterios_hattrick` (12 rutas), `app.domain.engines.cruces_de_equilibrio`, `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.ex_player_watch`, `app.domain.engines.insights`, `app.domain.engines.lineup_optimizer` (16 rutas), `app.domain.engines.loyalty_engine` (8 rutas), `app.domain.engines.match_analysis`, `app.domain.engines.mercado_comparable` (12 rutas), `app.domain.engines.minutos_del_partido` (7 rutas), `app.domain.engines.next_match_analysis`, `app.domain.engines.player_balance` (11 rutas), `app.domain.engines.plazas_de_entrenamiento`, `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.prediccion` (10 rutas), `app.domain.engines.pricing_engine` (9 rutas), `app.domain.engines.rival_scouting` (6 rutas), `app.domain.engines.salary_model` (11 rutas), `app.domain.engines.season_simulator` (5 rutas), `app.domain.engines.semilla` (6 rutas), `app.domain.engines.stats` (18 rutas), `app.domain.engines.taquilla`, `app.domain.engines.team_rating_engine`, `app.domain.engines.training_engine` (9 rutas), `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.formations` (18 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.ht_time` (14 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
 - **Infraestructura:** `app.infrastructure.chpp.client` (7 rutas), `app.infrastructure.chpp.parsers` (6 rutas), `app.infrastructure.security.tokens` (6 rutas)
 - **Tests (133):** `tests/test_academy_comparativa.py`, `tests/test_academy_engine.py`, `tests/test_academy_training_plan_contract.py`, `tests/test_alertas_de_cierre.py`, `tests/test_alertas_del_reloj.py`, `tests/test_alineacion_para_descubrir.py`, `tests/test_anuncio_sin_pujas.py`, `tests/test_aprovechamiento.py`, `tests/test_arena_engine.py`, `tests/test_arena_query.py`, `tests/test_asignacion_optima.py`, `tests/test_autopsia_del_partido.py`, `tests/test_aviso_del_amistoso.py`, `tests/test_avisos_del_autor.py`, `tests/test_busqueda_de_comparables.py`, `tests/test_cache_por_sync.py`, `tests/test_cambios_de_clase.py`, `tests/test_camel_helper.py`, `tests/test_cantera_por_equipo.py`, `tests/test_career_stage_engine.py`, `tests/test_changes_history.py`, `tests/test_chpp_client_conexion.py`, `tests/test_cinco_de_la_clase_que_se_mira.py`, `tests/test_clases_de_jugador.py`, `tests/test_closing_the_formula.py`, `tests/test_copa_de_esta_temporada.py`, `tests/test_criterios_hattrick.py`, `tests/test_cruces_de_equilibrio.py`, `tests/test_cup_endpoint.py`, `tests/test_dashboard_query.py`, `tests/test_desbloqueo_de_habilidades.py`, `tests/test_economy_engine.py`, `tests/test_economy_query.py`, `tests/test_entrenador_se_lee.py`, `tests/test_entrenador_y_etapas.py`, `tests/test_entrenamiento_completo.py`, `tests/test_experience_calibration_api.py`, `tests/test_flor_de_fuerza.py`, `tests/test_formato_numeros.py`, `tests/test_formatting.py`, `tests/test_habilidades.py`, `tests/test_historial_con_reemplazo.py`, `tests/test_holgura_para_vender.py`, `tests/test_ht_constants.py`, `tests/test_htms.py`, `tests/test_insights.py`, `tests/test_insights_endpoint.py`, `tests/test_lados_del_carril.py`, `tests/test_league_comparison_endpoint.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_liga_recien_ascendido.py`, `tests/test_lineas_de_entrenamiento.py`, `tests/test_lineup_optimizer.py`, `tests/test_lo_dicho_de_la_promocion.py`, `tests/test_loyalty_engine.py`, `tests/test_mapa_de_la_plantilla.py`, `tests/test_marca_de_en_venta.py`, `tests/test_match_analysis.py`, `tests/test_match_parsers.py`, `tests/test_match_type_helpers.py`, `tests/test_maximo_es_el_mejor_partido.py`, `tests/test_mayor_tsi_del_rival.py`, `tests/test_mercado_comparable.py`, `tests/test_mercado_peticiones.py`, `tests/test_mercado_rechazado.py`, `tests/test_mercado_resolucion.py`, `tests/test_mercado_una_subasta_una_fila.py`, `tests/test_metodo_de_resumen.py`, `tests/test_metodo_ocho.py`, `tests/test_middleware_idioma.py`, `tests/test_minutos_de_seleccion.py`, `tests/test_minutos_del_partido.py`, `tests/test_next_match_analysis.py`, `tests/test_ojeadores.py`, `tests/test_parser_transfersearch.py`, `tests/test_parte_del_partido.py`, `tests/test_partidos_ajenos_sin_ficha.py`, `tests/test_partidos_de_rivales.py`, `tests/test_paso_del_mercado.py`, `tests/test_plan_de_entrenamiento.py`, `tests/test_player_balance.py`, `tests/test_player_detail_endpoint.py`, `tests/test_player_history.py`, `tests/test_plazas_de_entrenamiento.py`, `tests/test_position_engine.py`, `tests/test_post_match_training.py`, `tests/test_precalentado_en_otro_hilo.py`, `tests/test_prediccion_engine.py`, `tests/test_prediccion_liga.py`, `tests/test_preparacion_del_rival.py`, `tests/test_previous_club_bonus.py`, `tests/test_pricing_engine.py`, `tests/test_prioridad_de_entrenamiento.py`, `tests/test_proximo_partido_liga.py`, `tests/test_proximo_partido_oficial.py`, `tests/test_recien_llegados_en_la_ventana.py`, `tests/test_rival_de_promocion.py`, `tests/test_rival_scouting.py`, `tests/test_rivals_endpoint.py`, `tests/test_rivals_most_recent.py`, `tests/test_salary_model.py`, `tests/test_season_simulator.py`, `tests/test_sede.py`, `tests/test_semana_en_curso_tras_el_cierre.py`, `tests/test_simulacion_de_venta.py`, `tests/test_squad_last_match_recency.py`, `tests/test_stamina_reference.py`, `tests/test_stats.py`, `tests/test_stint_edit.py`, `tests/test_sync_corte_de_base.py`, `tests/test_sync_diff.py`, `tests/test_sync_diff_integration.py`, `tests/test_sync_endpoint_auth.py`, `tests/test_sync_flow.py`, `tests/test_tacticas.py`, `tests/test_taquilla_del_partido.py`, `tests/test_team_isolation.py`, `tests/test_team_overview.py`, `tests/test_team_rating_engine.py`, `tests/test_timeseries_modelos_nuevos.py`, `tests/test_token_encryption.py`, `tests/test_training_engine.py`, `tests/test_training_forecast_endpoint.py`, `tests/test_training_squad.py`, `tests/test_transparencia.py`, `tests/test_ultimo_entrenamiento.py`, `tests/test_ventanas_de_comparacion.py`, `tests/test_veteranos_y_deficit.py`, `tests/test_weather.py`, `tests/test_weekly.py`, `tests/test_youth_htms.py`, `tests/test_youth_parser.py`, `tests/test_youth_skill_score.py`
 
 ### `/club`
 
 - **Página:** [frontend/src/pages/ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) (601 líneas)
-- **Componentes y hooks suyos (20):**
+- **Componentes y hooks suyos (21):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -239,6 +242,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/StaffRoleCard.tsx](../frontend/src/components/StaffRoleCard.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/hooks/useAncho.ts](../frontend/src/hooks/useAncho.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/club.ts](../frontend/src/hooks/useTeam/club.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -261,7 +265,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/team`
 
 - **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (696 líneas)
-- **Componentes y hooks suyos (26):**
+- **Componentes y hooks suyos (27):**
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
   - [frontend/src/components/EnlaceATransparencia.tsx](../frontend/src/components/EnlaceATransparencia.tsx)
@@ -276,6 +280,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/clases/comun.tsx](../frontend/src/components/clases/comun.tsx)
   - [frontend/src/components/clases/filtro.ts](../frontend/src/components/clases/filtro.ts)
   - [frontend/src/components/clases/frases.ts](../frontend/src/components/clases/frases.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -299,7 +304,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/team/classes`
 
 - **Página:** [frontend/src/pages/ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) (30 líneas)
-- **Componentes y hooks suyos (24):**
+- **Componentes y hooks suyos (25):**
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/PitchField.tsx](../frontend/src/components/PitchField.tsx)
   - [frontend/src/components/PlayerLink.tsx](../frontend/src/components/PlayerLink.tsx)
@@ -316,6 +321,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/clases/comun.tsx](../frontend/src/components/clases/comun.tsx)
   - [frontend/src/components/clases/elegida.ts](../frontend/src/components/clases/elegida.ts)
   - [frontend/src/hooks/useAncho.ts](../frontend/src/hooks/useAncho.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -335,7 +341,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/team/salary`
 
 - **Página:** [frontend/src/pages/RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) (23 líneas)
-- **Componentes y hooks suyos (15):**
+- **Componentes y hooks suyos (16):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
@@ -345,6 +351,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/clases/comun.tsx](../frontend/src/components/clases/comun.tsx)
   - [frontend/src/components/clases/filtro.ts](../frontend/src/components/clases/filtro.ts)
   - [frontend/src/components/clases/reparto.ts](../frontend/src/components/clases/reparto.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -362,7 +369,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/team/evolution`
 
 - **Página:** [frontend/src/pages/TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) (517 líneas)
-- **Componentes y hooks suyos (18):**
+- **Componentes y hooks suyos (19):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -374,6 +381,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/habilidades/MirarA.tsx](../frontend/src/components/habilidades/MirarA.tsx)
   - [frontend/src/components/habilidades/graficasPorGrupo.ts](../frontend/src/components/habilidades/graficasPorGrupo.ts)
   - [frontend/src/config/flags.ts](../frontend/src/config/flags.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -392,7 +400,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/team/map`
 
 - **Página:** [frontend/src/pages/MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) (433 líneas)
-- **Componentes y hooks suyos (16):**
+- **Componentes y hooks suyos (17):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/PlayerLink.tsx](../frontend/src/components/PlayerLink.tsx)
@@ -401,6 +409,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/transferencias/mundo.ts](../frontend/src/components/transferencias/mundo.ts)
   - [frontend/src/components/transferencias/zonasDelMapa.ts](../frontend/src/components/transferencias/zonasDelMapa.ts)
   - [frontend/src/hooks/useAncho.ts](../frontend/src/hooks/useAncho.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -420,12 +429,13 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/skills`
 
 - **Página:** [frontend/src/pages/PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) (352 líneas)
-- **Componentes y hooks suyos (13):**
+- **Componentes y hooks suyos (14):**
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
   - [frontend/src/components/EnlaceATransparencia.tsx](../frontend/src/components/EnlaceATransparencia.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/PlayerLink.tsx](../frontend/src/components/PlayerLink.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -445,7 +455,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/skills/depth`
 
 - **Página:** [frontend/src/pages/SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) (757 líneas)
-- **Componentes y hooks suyos (15):**
+- **Componentes y hooks suyos (16):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
@@ -454,6 +464,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/components/puestos/Pastilla.tsx](../frontend/src/components/puestos/Pastilla.tsx)
   - [frontend/src/components/puestos/comun.ts](../frontend/src/components/puestos/comun.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useTeam/habilidades.ts](../frontend/src/hooks/useTeam/habilidades.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -472,12 +483,13 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/skills/bottleneck`
 
 - **Página:** [frontend/src/pages/CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) (16 líneas)
-- **Componentes y hooks suyos (10):**
+- **Componentes y hooks suyos (11):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/puestos/CuelloDeBotella.tsx](../frontend/src/components/puestos/CuelloDeBotella.tsx)
   - [frontend/src/components/puestos/Pastilla.tsx](../frontend/src/components/puestos/Pastilla.tsx)
   - [frontend/src/components/puestos/comun.ts](../frontend/src/components/puestos/comun.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useTeam/habilidades.ts](../frontend/src/hooks/useTeam/habilidades.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -494,11 +506,12 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/skills/best`
 
 - **Página:** [frontend/src/pages/MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) (53 líneas)
-- **Componentes y hooks suyos (9):**
+- **Componentes y hooks suyos (10):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/MejorPosicion.tsx](../frontend/src/components/MejorPosicion.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/PitchField.tsx](../frontend/src/components/PitchField.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
   - [frontend/src/hooks/useTeam/resumen.ts](../frontend/src/hooks/useTeam/resumen.ts)
@@ -514,8 +527,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/players/:htPlayerId`
 
-- **Página:** [frontend/src/pages/PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) (1581 líneas)
-- **Componentes y hooks suyos (35):**
+- **Página:** [frontend/src/pages/PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) (1585 líneas)
+- **Componentes y hooks suyos (36):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -534,6 +547,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/clases/colores.ts](../frontend/src/components/clases/colores.ts)
   - [frontend/src/components/clases/comun.tsx](../frontend/src/components/clases/comun.tsx)
   - [frontend/src/components/clases/frases.ts](../frontend/src/components/clases/frases.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -562,7 +576,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/lineup`
 
 - **Página:** [frontend/src/pages/LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) (966 líneas)
-- **Componentes y hooks suyos (18):**
+- **Componentes y hooks suyos (19):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -572,6 +586,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/PitchField.tsx](../frontend/src/components/PitchField.tsx)
   - [frontend/src/components/PlayerLink.tsx](../frontend/src/components/PlayerLink.tsx)
   - [frontend/src/components/SplitSelector.tsx](../frontend/src/components/SplitSelector.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/alineacion.ts](../frontend/src/hooks/useTeam/alineacion.ts)
@@ -592,7 +607,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/training`
 
 - **Página:** [frontend/src/pages/TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) (1904 líneas)
-- **Componentes y hooks suyos (22):**
+- **Componentes y hooks suyos (23):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
@@ -603,6 +618,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/entrenamiento/APosteriori.tsx](../frontend/src/components/entrenamiento/APosteriori.tsx)
   - [frontend/src/components/entrenamiento/GraficaDelAprovechamiento.tsx](../frontend/src/components/entrenamiento/GraficaDelAprovechamiento.tsx)
   - [frontend/src/hooks/useAncho.ts](../frontend/src/hooks/useAncho.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/club.ts](../frontend/src/hooks/useTeam/club.ts)
   - [frontend/src/hooks/useTeam/entrenamiento.ts](../frontend/src/hooks/useTeam/entrenamiento.ts)
@@ -625,8 +641,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/transfers/balance`
 
-- **Página:** [frontend/src/pages/PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) (4151 líneas)
-- **Componentes y hooks suyos (39):**
+- **Página:** [frontend/src/pages/PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) (4152 líneas)
+- **Componentes y hooks suyos (40):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/colors.ts](../frontend/src/charts/colors.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -650,6 +666,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/transferencias/zonasDelMapa.ts](../frontend/src/components/transferencias/zonasDelMapa.ts)
   - [frontend/src/config/flags.ts](../frontend/src/config/flags.ts)
   - [frontend/src/hooks/useAncho.ts](../frontend/src/hooks/useAncho.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useModal.ts](../frontend/src/hooks/useModal.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
@@ -676,10 +693,11 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/libro`
 
-- **Página:** [frontend/src/pages/LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) (136 líneas)
-- **Componentes y hooks suyos (5):**
+- **Página:** [frontend/src/pages/LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) (137 líneas)
+- **Componentes y hooks suyos (6):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
   - [frontend/src/i18n/tx.ts](../frontend/src/i18n/tx.ts)
@@ -691,8 +709,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/academy`
 
-- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4053 líneas)
-- **Componentes y hooks suyos (21):**
+- **Página:** [frontend/src/pages/AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) (4131 líneas)
+- **Componentes y hooks suyos (22):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
@@ -701,6 +719,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/Specialty.tsx](../frontend/src/components/Specialty.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/hooks/useAsentado.ts](../frontend/src/hooks/useAsentado.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -725,7 +744,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/matches`
 
 - **Página:** [frontend/src/pages/MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) (756 líneas)
-- **Componentes y hooks suyos (19):**
+- **Componentes y hooks suyos (20):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/AutopsiaDelPartido.tsx](../frontend/src/components/AutopsiaDelPartido.tsx)
@@ -736,6 +755,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/ParteDelPartido.tsx](../frontend/src/components/ParteDelPartido.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -756,7 +776,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/league`
 
 - **Página:** [frontend/src/pages/LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) (1769 líneas)
-- **Componentes y hooks suyos (21):**
+- **Componentes y hooks suyos (22):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/BarraDePrediccion.tsx](../frontend/src/components/BarraDePrediccion.tsx)
@@ -769,6 +789,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/components/TsiHistogramPanel.tsx](../frontend/src/components/TsiHistogramPanel.tsx)
   - [frontend/src/components/pitchZoneMethods.ts](../frontend/src/components/pitchZoneMethods.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/liga.ts](../frontend/src/hooks/useTeam/liga.ts)
@@ -790,7 +811,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/cup`
 
 - **Página:** [frontend/src/pages/CupPage.tsx](../frontend/src/pages/CupPage.tsx) (1236 líneas)
-- **Componentes y hooks suyos (15):**
+- **Componentes y hooks suyos (16):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/BarraDePrediccion.tsx](../frontend/src/components/BarraDePrediccion.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
@@ -799,6 +820,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/PitchZoneMethodSelector.tsx](../frontend/src/components/PitchZoneMethodSelector.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/components/pitchZoneMethods.ts](../frontend/src/components/pitchZoneMethods.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/copa.ts](../frontend/src/hooks/useTeam/copa.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -818,10 +840,11 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/rivals`
 
 - **Página:** [frontend/src/pages/RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) (351 líneas)
-- **Componentes y hooks suyos (11):**
+- **Componentes y hooks suyos (12):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/copa.ts](../frontend/src/hooks/useTeam/copa.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -842,7 +865,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/rivals/:rivalHtTeamId`
 
 - **Página:** [frontend/src/pages/RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) (1689 líneas)
-- **Componentes y hooks suyos (21):**
+- **Componentes y hooks suyos (22):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -854,6 +877,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/components/TsiHistogramPanel.tsx](../frontend/src/components/TsiHistogramPanel.tsx)
   - [frontend/src/components/pitchZoneMethods.ts](../frontend/src/components/pitchZoneMethods.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/hooks/useTeam/dashboard.ts](../frontend/src/hooks/useTeam/dashboard.ts)
@@ -876,7 +900,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/economy`
 
 - **Página:** [frontend/src/pages/EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) (1289 líneas)
-- **Componentes y hooks suyos (15):**
+- **Componentes y hooks suyos (16):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
@@ -885,6 +909,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/components/ValoracionDelEquipo.tsx](../frontend/src/components/ValoracionDelEquipo.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/economia.ts](../frontend/src/hooks/useTeam/economia.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -903,12 +928,13 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/arena`
 
 - **Página:** [frontend/src/pages/ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) (513 líneas)
-- **Componentes y hooks suyos (12):**
+- **Componentes y hooks suyos (13):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/colors.ts](../frontend/src/charts/colors.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/estadio.ts](../frontend/src/hooks/useTeam/estadio.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -927,11 +953,12 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/insights`
 
 - **Página:** [frontend/src/pages/InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) (200 líneas)
-- **Componentes y hooks suyos (11):**
+- **Componentes y hooks suyos (12):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Insights.tsx](../frontend/src/components/Insights.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/PrecioDeEquilibrio.tsx](../frontend/src/components/PrecioDeEquilibrio.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFocoDeLista.ts](../frontend/src/hooks/useFocoDeLista.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/alertas.ts](../frontend/src/hooks/useTeam/alertas.ts)
@@ -944,18 +971,19 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 - **Rutas HTTP:** `/teams/:x/insights`, `/teams/:x/insights/:x/archive`, `/teams/:x/insights/archived`
 - **Endpoints:** [backend/app/api/v1/endpoints/analysis/alertas.py](../backend/app/api/v1/endpoints/analysis/alertas.py)
 - **Aplicación:** `app.application.commands.mercado_comparable` (12 rutas), `app.application.commands.sync_team` (6 rutas), `app.application.commands.sync_team.comun` (6 rutas), `app.application.dto.dashboard` (23 rutas), `app.application.dto.squad` (23 rutas), `app.application.queries.academy`, `app.application.queries.alertas_de_cierre`, `app.application.queries.alineacion_enviada` (6 rutas), `app.application.queries.aprovechamiento`, `app.application.queries.arena`, `app.application.queries.cambios_de_clase`, `app.application.queries.clases_de_jugador` (9 rutas), `app.application.queries.cruces_de_equilibrio`, `app.application.queries.economy` (8 rutas), `app.application.queries.league`, `app.application.queries.lo_dicho` (6 rutas), `app.application.queries.nombre_del_torneo` (5 rutas), `app.application.queries.player_balance` (24 rutas), `app.application.queries.player_history` (15 rutas), `app.application.queries.post_match_training` (7 rutas), `app.application.queries.precio_comparable` (12 rutas), `app.application.queries.prediccion_liga` (6 rutas), `app.application.queries.promocion`, `app.application.queries.squad` (23 rutas), `app.application.queries.team_overview` (5 rutas), `app.application.queries.training_context` (9 rutas), `app.application.queries.weekly` (27 rutas)
-- **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.academy_engine`, `app.domain.engines.arena_engine` (5 rutas), `app.domain.engines.asignacion_optima` (18 rutas), `app.domain.engines.career_stage_engine` (9 rutas), `app.domain.engines.clases_de_jugador` (9 rutas), `app.domain.engines.criterios_hattrick` (12 rutas), `app.domain.engines.cruces_de_equilibrio`, `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.insights`, `app.domain.engines.lineup_optimizer` (16 rutas), `app.domain.engines.mercado_comparable` (12 rutas), `app.domain.engines.minutos_del_partido` (7 rutas), `app.domain.engines.player_balance` (11 rutas), `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.prediccion` (10 rutas), `app.domain.engines.previous_club_bonus`, `app.domain.engines.pricing_engine` (9 rutas), `app.domain.engines.rival_scouting` (6 rutas), `app.domain.engines.salary_model` (11 rutas), `app.domain.engines.season_simulator` (5 rutas), `app.domain.engines.semilla` (6 rutas), `app.domain.engines.stats` (18 rutas), `app.domain.engines.training_engine` (9 rutas), `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.formations` (18 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.ht_time` (14 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
+- **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.academy_engine`, `app.domain.engines.arena_engine` (5 rutas), `app.domain.engines.asignacion_optima` (18 rutas), `app.domain.engines.career_stage_engine` (9 rutas), `app.domain.engines.clases_de_jugador` (9 rutas), `app.domain.engines.criterios_hattrick` (12 rutas), `app.domain.engines.cruces_de_equilibrio`, `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.ex_player_watch`, `app.domain.engines.insights`, `app.domain.engines.lineup_optimizer` (16 rutas), `app.domain.engines.mercado_comparable` (12 rutas), `app.domain.engines.minutos_del_partido` (7 rutas), `app.domain.engines.player_balance` (11 rutas), `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.prediccion` (10 rutas), `app.domain.engines.pricing_engine` (9 rutas), `app.domain.engines.rival_scouting` (6 rutas), `app.domain.engines.salary_model` (11 rutas), `app.domain.engines.season_simulator` (5 rutas), `app.domain.engines.semilla` (6 rutas), `app.domain.engines.stats` (18 rutas), `app.domain.engines.training_engine` (9 rutas), `app.domain.engines.youth_training_plan` (5 rutas), `app.domain.value_objects.formations` (18 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.ht_time` (14 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
 - **Infraestructura:** `app.infrastructure.chpp.client` (7 rutas), `app.infrastructure.chpp.parsers` (6 rutas), `app.infrastructure.security.tokens` (6 rutas)
 - **Tests (112):** `tests/test_academy_comparativa.py`, `tests/test_academy_engine.py`, `tests/test_academy_training_plan_contract.py`, `tests/test_alertas_de_cierre.py`, `tests/test_alertas_del_reloj.py`, `tests/test_alineacion_para_descubrir.py`, `tests/test_anuncio_sin_pujas.py`, `tests/test_aprovechamiento.py`, `tests/test_arena_engine.py`, `tests/test_arena_query.py`, `tests/test_asignacion_optima.py`, `tests/test_autopsia_del_partido.py`, `tests/test_aviso_del_amistoso.py`, `tests/test_avisos_del_autor.py`, `tests/test_busqueda_de_comparables.py`, `tests/test_cache_por_sync.py`, `tests/test_cambios_de_clase.py`, `tests/test_cantera_por_equipo.py`, `tests/test_career_stage_engine.py`, `tests/test_changes_history.py`, `tests/test_chpp_client_conexion.py`, `tests/test_clases_de_jugador.py`, `tests/test_closing_the_formula.py`, `tests/test_criterios_hattrick.py`, `tests/test_cruces_de_equilibrio.py`, `tests/test_cup_endpoint.py`, `tests/test_dashboard_query.py`, `tests/test_desbloqueo_de_habilidades.py`, `tests/test_economy_engine.py`, `tests/test_economy_query.py`, `tests/test_entrenador_se_lee.py`, `tests/test_entrenador_y_etapas.py`, `tests/test_entrenamiento_completo.py`, `tests/test_experience_calibration_api.py`, `tests/test_formato_numeros.py`, `tests/test_formatting.py`, `tests/test_historial_con_reemplazo.py`, `tests/test_holgura_para_vender.py`, `tests/test_ht_constants.py`, `tests/test_htms.py`, `tests/test_insights.py`, `tests/test_insights_endpoint.py`, `tests/test_lados_del_carril.py`, `tests/test_league_comparison_endpoint.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_liga_recien_ascendido.py`, `tests/test_lineup_optimizer.py`, `tests/test_lo_dicho_de_la_promocion.py`, `tests/test_mapa_de_la_plantilla.py`, `tests/test_marca_de_en_venta.py`, `tests/test_match_type_helpers.py`, `tests/test_maximo_es_el_mejor_partido.py`, `tests/test_mercado_comparable.py`, `tests/test_mercado_peticiones.py`, `tests/test_mercado_rechazado.py`, `tests/test_mercado_resolucion.py`, `tests/test_mercado_una_subasta_una_fila.py`, `tests/test_metodo_de_resumen.py`, `tests/test_metodo_ocho.py`, `tests/test_middleware_idioma.py`, `tests/test_minutos_de_seleccion.py`, `tests/test_minutos_del_partido.py`, `tests/test_ojeadores.py`, `tests/test_parser_transfersearch.py`, `tests/test_parte_del_partido.py`, `tests/test_partidos_ajenos_sin_ficha.py`, `tests/test_paso_del_mercado.py`, `tests/test_plan_de_entrenamiento.py`, `tests/test_player_balance.py`, `tests/test_player_history.py`, `tests/test_plazas_de_entrenamiento.py`, `tests/test_position_engine.py`, `tests/test_post_match_training.py`, `tests/test_precalentado_en_otro_hilo.py`, `tests/test_prediccion_engine.py`, `tests/test_prediccion_liga.py`, `tests/test_previous_club_bonus.py`, `tests/test_pricing_engine.py`, `tests/test_prioridad_de_entrenamiento.py`, `tests/test_proximo_partido_liga.py`, `tests/test_proximo_partido_oficial.py`, `tests/test_recien_llegados_en_la_ventana.py`, `tests/test_rival_de_promocion.py`, `tests/test_rivals_endpoint.py`, `tests/test_salary_model.py`, `tests/test_season_simulator.py`, `tests/test_sede.py`, `tests/test_simulacion_de_venta.py`, `tests/test_squad_last_match_recency.py`, `tests/test_stamina_reference.py`, `tests/test_stats.py`, `tests/test_stint_edit.py`, `tests/test_sync_corte_de_base.py`, `tests/test_sync_diff_integration.py`, `tests/test_sync_endpoint_auth.py`, `tests/test_sync_flow.py`, `tests/test_tacticas.py`, `tests/test_team_overview.py`, `tests/test_team_rating_engine.py`, `tests/test_token_encryption.py`, `tests/test_training_engine.py`, `tests/test_training_forecast_endpoint.py`, `tests/test_training_squad.py`, `tests/test_transparencia.py`, `tests/test_ultimo_entrenamiento.py`, `tests/test_ventanas_de_comparacion.py`, `tests/test_veteranos_y_deficit.py`, `tests/test_weather.py`, `tests/test_weekly.py`, `tests/test_youth_htms.py`, `tests/test_youth_parser.py`, `tests/test_youth_skill_score.py`
 
 ### `/sync`
 
 - **Página:** [frontend/src/pages/SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) (219 líneas)
-- **Componentes y hooks suyos (12):**
+- **Componentes y hooks suyos (13):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/SyncChangesFeed.tsx](../frontend/src/components/SyncChangesFeed.tsx)
   - [frontend/src/components/SyncProgressPanel.tsx](../frontend/src/components/SyncProgressPanel.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/dashboard.ts](../frontend/src/hooks/useTeam/dashboard.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -974,8 +1002,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/news`
 
-- **Página:** [frontend/src/pages/SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) (884 líneas)
-- **Componentes y hooks suyos (27):**
+- **Página:** [frontend/src/pages/SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) (885 líneas)
+- **Componentes y hooks suyos (28):**
   - [frontend/src/components/AvisoDelBarrido.tsx](../frontend/src/components/AvisoDelBarrido.tsx)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/BotonDeBorrado.tsx](../frontend/src/components/BotonDeBorrado.tsx)
@@ -993,6 +1021,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/clases/colores.ts](../frontend/src/components/clases/colores.ts)
   - [frontend/src/components/clases/frases.ts](../frontend/src/components/clases/frases.ts)
   - [frontend/src/config/flags.ts](../frontend/src/config/flags.ts)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -1014,12 +1043,13 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 ### `/transparency`
 
 - **Página:** [frontend/src/pages/TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) (1022 líneas)
-- **Componentes y hooks suyos (15):**
+- **Componentes y hooks suyos (16):**
   - [frontend/src/charts/Chart.tsx](../frontend/src/charts/Chart.tsx)
   - [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/useTeam/entrenamiento.ts](../frontend/src/hooks/useTeam/entrenamiento.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
@@ -1050,14 +1080,15 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/uso`
 
-- **Página:** [frontend/src/pages/UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) (1637 líneas)
-- **Componentes y hooks suyos (12):**
+- **Página:** [frontend/src/pages/UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) (1633 líneas)
+- **Componentes y hooks suyos (13):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/Insights.tsx](../frontend/src/components/Insights.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/PersonasEnElTiempo.tsx](../frontend/src/components/PersonasEnElTiempo.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
+  - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
@@ -1122,7 +1153,7 @@ pantalla no estorba; uno mediano que leen veintiséis, sí.
 | 15686 | 682 | 23 | [backend/app/application/queries/squad.py](../backend/app/application/queries/squad.py) |
 | 15528 | 1294 | 12 | [backend/app/domain/engines/mercado_comparable.py](../backend/app/domain/engines/mercado_comparable.py) |
 | 15080 | 520 | 29 | [backend/app/domain/value_objects/ht_constants.py](../backend/app/domain/value_objects/ht_constants.py) |
-| 13051 | 421 | 31 | [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx) |
+| 13144 | 424 | 31 | [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx) |
 | 12392 | 1549 | 8 | [frontend/src/charts/chartOptions.ts](../frontend/src/charts/chartOptions.ts) |
 | 12096 | 1512 | 8 | [backend/app/application/queries/economy.py](../backend/app/application/queries/economy.py) |
 | 11976 | 998 | 12 | [backend/app/application/queries/precio_comparable.py](../backend/app/application/queries/precio_comparable.py) |

@@ -1,7 +1,8 @@
 import { EnlaceATransparencia } from "../components/EnlaceATransparencia";
 import { useMemo, useState } from "react";
 import clsx from "clsx";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import type { CustomSeriesRenderItem, EChartsOption } from "echarts";
 import { Chart } from "../charts/Chart";
@@ -1672,7 +1673,7 @@ export function PlayerBalancePage() {
   // transferencias» lleva escondido desde septiembre y la petición seguía
   // saliendo en cada visita a Transferencias, 164 ms y 35 kB para un
   // contador que nadie ve.
-  const intentos = useQuery({
+  const intentos = useConsulta({
     queryKey: ["transfer-attempts", TEAM_ID],
     queryFn: () => api.transferAttempts(TEAM_ID),
     enabled: INTENTOS_DE_TRANSFERENCIA_VISIBLES,
@@ -3372,7 +3373,7 @@ const SKILL_HEADERS: [string, [string, string]][] = [
 
 function TransferAttemptsSection() {
   const qc = useQueryClient();
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error } = useConsulta({
     queryKey: ["transfer-attempts", TEAM_ID],
     queryFn: () => api.transferAttempts(TEAM_ID),
   });

@@ -4,7 +4,7 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
 
@@ -17,7 +17,7 @@ export const useEconomy = (
    *  la pide para decir el valor «en veces la caja» (2026-11-21). */
   enabled = true,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: ["economy", TEAM_ID, horizonWeeks, conSeries],
     queryFn: () => api.economy(TEAM_ID, horizonWeeks, conSeries),
     enabled,

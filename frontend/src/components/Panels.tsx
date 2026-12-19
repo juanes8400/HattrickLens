@@ -250,17 +250,20 @@ export function Note({ children }: { children: React.ReactNode }) {
 
 export function Loading() {
   const { t } = useTranslation();
-  // El esqueleto es puramente visual: cuatro cajas que laten. Para quien usa
-  // un lector de pantalla eso no existe, y la página se quedaba muda hasta
-  // que llegaban los datos. `role="status"` la hace anunciarse, y el texto
-  // oculto le da algo que leer (2026-08-31).
+  // El esqueleto son cuatro cajas que laten. Para quien usa un lector de
+  // pantalla eso no existe: `role="status"` la hace anunciarse y el texto le
+  // da algo que leer (2026-08-31). Desde el 2026-12-19 el texto se ve: donde
+  // antes salían los datos de la última visita ahora se espera, y unas cajas
+  // grises sin explicación parecían una pantalla rota.
   return (
     <div
       role="status"
       aria-busy="true"
       className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0"
     >
-      <span className="sr-only">{t("comun.cargando", "Cargando…")}</span>
+      <span className="col-span-full text-sm text-[var(--muted)]">
+        {t("comun.esperando", "Esperando datos…")}
+      </span>
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}

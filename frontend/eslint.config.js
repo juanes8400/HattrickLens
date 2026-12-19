@@ -27,6 +27,20 @@ export default tseslint.config(
         "warn",
         { argsIgnorePattern: "^_", varsIgnorePattern: "^_" },
       ],
+      // Las pantallas piden sus datos con `useConsulta`, que no enseña lo
+      // guardado de antes mientras llega lo nuevo.
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "@tanstack/react-query",
+              importNames: ["useQuery"],
+              message: "Usa `useConsulta` (src/hooks/useConsulta.ts).",
+            },
+          ],
+        },
+      ],
     },
   },
 );

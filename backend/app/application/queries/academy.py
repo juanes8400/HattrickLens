@@ -377,6 +377,7 @@ class AcademyQueryService:
             desde = await self._ultimo_entrenamiento_juvenil(team_id, now)
         else:
             desde = (now or datetime.now(UTC)) - timedelta(weeks=int(ventana))
+        pedido = desde
         ahora = await self.skill_scores(
             team_id,
             soon_max_days=soon_max_days,
@@ -427,7 +428,7 @@ class AcademyQueryService:
         nuevas = await self._latest_snapshots(team_id)
 
         jugadores: list[dict[str, Any]] = []
-        subidas = techos_nuevos = 0
+        subidas = techos_nuevos = niveles_nuevos = topes_nuevos = 0
         for snap, player in nuevas:
             vieja = viejas.get(player.ht_youth_player_id)
             habilidades: dict[str, dict[str, Any]] = {}
@@ -441,15 +442,33 @@ class AcademyQueryService:
                 # puntaje: sin marcarlo, la cifra sube y no hay ninguna flecha
                 # que lo explique.
                 techo_revelado = vieja is not None and techo_antes is None and techo is not None
+                # LAS OTRAS DOS NOTICIAS QUE DEJA UN ENTRENAMIENTO (2026-12-19,
+                # Gonzalo Satizábal, que no salía en el parte). Salen de
+                # comparar las dos fotos, sin esperar a que lo diga nadie: un
+                # nivel que no se sabía y ahora sí, y una habilidad que llegó a
+                # su máximo. Lo segundo puede pasar sin que el número se mueva:
+                # ya tenía 5 y ahora Hattrick dice que de ahí no pasa.
+                nivel_revelado = vieja is not None and anterior is None and actual is not None
+                tope_alcanzado = (
+                    vieja is not None
+                    and bool(getattr(snap, f"{skill}_max_reached"))
+                    and not getattr(vieja, f"{skill}_max_reached")
+                )
                 if subio:
                     subidas += 1
                 if techo_revelado:
                     techos_nuevos += 1
+                if nivel_revelado:
+                    niveles_nuevos += 1
+                if tope_alcanzado:
+                    topes_nuevos += 1
                 habilidades[skill] = {
                     "current": actual,
                     "max": techo,
                     "before": anterior if subio else None,
                     "maxNewlyKnown": techo_revelado,
+                    "currentNewlyKnown": nivel_revelado,
+                    "maxJustReached": tope_alcanzado,
                 }
             jugadores.append(
                 {
@@ -470,6 +489,10 @@ class AcademyQueryService:
         return {
             "window": ventana,
             "since": _iso_o_nada(desde),
+            # Cuándo empieza la ventana aunque no haya foto de entonces: deja
+            # distinguir «no sé cuándo entrenaron» de «entrenaron antes de tu
+            # primera sincronización».
+            "windowStart": _iso_o_nada(pedido),
             # Sin pasado con el que comparar no se inventa uno: la pantalla
             # enseña los puntajes quietos y lo dice.
             "hasBaseline": antes is not None,
@@ -498,6 +521,8 @@ class AcademyQueryService:
             "summary": {
                 "skillsUp": subidas,
                 "ceilingsRevealed": techos_nuevos,
+                "levelsRevealed": niveles_nuevos,
+                "maxReached": topes_nuevos,
                 "arrivals": llegados,
                 "departures": bajas,
                 # Lo que TIENE que sumar la fila de movimientos de cualquier

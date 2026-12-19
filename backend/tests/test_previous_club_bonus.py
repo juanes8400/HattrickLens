@@ -221,6 +221,85 @@ def test_finds_a_real_resale_and_computes_the_exact_commission() -> None:
     asyncio.run(run())
 
 
+def test_un_canterano_cobra_el_2_por_ciento_de_cada_reventa() -> None:
+    """2026-12-19, Julián Álvarez. La regla oficial da al club de formación un
+    2% de CADA venta posterior, juegue o no; el club anterior sólo cobra en la
+    siguiente a la nuestra. Aquí hay dos reventas y 1 partido con nosotros:
+    2,25% de la primera y 2% de la segunda."""
+    transfers = [
+        _transfer(104, buyer=4, seller=3, price=1_000_000, deadline="2026-09-10 10:00:00"),
+        _transfer(103, buyer=3, seller=2, price=500_000, deadline="2026-08-10 10:00:00"),
+        _transfer(102, buyer=2, seller=OUR_HT_TEAM_ID, price=200_000, deadline="2026-01-01 00:00:00"),
+    ]
+
+    async def run() -> None:
+        uow, chpp, team_id = await _setup(
+            transfers, [_match(1, match_type=1)], {1: [_lineup_entry(PLAYER_ID, 5.0)]}
+        )
+        async with uow as u:
+            jugador = await u.session.scalar(
+                select(m.Player).where(m.Player.ht_player_id == PLAYER_ID)
+            )
+            jugador.mother_club_team_id = OUR_HT_TEAM_ID
+            await u.session.commit()
+
+        handler = SyncTeamHandler(uow, chpp)
+        async with uow as u:
+            await handler._vigilar_reventa(u, team_id, PLAYER_ID)
+            await u.session.commit()
+            # La segunda mirada no repite nada.
+            await handler._vigilar_reventa(u, team_id, PLAYER_ID)
+            await u.session.commit()
+
+            bonos = (
+                await u.session.execute(
+                    select(m.PreviousClubBonus).order_by(m.PreviousClubBonus.resale_transfer_id)
+                )
+            ).scalars().all()
+            assert [(b.resale_transfer_id, b.amount) for b in bonos] == [(103, 11_250), (104, 20_000)]
+            jugador = await u.session.scalar(
+                select(m.Player).where(m.Player.ht_player_id == PLAYER_ID)
+            )
+            assert jugador.resale_closed is False, "un canterano cobra en cada venta futura"
+
+    asyncio.run(run())
+
+
+def test_las_comisiones_viejas_de_canteranos_se_ponen_al_dia() -> None:
+    """Lo anotado sin el 2% se corrige con lo guardado, una sola vez, y el
+    expediente que se cerró como «revendido» se reabre."""
+
+    async def run() -> None:
+        uow, chpp, team_id = await _setup([])
+        async with uow as u:
+            jugador = await u.session.scalar(
+                select(m.Player).where(m.Player.ht_player_id == PLAYER_ID)
+            )
+            jugador.mother_club_team_id = OUR_HT_TEAM_ID
+            jugador.resale_closed = True
+            jugador.resale_closed_reason = "revendido"
+            u.session.add(m.PreviousClubBonus(
+                player_id=jugador.id, ht_player_id=PLAYER_ID,
+                resale_transfer_id=103, resale_price=500_000,
+                resale_deadline=datetime(2026, 8, 10),
+                buyer_team_id=3, seller_team_id=2,
+                games_played_with_us=0, pct_applied=0.0, amount=0,
+                computed_at=datetime(2026, 8, 11),
+            ))
+            await u.session.commit()
+
+        handler = SyncTeamHandler(uow, chpp)
+        async with uow as u:
+            assert await handler._poner_al_dia_la_formacion(u, team_id) == 1
+            await u.session.commit()
+            assert await handler._poner_al_dia_la_formacion(u, team_id) == 0
+            bono = await u.session.scalar(select(m.PreviousClubBonus))
+            assert bono.pct_applied == pytest.approx(0.02)
+            assert bono.amount == 10_000
+
+    asyncio.run(run())
+
+
 def test_running_twice_never_double_counts_the_same_resale() -> None:
     transfers = [
         _transfer(103, buyer=3, seller=2, price=500000, deadline="2026-08-10 10:00:00"),

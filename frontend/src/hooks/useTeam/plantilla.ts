@@ -4,7 +4,7 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import type { VentanaDeComparacion } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
@@ -18,7 +18,7 @@ export const useSquad = (
   // que ya era la más cara de la aplicación.
   opciones?: { enabled?: boolean },
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: ["squad", TEAM_ID, position, comparisonWindow ?? "change"],
     queryFn: () => api.squad(TEAM_ID, position, comparisonWindow),
     enabled: opciones?.enabled ?? true,
@@ -28,7 +28,7 @@ export const useSquad = (
  *  así que se puede abrir y cerrar sin coste. */
 /** «Precio de venta vs costo» del Comparador; sólo cuando se mira esa vista. */
 export const useVentaVsCosto = (htPlayerId: number) =>
-  useQuery({
+  useConsulta({
     queryKey: ["venta-vs-costo", TEAM_ID, htPlayerId],
     queryFn: () => api.ventaVsCosto(TEAM_ID, htPlayerId),
   });
@@ -37,7 +37,7 @@ export const usePrecioComparable = (
   htPlayerId: number | null,
   opciones?: { enabled?: boolean },
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: ["precio-comparable", TEAM_ID, htPlayerId],
     queryFn: () => api.precioComparable(TEAM_ID, htPlayerId as number),
     enabled: (opciones?.enabled ?? true) && htPlayerId != null,
@@ -49,7 +49,7 @@ export const usePrecioComparable = (
  *  la pantalla más cara de la aplicación: pedirlo al abrirla sería una petición
  *  de más, igual que pasaba con la plantilla. */
 export const usePreciosComparables = (opciones?: { enabled?: boolean }) =>
-  useQuery({
+  useConsulta({
     queryKey: ["precios-comparables", TEAM_ID],
     queryFn: () => api.preciosComparables(TEAM_ID),
     enabled: opciones?.enabled ?? true,

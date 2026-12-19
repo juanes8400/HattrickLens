@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 import { BotonDeBorrado } from "../components/BotonDeBorrado";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -393,7 +394,7 @@ type ChangesTab = "latest" | (typeof HISTORY_WINDOWS)[number]["key"];
  */
 function PreguntaDeVisitas() {
   const qc = useQueryClient();
-  const { data } = useQuery({
+  const { data } = useConsulta({
     queryKey: ["transfer-attempts", TEAM_ID],
     queryFn: () => api.transferAttempts(TEAM_ID),
   });

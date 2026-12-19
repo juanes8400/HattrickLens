@@ -2,7 +2,7 @@ import { useState } from "react";
 import { MensajeDeApoyo } from "../components/ApoyarProyecto";
 import { Panel } from "../components/Panels";
 import { type ViaDeApoyo, hayApoyo, viasPara } from "../config/apoyo";
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 import { TEAM_ID, hasActiveTeam } from "../hooks/useTeam";
 import { api } from "../services/api";
 
@@ -85,7 +85,7 @@ export function ApoyarPage() {
   // alguien que todavía no ha conectado su club, y esa petición le daría 401.
   // El cliente responde a un 401 mandando a la bienvenida, así que pedir el
   // panel aquí expulsaba de la propia página a quien venía a apoyar.
-  const { data } = useQuery({
+  const { data } = useConsulta({
     queryKey: ["dashboard", TEAM_ID],
     queryFn: () => api.dashboard(TEAM_ID),
     enabled: conClub,

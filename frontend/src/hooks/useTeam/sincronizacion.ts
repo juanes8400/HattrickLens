@@ -4,12 +4,12 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID, soloSiEsElMismo } from "./nucleo";
 
 export const useSyncChanges = (syncId?: number | null) =>
-  useQuery({
+  useConsulta({
     queryKey: ["sync-changes", TEAM_ID, syncId ?? null],
     queryFn: () => api.syncChanges(TEAM_ID, syncId),
     // Al cambiar de fecha se mantiene la tabla anterior mientras llega la
@@ -22,7 +22,7 @@ export const useChangesHistory = (
   weeks?: number,
   enabled = true,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: ["changes-history", TEAM_ID, playerId ?? null, weeks ?? null],
     queryFn: () => api.changesHistory(TEAM_ID, playerId, weeks),
     enabled,

@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 import { ErrorState, Loading, Panel } from "../components/Panels";
 import { relative } from "../hooks/useFormat";
 import { api, errorMessage } from "../services/api";
@@ -25,7 +26,7 @@ const MAXIMO = 1000;
 export function LibroDeVisitasPage() {
   const qc = useQueryClient();
   const [texto, setTexto] = useState("");
-  const { data, isLoading, isError, error } = useQuery({
+  const { data, isLoading, isError, error } = useConsulta({
     queryKey: ["guestbook"],
     queryFn: () => api.guestbook(),
   });

@@ -4,12 +4,12 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
 
 export const useAcademy = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["academy", TEAM_ID],
     queryFn: () => api.academy(TEAM_ID),
   });
@@ -17,14 +17,14 @@ export const useAcademy = () =>
 /** Quién trajo a cada canterano. Va aparte de `useAcademy` porque son datos
  *  que sólo mira la pestaña de Ojeadores. */
 export const useAcademyScouts = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["academy-scouts", TEAM_ID],
     queryFn: () => api.academyScouts(TEAM_ID),
   });
 
 /** La cuenta de cada ojeador: coste semanal contra lo que trajo. */
 export const useAcademyScoutsLedger = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["academy-scouts-ledger", TEAM_ID],
     queryFn: () => api.academyScoutsLedger(TEAM_ID),
   });
@@ -35,7 +35,7 @@ export const useAcademyTrainingPlan = (params: {
   soonMaxDays: number;
   weightBase: number;
 }) =>
-  useQuery({
+  useConsulta({
     queryKey: ["academy-training-plan", TEAM_ID, params],
     queryFn: () => api.academyTrainingPlan(TEAM_ID, params),
     enabled: Boolean(params.main && params.secondary),
@@ -55,7 +55,7 @@ export const useAcademySkillScores = (params: {
   trainable: Record<string, number>;
   trainableWeight?: number | null;
 }) =>
-  useQuery({
+  useConsulta({
     queryKey: ["academy-skill-scores", TEAM_ID, params],
     queryFn: () => api.academySkillScores(TEAM_ID, params),
     // Al mover un deslizador se conserva la tabla anterior mientras llega la
@@ -76,7 +76,7 @@ export const useAcademyComparativa = (params: {
   trainable: Record<string, number>;
   trainableWeight?: number | null;
 }) =>
-  useQuery({
+  useConsulta({
     queryKey: ["academy-comparativa", TEAM_ID, params],
     queryFn: () => api.academyComparativa(TEAM_ID, params),
     // Igual que los puntajes: al mover un mando se conserva lo anterior en

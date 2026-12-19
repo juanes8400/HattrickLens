@@ -7,6 +7,7 @@ con este mixin y los demas, asi que los `self.` siguen valiendo igual.
 
 import json
 from datetime import UTC, datetime
+from typing import Any
 
 from app.application.commands.sync_team.base import BaseDeSync
 from app.application.commands.sync_team.comun import (
@@ -24,6 +25,11 @@ from app.application.commands.sync_team.comun import (
 from app.domain.engines import caza_de_comisiones as caza
 from app.domain.engines import mapa_del_barrido
 from app.domain.engines import sync_diff as diff_sync
+from app.domain.engines.ex_player_watch import formado_en_casa
+from app.domain.engines.previous_club_bonus import (
+    previous_club_bonus_pct,
+    resale_commission_pct,
+)
 from app.domain.engines.sync_diff import diff_expedientes_cerrados, diff_previous_club_bonus
 from app.domain.engines.youth_arrival import cuando_cumplio_diecisiete
 from app.domain.ports.repositories import UnitOfWork
@@ -78,11 +84,15 @@ class RellenoMixin(BaseDeSync):
         la cadena (esa le toca al club que sí fue "anterior" en ESA venta).
         transfersplayer.xml viene ordenado del más reciente al más antiguo,
         así que esa reventa, si existe, es la que aparece INMEDIATAMENTE
-        ANTES de nuestra propia venta en la lista."""
+        ANTES de nuestra propia venta en la lista.
+
+        Los derechos de formación son otra cosa (2026-12-19, Julián Álvarez): a
+        un canterano nuestro le toca un 2% de ESA reventa y de TODAS las que
+        vengan después, así que para él se recorren todas. En las posteriores
+        el club anterior ya es otro, y se anotan con cero partidos nuestros."""
         from sqlalchemy import func as sa_func
         from sqlalchemy import select
 
-        from app.domain.engines.previous_club_bonus import previous_club_bonus_pct
         from app.infrastructure.db import models as m
 
         now = datetime.now(UTC)
@@ -121,20 +131,45 @@ class RellenoMixin(BaseDeSync):
         if our_sale_index == 0:
             return False  # nadie nos ha revendido todavía
         resale = transfers[our_sale_index - 1]
-        if resale.get("seller_team_id") != our_sale.get("buyer_team_id"):
+        encadena = resale.get("seller_team_id") == our_sale.get("buyer_team_id")
+
+        formado_aqui = formado_en_casa(
+            player.mother_club_team_id,
+            team.ht_team_id,
+            etapa_de_cantera=(
+                await uow.session.scalar(
+                    select(m.PlayerStint.id)
+                    .where(
+                        m.PlayerStint.player_id == player.id,
+                        m.PlayerStint.from_academy.is_(True),
+                    )
+                    .limit(1)
+                )
+            )
+            is not None,
+        )
+        escrito = False
+        if formado_aqui:
+            # Con la cadena rota no se sabe quién fue el club anterior, pero
+            # la formación no depende de eso: también se cobra.
+            de_formacion = transfers[: our_sale_index - 1 if encadena else our_sale_index]
+            for venta in de_formacion:
+                if await self._anotar_reventa(uow, player, venta, 0, True, now):
+                    escrito = True
+
+        if not encadena:
             # Cadena rota (defensivo, no debería pasar): la venta previa en
             # la lista no encaja con quien nos compró, no se inventa una
             # comisión sobre una cadena que no se puede confirmar.
-            return False
+            return escrito
 
-        resale_transfer_id = resale.get("ht_transfer_id")
         already = await uow.session.scalar(
             select(m.PreviousClubBonus.id).where(
-                m.PreviousClubBonus.resale_transfer_id == resale_transfer_id
+                m.PreviousClubBonus.resale_transfer_id == resale.get("ht_transfer_id")
             )
         )
         if already is not None:
-            return False
+            return escrito
 
         # Los partidos se cuentan POR ETAPA, no por jugador.
         #
@@ -220,7 +255,12 @@ class RellenoMixin(BaseDeSync):
                 )
 
         if games is None:
-            return False
+            # Sin partidos contados no hay club anterior que calcular, pero la
+            # formación se cobra igual: mejor el 2% seguro que nada.
+            if formado_aqui:
+                await self._anotar_reventa(uow, player, resale, 0, True, now)
+                return True
+            return escrito
 
         if etapa is not None and etapa.games_played_for_us is None:
             etapa.games_played_for_us = games
@@ -229,20 +269,42 @@ class RellenoMixin(BaseDeSync):
             player.games_played_for_us = games
             player.games_played_for_us_computed_at = now
 
-        pct = previous_club_bonus_pct(games)
-        price = resale.get("price", 0)
-        deadline_str = resale.get("deadline", "")
-        resale_deadline = ht_to_utc(deadline_str) or now
+        await self._anotar_reventa(uow, player, resale, games, formado_aqui, now)
+        return True
 
+    async def _anotar_reventa(
+        self,
+        uow: UnitOfWork,
+        player: Any,
+        venta: dict[str, Any],
+        games: int,
+        formado_aqui: bool,
+        now: datetime,
+    ) -> bool:
+        """Guarda lo que nos tocó de una reventa; `False` si ya estaba."""
+        from sqlalchemy import select
+
+        from app.infrastructure.db import models as m
+
+        transfer_id = venta.get("ht_transfer_id")
+        ya = await uow.session.scalar(
+            select(m.PreviousClubBonus.id).where(
+                m.PreviousClubBonus.resale_transfer_id == transfer_id
+            )
+        )
+        if ya is not None:
+            return False
+        pct = resale_commission_pct(games, formado_aqui=formado_aqui) or 0.0
+        price = venta.get("price", 0)
         uow.session.add(
             m.PreviousClubBonus(
                 player_id=player.id,
-                ht_player_id=ht_player_id,
-                resale_transfer_id=resale_transfer_id,
+                ht_player_id=player.ht_player_id,
+                resale_transfer_id=transfer_id,
                 resale_price=price,
-                resale_deadline=resale_deadline,
-                buyer_team_id=resale.get("buyer_team_id", 0),
-                seller_team_id=resale.get("seller_team_id", 0),
+                resale_deadline=ht_to_utc(venta.get("deadline", "")) or now,
+                buyer_team_id=venta.get("buyer_team_id", 0),
+                seller_team_id=venta.get("seller_team_id", 0),
                 games_played_with_us=games,
                 pct_applied=pct,
                 amount=round(price * pct),
@@ -250,6 +312,79 @@ class RellenoMixin(BaseDeSync):
             )
         )
         return True
+
+    async def _poner_al_dia_la_formacion(self, uow: UnitOfWork, team_id: int) -> int:
+        """Añade los derechos de formación a lo que se guardó sin ellos.
+
+        2026-12-19. Las comisiones de canteranos se anotaron durante meses con
+        sólo la parte de club anterior, y su expediente podía quedar cerrado
+        como «revendido» cuando un canterano cobra en cada venta futura. Todo
+        sale de lo ya guardado: el porcentaje se rehace con los partidos de la
+        propia fila, así que repetirlo no cambia nada, y sirve también al revés
+        si la ficha acaba diciendo que el club de origen era otro.
+
+        Devuelve cuántos expedientes volvió a abrir.
+        """
+        from sqlalchemy import select
+
+        from app.infrastructure.db import models as m
+
+        equipo = await uow.session.get(m.Team, team_id)
+        if equipo is None:
+            return 0
+        de_cantera = set(
+            (
+                await uow.session.execute(
+                    select(m.PlayerStint.player_id).where(
+                        m.PlayerStint.team_id == team_id,
+                        m.PlayerStint.from_academy.is_(True),
+                    )
+                )
+            ).scalars()
+        )
+
+        def formado_aqui(jugador: Any) -> bool:
+            return formado_en_casa(
+                jugador.mother_club_team_id,
+                equipo.ht_team_id,
+                etapa_de_cantera=jugador.id in de_cantera,
+            )
+
+        comisiones = (
+            await uow.session.execute(
+                select(m.PreviousClubBonus, m.Player)
+                .join(m.Player, m.Player.id == m.PreviousClubBonus.player_id)
+                .where(m.Player.team_id == team_id)
+            )
+        ).all()
+        for bono, jugador in comisiones:
+            pct = (
+                resale_commission_pct(bono.games_played_with_us, formado_aqui=formado_aqui(jugador))
+                or 0.0
+            )
+            if abs(bono.pct_applied - pct) > 1e-6:
+                bono.pct_applied = pct
+                bono.amount = round(bono.resale_price * pct)
+
+        cerrados = (
+            await uow.session.execute(
+                select(m.Player).where(
+                    m.Player.team_id == team_id,
+                    m.Player.resale_closed.is_(True),
+                    m.Player.resale_closed_reason == "revendido",
+                )
+            )
+        ).scalars()
+        reabiertos = 0
+        for jugador in cerrados:
+            if not formado_aqui(jugador):
+                continue
+            jugador.resale_closed = False
+            jugador.resale_closed_reason = None
+            # Que lo vuelva a mirar: puede haber reventas posteriores sin anotar.
+            jugador.previous_club_bonus_checked_at = None
+            reabiertos += 1
+        return reabiertos
 
     async def execute_backfill_batch(
         self,
@@ -460,6 +595,8 @@ class RellenoMixin(BaseDeSync):
                 on_progress,
                 f"{reabiertos} expediente(s) se habian cerrado sin venta y si la tenian",
             )
+        de_formacion = await self._poner_al_dia_la_formacion(uow, team_id)
+        if reabiertos or de_formacion:
             pendientes = await self.pendientes_de_ficha(uow, team_id, revisar_desde)
             ficha = set(pendientes["ficha"])
             precio = set(pendientes["precio"])
@@ -797,6 +934,9 @@ class RellenoMixin(BaseDeSync):
                     amount=round(bono.amount / tasa),
                     games=bono.games_played_with_us,
                     pct=bono.pct_applied,
+                    pct_formacion=round(
+                        bono.pct_applied - previous_club_bonus_pct(bono.games_played_with_us), 6
+                    ),
                     currency=moneda,
                 )
                 result.changes.append(_as_change_row(cambio))

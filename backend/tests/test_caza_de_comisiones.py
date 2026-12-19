@@ -149,3 +149,16 @@ def test_la_frase_de_la_comision_dice_de_donde_sale_el_numero() -> None:
     assert "183,600" in c.summary or "183.600" in c.summary
     assert "3%" in c.summary
     assert "17 partidos" in c.summary
+
+    de_cantera = diff_previous_club_bonus(
+        player_name="J", resale_price=100, amount=2, games=0, pct=0.02,
+        currency="US$", pct_formacion=0.02,
+    )
+    assert de_cantera.summary.endswith("(2% por derechos de formación)")
+    las_dos = diff_previous_club_bonus(
+        player_name="J", resale_price=100, amount=2, games=1, pct=0.0225,
+        currency="US$", pct_formacion=0.02,
+    )
+    assert las_dos.summary.endswith(
+        "(2% por derechos de formación y 0.25% por 1 partidos con nosotros)"
+    )

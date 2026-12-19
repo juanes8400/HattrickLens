@@ -1,10 +1,7 @@
 import { dateTime, cifra } from "../hooks/useFormat";
 import { Suspense, lazy, useMemo, useState } from "react";
-import {
-  keepPreviousData,
-  useQuery,
-  useQueryClient,
-} from "@tanstack/react-query";
+import { keepPreviousData, useQueryClient } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 import { ErrorState, Panel } from "../components/Panels";
 import { PanelDePestanas, Tabs } from "../components/Tabs";
 import {
@@ -42,8 +39,7 @@ async function cargarInverso(): Promise<Textos> {
 /** Los pulsados, uno por botón y en el idioma de la app. Mientras llegan los
  *  diccionarios se juntan sólo los que ya se enseñan igual. */
 function usePulsados(): (lista: Pulsado[]) => Pulsado[] {
-  const { data: inverso } = useQuery({
-    // «diccionarios» la deja fuera de la caché guardada (cacheGuardada.ts).
+  const { data: inverso } = useConsulta({
     queryKey: ["diccionarios", "inverso-de-etiquetas"],
     queryFn: cargarInverso,
     staleTime: Infinity,
@@ -218,7 +214,7 @@ export function UsagePage() {
   // Persistido porque es una forma de mirar, no un estado de pantalla: quien
   // viene a ver a los demás quiere verlos también mañana.
   const [excluirme, setExcluirme] = usePersistido("uso.excluirme", false);
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useConsulta({
     // `excluirme` va en la clave: sin él, cambiar el interruptor no pedía
     // nada y la pantalla seguía enseñando lo que ya tenía en caché.
     queryKey: ["usage", dias, excluirme],
@@ -1004,7 +1000,7 @@ function Registro({ dias, excluirme }: { dias: number; excluirme: boolean }) {
   const [texto, setTexto] = useState("");
   const [desdeFila, setDesdeFila] = useState(0);
 
-  const { data, isFetching, error } = useQuery({
+  const { data, isFetching, error } = useConsulta({
     // «Sin mis visitas» también aquí (2026-09-14): antes solo filtraba el
     // resumen y el registro seguía enseñando cada clic propio.
     queryKey: [
@@ -1303,7 +1299,7 @@ function Reportes() {
     true,
   );
   const cliente = useQueryClient();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useConsulta({
     queryKey: ["reportes-de-fallos", soloPendientes],
     queryFn: () => api.reportes(soloPendientes),
   });
@@ -1426,7 +1422,7 @@ function Avisos() {
   const [enviando, setEnviando] = useState(false);
   const [fallo, setFallo] = useState<string | null>(null);
   const cliente = useQueryClient();
-  const { data, isLoading, error } = useQuery({
+  const { data, isLoading, error } = useConsulta({
     queryKey: ["avisos-del-autor"],
     queryFn: () => api.avisos(),
   });

@@ -4,7 +4,7 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
 
@@ -19,7 +19,7 @@ export const useLineup = (
    *  pedía nada y la pantalla seguía con lo de antes en caché. */
   entrenando = false,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: [
       "lineup",
       TEAM_ID,

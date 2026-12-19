@@ -4,6 +4,9 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
+// La sesión no es un dato del juego: el menú la lee al abrirse y hacerla
+// esperar apagaría enlaces un instante.
+// eslint-disable-next-line no-restricted-imports
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../services/api";
 

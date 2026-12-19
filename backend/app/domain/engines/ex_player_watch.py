@@ -52,6 +52,20 @@ def es_canterano(mother_club_team_id: int | None, nuestro_ht_team_id: int) -> bo
     return bool(mother_club_team_id) and mother_club_team_id == nuestro_ht_team_id
 
 
+def formado_en_casa(
+    mother_club_team_id: int | None, nuestro_ht_team_id: int, *, etapa_de_cantera: bool
+) -> bool:
+    """¿Tenemos sus derechos de formación?
+
+    Manda el club de origen que da Hattrick (cero incluido: es "preguntado y no
+    trae club"). Mientras no se haya leído su ficha, sirve la etapa: vendido
+    sin haberlo comprado nunca es de la cantera.
+    """
+    if mother_club_team_id is None:
+        return etapa_de_cantera
+    return es_canterano(mother_club_team_id, nuestro_ht_team_id)
+
+
 def desaparecio_de_hattrick(codigo_de_error: int | None) -> bool:
     """Despedido o retirado: su ficha ya no existe."""
     return codigo_de_error == CODIGO_JUGADOR_INEXISTENTE
