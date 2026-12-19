@@ -10,6 +10,7 @@ explicar de dónde sale un número.
 import asyncio
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -219,3 +220,59 @@ def test_la_fila_suma_la_plantilla_entera() -> None:
     assert d is not None
     for fila in d["scores"]:
         assert sum(fila["counts"].values()) == 5, fila["skill"]
+
+
+def test_un_nivel_revelado_y_un_maximo_alcanzado_son_noticia() -> None:
+    """2026-12-19, Gonzalo Satizábal: no salía en «Último entrenamiento».
+
+    Se sabía de él cuando el número crecía, y nada más. Comparando las dos
+    fotos hay otras dos noticias: un nivel que no se conocía, y llegar al
+    máximo, que puede pasar sin que el número se mueva.
+    """
+
+    async def go():
+        svc, team_id = await _montar(
+            {
+                "Gonzalo": [(HOY - timedelta(days=10), 5, 5), (HOY, 5, 5)],
+                "Otro": [(HOY - timedelta(days=10), None, 6), (HOY, 4, 6)],
+            }
+        )
+        # En la foto nueva, y sólo en ella, Hattrick dice que de ahí no pasa.
+        foto = await svc._s.scalar(
+            select(m.YouthSnapshot)
+            .where(m.YouthSnapshot.winger == 5)
+            .order_by(m.YouthSnapshot.captured_at.desc())
+            .limit(1)
+        )
+        foto.winger_max_reached = True
+        await svc._s.commit()
+        equipo = await svc._s.get(m.Team, team_id)
+        equipo.youth_last_match_at = HOY - timedelta(days=2)
+        await svc._s.commit()
+        return await svc.comparativa(team_id, "entrenamiento", now=HOY)
+
+    d = run(go())
+    assert d is not None
+    por_nombre = {j["name"].split()[0]: j["skills"]["winger"] for j in d["players"]}
+    assert por_nombre["Gonzalo"]["maxJustReached"] is True
+    assert por_nombre["Gonzalo"]["before"] is None
+    assert por_nombre["Otro"]["currentNewlyKnown"] is True
+    assert por_nombre["Otro"]["before"] is None, "conocerlo no es que haya subido"
+    assert d["summary"]["maxReached"] == 1
+    assert d["summary"]["levelsRevealed"] == 1
+    assert d["summary"]["skillsUp"] == 0
+
+
+def test_sin_foto_anterior_se_sabe_al_menos_cuando_entrenaron() -> None:
+    async def go():
+        svc, team_id = await _montar({"Gonzalo": [(HOY, 5, 5)]})
+        equipo = await svc._s.get(m.Team, team_id)
+        equipo.youth_last_match_at = HOY - timedelta(days=2)
+        await svc._s.commit()
+        return await svc.comparativa(team_id, "entrenamiento", now=HOY)
+
+    d = run(go())
+    assert d is not None
+    assert d["since"] is None
+    assert d["windowStart"] is not None
+    assert d["summary"]["maxReached"] == 0

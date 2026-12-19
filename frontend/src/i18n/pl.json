@@ -237,7 +237,8 @@
     "tu": "ty",
     "unJugador": "{{n}} zawodnik",
     "verTodo": "pokaż wszystko",
-    "victoria": "Zwycięstwo"
+    "victoria": "Zwycięstwo",
+    "esperando": "Oczekiwanie na dane…"
   },
   "conectado": {
     "incompleta": "Połączenie nie zostało ukończone",
@@ -426,7 +427,8 @@
     "jugador": "Zawodnik",
     "mejorasMeta": "potwierdzone wzrosty i prognoza, zawodnik po zawodniku",
     "mejorasSinJugador": "Wybierz zawodnika, aby zobaczyć jego wzrosty i prognozę.",
-    "entrenamiento": "Trening"
+    "entrenamiento": "Trening",
+    "fidelidadNota": "Postęp i zgromadzone dni liczą się w obrębie obecnego poziomu, a nie od zakupu. Lojalność najpierw rośnie szybko, a potem zwalnia, więc procent nieco wyprzedza dni."
   },
   "equipo": {
     "canchaAria": "Najlepsza pozycja każdego zawodnika na boisku",
@@ -947,7 +949,18 @@
     },
     "yDeSecundario": "a jako drugi",
     "ya": "już",
-    "yaTiene": "Ma już (HTMS28)"
+    "yaTiene": "Ma już (HTMS28)",
+    "sinFotoAnterior": "Juniorzy trenowali {{fecha}}, przed twoją pierwszą synchronizacją: nie ma z czym porównać. Następny trening pojawi się tutaj.",
+    "nivelesRevelados": "odkryto poziom {{n}}",
+    "topesAlcanzados": "{{n}} osiągnęło maksimum",
+    "nadieSubio": "Nikt nie awansował o poziom na tym treningu.",
+    "unTopeFrase": "Jedna umiejętność osiągnęła maksimum.",
+    "variosTopesFrase": "Umiejętności, które osiągnęły maksimum: {{n}}.",
+    "unNivelFrase": "Odkryto poziom jednej umiejętności.",
+    "variosNivelesFrase": "Odkryto poziom umiejętności: {{n}}.",
+    "nivelRevelado": "odkryty poziom: {{v}}",
+    "llegoAlMaximo": "osiągnęła maksimum ({{v}})",
+    "llegoAlMaximoSinNivel": "osiągnęła maksimum"
   },
   "layout": {
     "abriendoHattrick": "Otwieranie Hattricka…",

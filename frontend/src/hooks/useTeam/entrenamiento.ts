@@ -4,12 +4,12 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
 
 export const useTrainingForecast = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["training", TEAM_ID],
     queryFn: () => api.trainingForecast(TEAM_ID),
   });
@@ -17,7 +17,7 @@ export const useTrainingForecast = () =>
 /** El parte del último entrenamiento. Se pide sólo con su pestaña abierta:
  *  es una pregunta puntual, no parte de la pantalla. */
 export const useUltimoEntrenamiento = (enabled = true) =>
-  useQuery({
+  useConsulta({
     queryKey: ["ultimo-entrenamiento", TEAM_ID],
     queryFn: () => api.ultimoEntrenamiento(TEAM_ID),
     enabled,
@@ -26,7 +26,7 @@ export const useUltimoEntrenamiento = (enabled = true) =>
   });
 
 export const usePostMatchTraining = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["post-match-training", TEAM_ID],
     queryFn: () => api.postMatchTraining(TEAM_ID),
     // El porcentaje/tipo de entrenamiento puede haber cambiado mediante un
@@ -39,7 +39,7 @@ export const usePostMatchTraining = () =>
 /** El A posteriori (8.3.0). Sólo con su pestaña abierta; como el de antes,
  *  se vuelve a pedir al volver: un sync en otra pestaña lo cambia. */
 export const useAprovechamiento = (enabled = true) =>
-  useQuery({
+  useConsulta({
     queryKey: ["aprovechamiento", TEAM_ID],
     queryFn: () => api.aprovechamiento(TEAM_ID),
     enabled,
@@ -48,7 +48,7 @@ export const useAprovechamiento = (enabled = true) =>
   });
 
 export const useTrainingFormula = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["training-formula", TEAM_ID],
     queryFn: () => api.trainingFormula(TEAM_ID),
     refetchOnMount: "always",
@@ -59,7 +59,7 @@ export const useTrainingSquad = (
   trainingType?: number | null,
   includeThisWeek = true,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: [
       "training-squad",
       TEAM_ID,
@@ -72,7 +72,7 @@ export const useTrainingSquad = (
   });
 
 export const useTrainingDevelopment = (enabled = true) =>
-  useQuery({
+  useConsulta({
     queryKey: ["training-development", TEAM_ID],
     queryFn: () => api.trainingDevelopment(TEAM_ID),
     enabled,

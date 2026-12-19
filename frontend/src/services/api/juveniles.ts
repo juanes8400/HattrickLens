@@ -136,6 +136,8 @@ export interface AcademyComparativa {
   window: string;
   /** Desde cuándo se compara. `null` si no hay con qué. */
   since: string | null;
+  /** Cuándo empieza la ventana, aunque no haya foto de entonces. */
+  windowStart: string | null;
   /** `false` cuando la ventana empieza antes del primer dato guardado: no se
    *  compara nada y la pantalla lo dice, en vez de inventar una comparación. */
   hasBaseline: boolean;
@@ -162,12 +164,18 @@ export interface AcademyComparativa {
         /** El techo se reveló dentro de la ventana: no mueve el nivel pero sí
          *  el puntaje. */
         maxNewlyKnown: boolean;
+        /** El nivel no se sabía y ahora sí. No es una subida. */
+        currentNewlyKnown: boolean;
+        /** Llegó a su máximo dentro de la ventana: ya no puede mejorar. */
+        maxJustReached: boolean;
       }
     >;
   }[];
   summary: {
     skillsUp: number;
     ceilingsRevealed: number;
+    levelsRevealed: number;
+    maxReached: number;
     arrivals: number;
     departures: number;
     /** Lo que tiene que sumar la fila de movimientos de cualquier habilidad:

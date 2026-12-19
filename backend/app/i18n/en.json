@@ -2221,5 +2221,10 @@
   "Resumen": "Summary",
   "Consultando la división de los rivales de Copa...": "Checking the division of your Cup opponents...",
   "{} llegó a la cantera con {} años": "{} joined the youth academy aged {}",
-  "{} llegó a la cantera": "{} joined the youth academy"
+  "{} llegó a la cantera": "{} joined the youth academy",
+  "Si se vende, te toca el {} por derechos de formación. La subasta cierra el {} (UTC).": "If he's sold, you get {} as mother club. The auction closes on {} (UTC).",
+  "Si se vende, te toca al menos el {} por derechos de formación. La subasta cierra el {} (UTC).": "If he's sold, you get at least {} as mother club. The auction closes on {} (UTC).",
+  "Si se vende, te toca el {}: {} por derechos de formación y {} como club anterior. La subasta cierra el {} (UTC).": "If he's sold, you get {}: {} as mother club and {} as previous club. The auction closes on {} (UTC).",
+  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación)": "{} was resold for {} {}: you get {} {} ({} as mother club)",
+  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación y {} por {} partidos con nosotros)": "{} was resold for {} {}: you get {} {} ({} as mother club and {} for {} matches with us)"
 }

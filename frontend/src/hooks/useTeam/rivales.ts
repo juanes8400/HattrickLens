@@ -4,7 +4,7 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import type { PitchZoneMethod } from "../../services/api";
 import { TEAM_ID, soloSiEsElMismo } from "./nucleo";
@@ -18,7 +18,7 @@ export const useRivalScouting = (
   pitchZoneMethodOwn: PitchZoneMethod = "submitted",
   pitchZoneMethodRival: PitchZoneMethod = "average",
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: [
       "rival-scouting",
       TEAM_ID,

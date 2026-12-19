@@ -173,7 +173,8 @@
       "D": "S",
       "E": "P",
       "V": "V"
-    }
+    },
+    "esperando": "In attesa dei dati…"
   },
   "dashboard": {
     "asegurado": "Assicurato {{cifra}}",
@@ -357,7 +358,8 @@
     "jugador": "Giocatore",
     "mejorasMeta": "aumenti confermati e previsione, giocatore per giocatore",
     "mejorasSinJugador": "Scegli un giocatore per vedere i suoi aumenti e la sua previsione.",
-    "entrenamiento": "Allenamento"
+    "entrenamiento": "Allenamento",
+    "fidelidadNota": "Il progresso e i giorni accumulati si contano all'interno del livello attuale, non dall'acquisto. La fedeltà sale in fretta all'inizio e poi rallenta, quindi la percentuale è un po' più avanti dei giorni."
   },
   "alertas": {
     "abrirCentro": "Apri il centro avvisi →",
@@ -1132,7 +1134,18 @@
     },
     "yDeSecundario": "e di secondario",
     "ya": "ora",
-    "yaTiene": "Ha già (HTMS28)"
+    "yaTiene": "Ha già (HTMS28)",
+    "sinFotoAnterior": "Le giovanili si sono allenate il {{fecha}}, prima della tua prima sincronizzazione: non c'è nulla con cui confrontare. Il prossimo allenamento comparirà qui.",
+    "nivelesRevelados": "è stato rivelato il livello di {{n}}",
+    "topesAlcanzados": "{{n}} hanno raggiunto il massimo",
+    "nadieSubio": "Nessuno è salito di livello in questo allenamento.",
+    "unTopeFrase": "Un'abilità ha raggiunto il massimo.",
+    "variosTopesFrase": "{{n}} abilità hanno raggiunto il massimo.",
+    "unNivelFrase": "È stato rivelato il livello di un'abilità.",
+    "variosNivelesFrase": "È stato rivelato il livello di {{n}} abilità.",
+    "nivelRevelado": "livello rivelato: {{v}}",
+    "llegoAlMaximo": "ha raggiunto il massimo ({{v}})",
+    "llegoAlMaximoSinNivel": "ha raggiunto il massimo"
   },
   "apoyo": {
     "boton": "Offrimi un caffè",

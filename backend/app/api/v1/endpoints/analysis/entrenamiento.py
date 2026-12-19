@@ -322,6 +322,7 @@ async def _desarrollo(session: AsyncSession, team_id: int) -> dict[str, Any]:
                 "decimalLevel": row.decimal_level,
                 "progressPct": row.progress_pct,
                 "daysInClub": row.days_in_club,
+                "levelStartDay": row.level_start_day,
                 "lastImprovement": row.last_improvement,
                 "nextLevel": row.next_level,
                 "daysToNextLevel": row.days_to_next_level,

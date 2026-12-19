@@ -149,6 +149,9 @@ def test_development_view_uses_experience_history_and_the_fixed_loyalty_curve() 
     assert exp_row.points_per_level == 100
     assert exp_row.progress_pct is not None
     assert loyalty_row.days_in_club == 91
+    # Nivel 10 desde el día 76: el 11 llega en el 94, y la tabla cuenta
+    # dentro de ese tramo.
+    assert loyalty_row.level_start_day == 76
     assert loyalty_row.calculated_level == loyalty_level(91)
     assert loyalty_row.decimal_level == loyalty_decimal(91)
     assert loyalty_row.progress_pct == loyalty_progress_pct(91)

@@ -4,7 +4,7 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import type {
   Formation,
@@ -22,7 +22,7 @@ export const useLeague = (
   runs = 10_000,
   pitchZoneMethod: LeaguePitchZoneMethod = "average",
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: ["league", TEAM_ID, runs, pitchZoneMethod],
     queryFn: () => api.league(TEAM_ID, runs, pitchZoneMethod),
     // Cambiar de resumen no cambia de sujeto --sigue siendo la misma serie--,
@@ -38,7 +38,7 @@ export const useLeagueTeamOfWeek = (
   centralDefenders?: number,
   innerMidfielders?: number,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: [
       "league-team-of-week",
       TEAM_ID,
@@ -72,7 +72,7 @@ export const useLeagueComparison = (
   enabled = true,
   incluirCopa = false,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: ["league-comparison", TEAM_ID, logTsi, top11, incluirCopa],
     queryFn: () => api.leagueComparison(TEAM_ID, logTsi, top11, incluirCopa),
     enabled,
@@ -86,7 +86,7 @@ export const useLeagueComparison = (
 /** Los sectores de cada equipo de la serie, para la flor del Dashboard. Sólo
  *  lee la base, así que es barato. */
 export const useSectoresRecientes = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["sectores-recientes", TEAM_ID],
     queryFn: () => api.sectoresRecientes(TEAM_ID),
   });

@@ -173,7 +173,8 @@
       "V": "S",
       "E": "U",
       "D": "N"
-    }
+    },
+    "esperando": "Warten auf Daten…"
   },
   "dashboard": {
     "plantilla": "{{n}} Spieler · Durchschnittsalter {{edad}}",
@@ -357,7 +358,8 @@
     "jugador": "Spieler",
     "mejorasMeta": "bestätigte Steigerungen und Vorschau, Spieler für Spieler",
     "mejorasSinJugador": "Wähl einen Spieler, um seine Steigerungen und seine Vorschau zu sehen.",
-    "entrenamiento": "Training"
+    "entrenamiento": "Training",
+    "fidelidadNota": "Fortschritt und angesammelte Tage zählen innerhalb der aktuellen Stufe, nicht seit dem Kauf. Die Vereinstreue steigt anfangs schnell und dann langsamer, deshalb liegt der Prozentwert etwas vor den Tagen."
   },
   "alertas": {
     "atencion": "Was deine Aufmerksamkeit braucht",
@@ -1132,7 +1134,18 @@
     "subidas": "Steigerungen",
     "partidoDeEntrenamiento": "Trainingsspiel",
     "entrenanTrasElPartido": "die Jugend trainiert nach jedem ihrer Spiele",
-    "cuandoElProximo": "Das nächste nach dem nächsten Spiel der Jugend."
+    "cuandoElProximo": "Das nächste nach dem nächsten Spiel der Jugend.",
+    "sinFotoAnterior": "Die Jugend hat am {{fecha}} trainiert, vor deiner ersten Synchronisierung: Es gibt nichts zum Vergleichen. Das nächste Training erscheint dann hier.",
+    "nivelesRevelados": "die Stufe von {{n}} wurde aufgedeckt",
+    "topesAlcanzados": "{{n}} haben ihr Maximum erreicht",
+    "nadieSubio": "Niemand ist bei diesem Training aufgestiegen.",
+    "unTopeFrase": "Eine Fähigkeit hat ihr Maximum erreicht.",
+    "variosTopesFrase": "{{n}} Fähigkeiten haben ihr Maximum erreicht.",
+    "unNivelFrase": "Die Stufe einer Fähigkeit wurde aufgedeckt.",
+    "variosNivelesFrase": "Die Stufe von {{n}} Fähigkeiten wurde aufgedeckt.",
+    "nivelRevelado": "Stufe aufgedeckt: {{v}}",
+    "llegoAlMaximo": "hat das Maximum erreicht ({{v}})",
+    "llegoAlMaximoSinNivel": "hat das Maximum erreicht"
   },
   "apoyo": {
     "boton": "Lad mich auf einen Kaffee ein",

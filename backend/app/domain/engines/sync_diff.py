@@ -425,6 +425,7 @@ def diff_previous_club_bonus(
     games: int,
     pct: float,
     currency: str = "",
+    pct_formacion: float = 0.0,
 ) -> Change:
     """Alguien revendio a un ex-jugador nuestro y Hattrick nos paga un %.
 
@@ -435,7 +436,33 @@ def diff_previous_club_bonus(
     Los dos numeros van juntos a proposito: el precio de la reventa explica de
     donde sale la cifra, y los partidos jugados con nosotros explican por que
     el porcentaje es ese y no otro.
+
+    `pct` es el total; `pct_formacion`, la parte que viene de haberlo formado.
     """
+    anterior = pct - pct_formacion
+    reventa, nuestro = thousands(resale_price), thousands(amount)
+    # `:g` y no `:.0%`: la tabla tiene 0,25 % y 2,5 %, que se leian 0% y 2%.
+    de_formacion, de_anterior = f"{pct_formacion * 100:g}%", f"{anterior * 100:g}%"
+    # Una frase entera por caso: el traductor reconoce plantillas completas.
+    if not pct_formacion:
+        summary = (
+            f"{player_name} fue revendido por {reventa} {currency}"
+            f": te tocan {nuestro} {currency}"
+            f" ({de_anterior} por {games} partidos con nosotros)"
+        )
+    elif anterior > 1e-9:
+        summary = (
+            f"{player_name} fue revendido por {reventa} {currency}"
+            f": te tocan {nuestro} {currency}"
+            f" ({de_formacion} por derechos de formación"
+            f" y {de_anterior} por {games} partidos con nosotros)"
+        )
+    else:
+        summary = (
+            f"{player_name} fue revendido por {reventa} {currency}"
+            f": te tocan {nuestro} {currency}"
+            f" ({de_formacion} por derechos de formación)"
+        )
     return Change(
         category="transferencias",
         subject=player_name,
@@ -444,13 +471,7 @@ def diff_previous_club_bonus(
         kind="money",
         after=amount,
         currency=currency,
-        summary=(
-            f"{player_name} fue revendido por {thousands(resale_price)} {currency}"
-            f": te tocan {thousands(amount)} {currency}"
-            f" ({pct:.0%} por {games} partidos con nosotros)"
-        )
-        .replace("  ", " ")
-        .strip(),
+        summary=summary.replace("  ", " ").strip(),
     )
 
 

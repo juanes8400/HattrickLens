@@ -37,7 +37,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 
 import {
   ALTO_DEL_MUNDO,
@@ -163,7 +163,7 @@ export function MapaEnVivo({
 
   // ── En vivo ──────────────────────────────────────────────────────────────
 
-  const { data: nuevos, isFetching } = useQuery({
+  const { data: nuevos, isFetching } = useConsulta({
     // Los filtros van en la clave: sin ellos, cambiar de persona en el
     // desplegable no pedía nada y el mapa seguía con lo de antes en caché.
     queryKey: [

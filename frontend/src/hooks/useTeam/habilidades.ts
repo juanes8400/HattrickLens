@@ -4,7 +4,8 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
 
@@ -13,7 +14,7 @@ export const useSkills = (
   centralDefenders?: number,
   innerMidfielders?: number,
 ) =>
-  useQuery({
+  useConsulta({
     queryKey: [
       "skills",
       TEAM_ID,

@@ -173,7 +173,8 @@
       "V": "W",
       "E": "D",
       "D": "L"
-    }
+    },
+    "esperando": "Waiting for data…"
   },
   "dashboard": {
     "plantilla": "{{n}} players · average age {{edad}}",
@@ -357,7 +358,8 @@
     "jugador": "Player",
     "mejorasMeta": "confirmed skill-ups and forecast, player by player",
     "mejorasSinJugador": "Pick a player to see their skill-ups and forecast.",
-    "entrenamiento": "Training"
+    "entrenamiento": "Training",
+    "fidelidadNota": "Progress and accumulated days are counted within the current level, not since the purchase. Loyalty rises quickly at first and then slows down, so the percentage runs slightly ahead of the days."
   },
   "alertas": {
     "atencion": "What needs your attention",
@@ -1132,7 +1134,18 @@
     "subidas": "improved",
     "partidoDeEntrenamiento": "Training match",
     "entrenanTrasElPartido": "the academy trains after each of its own matches",
-    "cuandoElProximo": "The next one, after the academy's next match."
+    "cuandoElProximo": "The next one, after the academy's next match.",
+    "sinFotoAnterior": "The youth team trained on {{fecha}}, before your first sync, so there is nothing to compare with. The next training will show up here.",
+    "nivelesRevelados": "the level of {{n}} was revealed",
+    "topesAlcanzados": "{{n}} reached their maximum",
+    "nadieSubio": "Nobody gained a level in this training.",
+    "unTopeFrase": "One skill reached its maximum.",
+    "variosTopesFrase": "{{n}} skills reached their maximum.",
+    "unNivelFrase": "The level of one skill was revealed.",
+    "variosNivelesFrase": "The level of {{n}} skills was revealed.",
+    "nivelRevelado": "level revealed: {{v}}",
+    "llegoAlMaximo": "reached its maximum ({{v}})",
+    "llegoAlMaximoSinNivel": "reached its maximum"
   },
   "apoyo": {
     "boton": "Buy me a coffee",

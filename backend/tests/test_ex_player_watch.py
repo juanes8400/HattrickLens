@@ -63,6 +63,15 @@ def test_home_grown_is_decided_by_the_mother_club_id() -> None:
     assert v.es_canterano(0, 537758) is False
 
 
+def test_sin_ficha_leida_vale_la_etapa_de_cantera() -> None:
+    assert v.formado_en_casa(None, 537758, etapa_de_cantera=True) is True
+    assert v.formado_en_casa(None, 537758, etapa_de_cantera=False) is False
+    # Con la ficha leída manda ella, diga lo que diga la etapa.
+    assert v.formado_en_casa(999999, 537758, etapa_de_cantera=True) is False
+    assert v.formado_en_casa(0, 537758, etapa_de_cantera=True) is False
+    assert v.formado_en_casa(537758, 537758, etapa_de_cantera=False) is True
+
+
 def test_a_commission_already_recorded_still_counts_as_resold() -> None:
     """Caso real (Adrian-Ioan Burlac, 442649968): no es canterano, se lo
     revendieron en 2020 y su comisión de 234.090 lleva años guardada. Aun así

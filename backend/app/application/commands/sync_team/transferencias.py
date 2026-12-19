@@ -830,7 +830,23 @@ class TransferenciasMixin(BaseDeSync):
         if equipo is None or jugador is None:
             return False
 
-        canterano = vigilancia.es_canterano(jugador.mother_club_team_id, equipo.ht_team_id)
+        # Con la etapa de respaldo: si su ficha no se ha leído todavía, darlo
+        # por ajeno lo cerraría en la primera reventa y perdería las demás.
+        canterano = vigilancia.formado_en_casa(
+            jugador.mother_club_team_id,
+            equipo.ht_team_id,
+            etapa_de_cantera=(
+                await uow.session.scalar(
+                    select(m.PlayerStint.id)
+                    .where(
+                        m.PlayerStint.player_id == jugador.id,
+                        m.PlayerStint.from_academy.is_(True),
+                    )
+                    .limit(1)
+                )
+            )
+            is not None,
+        )
         salio_sin_comprador = jugador.sold_at is None and jugador.left_team_at is not None
 
         if jugador.sold_at is not None:

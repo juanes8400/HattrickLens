@@ -1453,7 +1453,11 @@ function ExPlayerDashboard({ data }: { data: ExPlayerDetail }) {
                 hint={tx("precio de venta × (1 − % agente)")}
               />
               <Kpi
-                label={tx("Club anterior")}
+                label={
+                  row.isAcademyGraduate
+                    ? tx("Club anterior y formación")
+                    : tx("Club anterior")
+                }
                 value={money(row.resaleBonusShare, balance!.currency)}
                 hint={
                   row.resaleBonusShare > 0

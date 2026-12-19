@@ -4,12 +4,13 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { keepPreviousData, useQueries, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQueries } from "@tanstack/react-query";
+import { esperaPorLoNuevo, useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID } from "./nucleo";
 
 export const useTeamOverview = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["team-overview", TEAM_ID],
     queryFn: () => api.teamOverview(TEAM_ID),
   });
@@ -27,12 +28,19 @@ export const useSeriesDeGrupos = (grupos: number[][]) =>
         placeholderData: keepPreviousData,
       };
     }),
+    // Lo mismo que hace `useConsulta`, que no cubre las listas.
+    combine: (series) =>
+      series.map((s) => ({
+        data: esperaPorLoNuevo(s) ? undefined : s.data,
+        isError: s.isError,
+        error: s.error,
+      })),
   });
 
 /** Clases de Jugador. Sin caché por sincronización en el servidor: la etapa
  *  confirmada a mano y los grupos propios cambian sin sincronizar. */
 export const usePlayerClasses = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["player-classes", TEAM_ID],
     queryFn: () => api.playerClasses(TEAM_ID),
   });
@@ -40,7 +48,7 @@ export const usePlayerClasses = () =>
 /** Quién cambió de clase desde la sincronización anterior, para Cambios.
  *  La primera petición tras sincronizar guarda la lectura de ese sync. */
 export const usePlayerClassChanges = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["player-class-changes", TEAM_ID],
     queryFn: () => api.playerClassChanges(TEAM_ID),
   });

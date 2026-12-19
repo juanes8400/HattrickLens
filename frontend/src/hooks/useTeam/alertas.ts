@@ -4,18 +4,18 @@
  *  pantallas. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../hooks/useTeam"` sigue valiendo igual.
  */
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../useConsulta";
 import { api } from "../../services/api";
 import { TEAM_ID, useInsightArchiveMutation } from "./nucleo";
 
 export const useInsights = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["insights", TEAM_ID],
     queryFn: () => api.insights(TEAM_ID),
   });
 
 export const useArchivedInsights = () =>
-  useQuery({
+  useConsulta({
     queryKey: ["insights-archived", TEAM_ID],
     queryFn: () => api.archivedInsights(TEAM_ID),
   });

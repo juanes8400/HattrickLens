@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.application.queries.academy import AcademyQueryService
@@ -24,9 +24,9 @@ from app.application.queries.precio_comparable import precios_de_la_plantilla
 from app.application.queries.team_overview import TeamOverviewQueryService
 from app.domain.engines import alertas_de_grupo as ag
 from app.domain.engines import alertas_de_plantilla as ap
+from app.domain.engines.ex_player_watch import formado_en_casa
 from app.domain.engines.insights import Insight
 from app.domain.engines.position_engine import habilidades_que_pesan, rate_all
-from app.domain.engines.previous_club_bonus import previous_club_bonus_pct
 from app.domain.engines.training_engine import TrainingSetup, weeks_to_next_level
 from app.domain.value_objects.ht_constants import SKILL_LABELS, is_competitive_match_type
 from app.domain.value_objects.stamina_reference import stamina_forecast_level
@@ -412,16 +412,53 @@ async def comision_a_la_vista_de(session: AsyncSession, team_id: int) -> list[In
         .scalars()
         .all()
     )
+    if not filas:
+        return []
+    equipo = await session.get(m.Team, team_id)
+    ids = [p.id for p in filas]
+    de_cantera = set(
+        (
+            await session.execute(
+                select(m.PlayerStint.player_id).where(
+                    m.PlayerStint.player_id.in_(ids), m.PlayerStint.from_academy.is_(True)
+                )
+            )
+        ).scalars()
+    )
+    # Quien ya pasó por otra reventa tiene otro «club anterior»: de la
+    # siguiente sólo quedan los derechos de formación. Se compara con la venta
+    # porque la reventa puede ser de una etapa vieja --se vendió, volvió y se
+    # volvió a vender--, y ésa no cuenta.
+    ultima_reventa: dict[int, datetime] = {
+        fila[0]: fila[1]
+        for fila in (
+            await session.execute(
+                select(
+                    m.PreviousClubBonus.player_id,
+                    func.max(m.PreviousClubBonus.resale_deadline),
+                )
+                .where(m.PreviousClubBonus.player_id.in_(ids))
+                .group_by(m.PreviousClubBonus.player_id)
+            )
+        ).all()
+    }
+
+    def ya_revendido(p: m.Player) -> bool:
+        cuando, venta = _naive(ultima_reventa.get(p.id)), _naive(p.sold_at)
+        return cuando is not None and (venta is None or cuando > venta)
+
     return ap.comision_a_la_vista(
         [
             ap.Reventa(
                 ht_player_id=p.ht_player_id,
                 name=f"{p.first_name} {p.last_name}",
                 cierra=_naive(p.resale_deadline),  # type: ignore[arg-type]
-                porcentaje=(
-                    previous_club_bonus_pct(p.games_played_for_us)
-                    if p.games_played_for_us is not None
-                    else None
+                partidos=0 if ya_revendido(p) else p.games_played_for_us,
+                formado_aqui=equipo is not None
+                and formado_en_casa(
+                    p.mother_club_team_id,
+                    equipo.ht_team_id,
+                    etapa_de_cantera=p.id in de_cantera,
                 ),
             )
             for p in filas

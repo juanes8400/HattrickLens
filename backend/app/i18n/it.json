@@ -2221,5 +2221,10 @@
   "Resumen": "Riepilogo",
   "Consultando la división de los rivales de Copa...": "Consulto la divisione degli avversari di Coppa...",
   "{} llegó a la cantera con {} años": "{} è arrivato nel settore giovanile a {} anni",
-  "{} llegó a la cantera": "{} è arrivato nel settore giovanile"
+  "{} llegó a la cantera": "{} è arrivato nel settore giovanile",
+  "Si se vende, te toca el {} por derechos de formación. La subasta cierra el {} (UTC).": "Se viene venduto, ti spetta il {} come club formatore. L'asta chiude il {} (UTC).",
+  "Si se vende, te toca al menos el {} por derechos de formación. La subasta cierra el {} (UTC).": "Se viene venduto, ti spetta almeno il {} come club formatore. L'asta chiude il {} (UTC).",
+  "Si se vende, te toca el {}: {} por derechos de formación y {} como club anterior. La subasta cierra el {} (UTC).": "Se viene venduto, ti spetta il {}: {} come club formatore e {} come club precedente. L'asta chiude il {} (UTC).",
+  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación)": "{} è stato rivenduto per {} {}: ti spettano {} {} ({} come club formatore)",
+  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación y {} por {} partidos con nosotros)": "{} è stato rivenduto per {} {}: ti spettano {} {} ({} come club formatore e {} per {} partite con noi)"
 }

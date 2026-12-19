@@ -10,6 +10,7 @@ import { ApoyarProyecto } from "../components/ApoyarProyecto";
 import { ReportarFallo } from "../components/ReportarFallo";
 import { SelectorDeClub } from "../components/SelectorDeClub";
 import { SelectorDeIdioma } from "../components/SelectorDeIdioma";
+import { VeloDeEspera } from "../components/VeloDeEspera";
 import { ImagenOpcional, SELLO_PROVEEDOR } from "../components/ImagenOpcional";
 import { NAV, USO, agrupar, nombreNav, paginaDeRuta } from "./navegacion";
 import { SIGUIENTE_TEMA, useTema, type Tema } from "../hooks/useTheme";
@@ -423,7 +424,9 @@ export function AppLayout() {
             mueva el scroll: sin él, el siguiente tabulador volvería al
             principio de la barra lateral. */}
         <main id="contenido" tabIndex={-1} className="p-4 outline-none sm:p-6">
-          <Outlet />
+          <VeloDeEspera>
+            <Outlet />
+          </VeloDeEspera>
         </main>
       </div>
     </div>

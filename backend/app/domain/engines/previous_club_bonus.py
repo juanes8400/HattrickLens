@@ -58,6 +58,30 @@ def previous_club_bonus_pct(games_played: int) -> float:
     return pct
 
 
+#: Derechos de formación: "el club con los derechos de formación siempre se
+#: lleva un 2% del precio de venta", en CADA venta del jugador menos la
+#: primera, la nuestra (docs/reference/tasas_transferencias_hattrick.html).
+FORMATION_RIGHTS_PCT = 0.02
+
+
+def resale_commission_pct(games_played: int | None, *, formado_aqui: bool) -> float | None:
+    """% TOTAL que nos toca de una reventa: club anterior más formación.
+
+    2026-12-19, caso real de Julián Álvarez: canterano vendido sin jugar ni un
+    partido con el primer equipo. Como club anterior le toca un 0%, pero como
+    club de formación un 2%, y la app sólo miraba la primera tabla.
+
+    `games_played` son los partidos que cuentan para ESTA venta: cero si ya
+    hubo otra reventa antes, porque entonces el club anterior es otro. `None`
+    es que no se sabe cuántos; el total sólo se calla (`None`) si tampoco hay
+    derechos de formación, que no dependen de los partidos.
+    """
+    if games_played is None:
+        return FORMATION_RIGHTS_PCT if formado_aqui else None
+    anterior = previous_club_bonus_pct(games_played)
+    return anterior + FORMATION_RIGHTS_PCT if formado_aqui else anterior
+
+
 def counts_toward_games_played(match_type: int) -> bool:
     """Liga, copa, promoción y amistosos SÍ cuentan para "club anterior"
     (confirmado explícitamente por el usuario 2026-08-14), solo torneos,

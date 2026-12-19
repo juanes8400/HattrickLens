@@ -2,7 +2,7 @@ import { EnlaceATransparencia } from "../components/EnlaceATransparencia";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import clsx from "clsx";
-import { useQuery } from "@tanstack/react-query";
+import { useConsulta } from "../hooks/useConsulta";
 import { api, type Lineup, type LineupHindsight } from "../services/api";
 import { TEAM_ID, useLineup, useSquad } from "../hooks/useTeam";
 import { usePersistido } from "../hooks/usePersistido";
@@ -195,7 +195,7 @@ export function LineupPage() {
     },
   });
 
-  const hindsight = useQuery({
+  const hindsight = useConsulta({
     queryKey: ["lineup-hindsight", TEAM_ID],
     queryFn: () => api.lineupHindsight(TEAM_ID),
     enabled: plantillaLista && disponiblesIds.size >= MINIMUM_LINEUP_PLAYERS,
