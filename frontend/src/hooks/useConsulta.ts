@@ -20,20 +20,46 @@ import {
  *  Así que, mientras se pide lo nuevo, lo guardado se trata como si no
  *  estuviera: `isLoading`, y cada pantalla enseña su espera de siempre. Lo que
  *  aún está fresco no se pide otra vez y sale al instante.
+ *
+ *  Y si lo nuevo no llega porque la petición falla, o porque no hay red, lo
+ *  viejo sigue siendo viejo: React Query lo conserva junto al error, y aquí
+ *  tampoco se enseña.
  */
 export function esperaPorLoNuevo(r: {
   data: unknown;
-  isFetching: boolean;
+  fetchStatus: "fetching" | "paused" | "idle";
+  isError: boolean;
   isFetchedAfterMount: boolean;
   isPlaceholderData: boolean;
 }): boolean {
   return (
     r.data !== undefined &&
-    r.isFetching &&
-    !r.isFetchedAfterMount &&
     // Esto es otra cosa --un mando que se movió-- y lo tapa `VeloDeEspera`.
-    !r.isPlaceholderData
+    !r.isPlaceholderData &&
+    (r.isError || (r.fetchStatus !== "idle" && !r.isFetchedAfterMount))
   );
+}
+
+/** El mismo resultado como si lo viejo no estuviera: esperando mientras se
+ *  pide, y en error si la petición ya falló. */
+export function sinLoViejo<TData, TError>(
+  r: UseQueryResult<TData, TError>,
+): UseQueryResult<TData, TError> {
+  const fallo = r.isError && r.fetchStatus === "idle";
+  return {
+    ...r,
+    data: undefined,
+    status: fallo ? "error" : "pending",
+    error: fallo ? r.error : null,
+    isError: fallo,
+    isLoadingError: fallo,
+    isRefetchError: false,
+    isPending: !fallo,
+    isLoading: !fallo,
+    isInitialLoading: !fallo,
+    isSuccess: false,
+    isRefetching: false,
+  } as unknown as UseQueryResult<TData, TError>;
 }
 
 /** `useQuery`, sin enseñar lo viejo. Es la que usan todas las pantallas. */
@@ -59,17 +85,5 @@ export function useConsulta<
     !r.isPlaceholderData
   )
     setVista(clave);
-  if (!espera) return r;
-  return {
-    ...r,
-    data: undefined,
-    status: "pending",
-    isPending: true,
-    isLoading: true,
-    isInitialLoading: true,
-    isSuccess: false,
-    isError: false,
-    isRefetching: false,
-    error: null,
-  } as unknown as UseQueryResult<TData, TError>;
+  return espera ? sinLoViejo(r) : r;
 }

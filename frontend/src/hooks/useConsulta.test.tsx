@@ -5,7 +5,7 @@ import {
   QueryObserver,
 } from "@tanstack/react-query";
 import { describe, expect, it } from "vitest";
-import { esperaPorLoNuevo, useConsulta } from "./useConsulta";
+import { esperaPorLoNuevo, sinLoViejo, useConsulta } from "./useConsulta";
 import { hayDatosDeAntes } from "../components/VeloDeEspera";
 
 /** «En todas las pantallas: no mostrar lo viejo» (2026-12-19). */
@@ -52,11 +52,49 @@ describe("useConsulta", () => {
     expect(
       esperaPorLoNuevo({
         data: "x",
-        isFetching: true,
+        fetchStatus: "fetching",
+        isError: false,
         isFetchedAfterMount: true,
         isPlaceholderData: false,
       }),
     ).toBe(false);
+  });
+
+  it("si lo nuevo falla sale el error, no lo viejo, y reintentar espera", async () => {
+    const cliente = new QueryClient();
+    cliente.setQueryData(["dato"], "lo de ayer", { updatedAt: 1 });
+    let pedidos = 0;
+    const mira = new QueryObserver<string>(cliente, {
+      queryKey: ["dato"],
+      queryFn: () =>
+        ++pedidos === 1
+          ? Promise.reject(new Error("sin servidor"))
+          : new Promise<string>(() => {}),
+      retry: false,
+    });
+    const suelta = mira.subscribe(() => {});
+    await expect.poll(() => mira.getCurrentResult().isError).toBe(true);
+
+    const fallido = mira.getCurrentResult();
+    expect(fallido.data).toBe("lo de ayer"); // lo que haría React Query
+    expect(esperaPorLoNuevo(fallido)).toBe(true);
+    expect(sinLoViejo(fallido)).toMatchObject({
+      data: undefined,
+      isError: true,
+      isLoading: false,
+      error: new Error("sin servidor"),
+    });
+
+    void mira.refetch();
+    await expect.poll(() => mira.getCurrentResult().isFetching).toBe(true);
+    const otraVez = mira.getCurrentResult();
+    expect(esperaPorLoNuevo(otraVez)).toBe(true);
+    expect(sinLoViejo(otraVez)).toMatchObject({
+      data: undefined,
+      isError: false,
+      isLoading: true,
+    });
+    suelta();
   });
 });
 
