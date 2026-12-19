@@ -116,6 +116,7 @@ export type {
   ScoutsLedger,
   TrainingSlot,
   VeredictoDeMetodo,
+  ParametrosJuveniles,
 } from "./juveniles";
 export type { GuestbookEntry } from "./libro";
 export { FORMATIONS } from "./liga";

@@ -1144,7 +1144,9 @@
     "variosNivelesFrase": "The level of {{n}} skills was revealed.",
     "nivelRevelado": "level revealed: {{v}}",
     "llegoAlMaximo": "reached its maximum ({{v}})",
-    "llegoAlMaximoSinNivel": "reached its maximum"
+    "llegoAlMaximoSinNivel": "reached its maximum",
+    "parametrosEnLaCuenta": "Saved in your account, and also used in “Next match formation”.",
+    "parametrosNoGuardados": "They could not be saved in your account. Move any parameter to try again."
   },
   "apoyo": {
     "boton": "Buy me a coffee",

@@ -2,13 +2,15 @@
 
 from collections import Counter
 from dataclasses import asdict, replace
-from typing import Any, cast
+from typing import Annotated, Any, Literal, cast
 
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic.alias_generators import to_camel
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.cache_por_sync import TTL_CON_RELOJ, por_sync
-from app.api.deps import require_team_owner
+from app.api.deps import get_current_user, require_team_owner
 from app.api.v1.endpoints.arena import _camel
 from app.application.queries.academy import AcademyQueryService, AcademyResponse
 from app.domain.engines import metodo_ocho as m8
@@ -30,9 +32,68 @@ from app.domain.engines.youth_training_plan import (
     youth_training_plan,
 )
 from app.domain.value_objects.formations import LINE_COUNTS
+from app.infrastructure.db import models as m
 from app.infrastructure.db.session import get_session
 
 router = APIRouter()
+
+#: Las de `yss.SKILLS`, escritas porque un tipo no se calcula. Si se
+#: desparejan, `test_parametros_juveniles` lo dice.
+HabilidadJuvenil = Literal[
+    "keeper", "defending", "playmaking", "winger", "passing", "scoring", "set_pieces"
+]
+
+
+class YouthParams(BaseModel):
+    """Los Parámetros de Juveniles, con los mismos límites que sus mandos.
+
+    `None` en los dos últimos significa «el original»: las plazas que entrena
+    cada cosa y el peso que sugiere la escalera.
+    """
+
+    model_config = ConfigDict(alias_generator=to_camel, extra="forbid")
+
+    soon_max_days: int = Field(ge=0, le=112)
+    weight_base: float = Field(ge=yss.MIN_WEIGHT_BASE, le=yss.MAX_WEIGHT_BASE)
+    trainable_method: yss.TrainableMethod
+    trainable: dict[HabilidadJuvenil, Annotated[float, Field(ge=0, le=yss.SQUAD_NORMALISER)]] | None
+    trainable_weight: float | None = Field(ge=0, le=100)
+
+
+@router.get("/academy/params", summary="Los Parámetros de Juveniles de la cuenta")
+async def youth_params(user: m.User = Depends(get_current_user)) -> dict[str, Any]:
+    """Lo guardado, y los originales con los que compararlo.
+
+    Son de la CUENTA y no del equipo: es cómo mira su cantera el manager.
+    """
+    params: dict[str, Any] | None = None
+    if user.youth_params:
+        try:
+            leidos = YouthParams.model_validate_json(user.youth_params)
+            params = leidos.model_dump(mode="json", by_alias=True)
+        except ValidationError:
+            # Un mando que cambió de límites no puede dejar sin pantalla.
+            params = None
+    return {
+        "params": params,
+        "slotCounts": yss.slot_trainable(),
+        "suggestedTrainableWeight": yss.trainable_weight_for(),
+    }
+
+
+@router.put(
+    "/academy/params",
+    summary="Guardar los Parámetros de Juveniles en la cuenta",
+    status_code=200,
+)
+async def save_youth_params(
+    entrante: YouthParams,
+    user: m.User = Depends(get_current_user),
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    user.youth_params = entrante.model_dump_json(by_alias=True)
+    await session.commit()
+    return entrante.model_dump(mode="json", by_alias=True)
 
 
 async def academia_guardada(session: AsyncSession, team_id: int) -> AcademyResponse | None:

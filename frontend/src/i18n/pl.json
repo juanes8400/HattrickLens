@@ -959,7 +959,9 @@
     "variosNivelesFrase": "Odkryto poziom umiejętności: {{n}}.",
     "nivelRevelado": "odkryty poziom: {{v}}",
     "llegoAlMaximo": "osiągnęła maksimum ({{v}})",
-    "llegoAlMaximoSinNivel": "osiągnęła maksimum"
+    "llegoAlMaximoSinNivel": "osiągnęła maksimum",
+    "parametrosEnLaCuenta": "Zapisują się na twoim koncie i obowiązują też w „Skład na następny mecz”.",
+    "parametrosNoGuardados": "Nie udało się zapisać ich na twoim koncie. Przesuń dowolny parametr, aby spróbować ponownie."
   },
   "layout": {
     "abriendoHattrick": "Otwieranie Hattricka…",
