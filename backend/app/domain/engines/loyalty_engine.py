@@ -18,7 +18,7 @@ LOYALTY_STEPS = LOYALTY_MAX_LEVEL - 1
 
 
 def _continuous_loyalty(days_since_purchase: int | float | None) -> float | None:
-    """Curva continua sin redondear, fuente única para valor y barra."""
+    """Curva continua sin redondear."""
     if days_since_purchase is None:
         return None
     days = max(float(days_since_purchase), 0.0)
@@ -54,17 +54,20 @@ def loyalty_decimal(days_since_purchase: int | float | None) -> float | None:
 
 
 def loyalty_progress_pct(days_since_purchase: int | float | None) -> float | None:
-    """Porcentaje decimal recorrido dentro del nivel actual.
+    """Días acumulados sobre los que pide el siguiente nivel: 155 / 158 = 98,1 %.
 
-    Se calcula antes de redondear el valor visible de Fidelidad. Así la barra
-    conserva la precisión de la curva en lugar de quedar limitada a enteros.
+    Regla del usuario (2026-12-19). Antes era la parte decimal de la curva, y
+    la tabla ponía «155 / 158 días» junto a un 90,48 %: dos cuentas con
+    distinto punto de partida que parecían contradecirse. Son los mismos dos
+    números que enseña «Acumulado / meta».
     """
-    value = _continuous_loyalty(days_since_purchase)
-    if value is None:
+    level = loyalty_level(days_since_purchase)
+    if level is None or days_since_purchase is None:
         return None
-    if value >= LOYALTY_MAX_LEVEL:
+    if level >= LOYALTY_MAX_LEVEL:
         return 100.0
-    return round((value - floor(value)) * 100, 2)
+    days = max(float(days_since_purchase), 0.0)
+    return round(days / days_for_level(level + 1) * 100, 2)
 
 
 def days_for_level(level: int) -> int:

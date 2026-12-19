@@ -427,8 +427,7 @@
     "jugador": "Zawodnik",
     "mejorasMeta": "potwierdzone wzrosty i prognoza, zawodnik po zawodniku",
     "mejorasSinJugador": "Wybierz zawodnika, aby zobaczyć jego wzrosty i prognozę.",
-    "entrenamiento": "Trening",
-    "fidelidadNota": "Postęp i zgromadzone dni liczą się w obrębie obecnego poziomu, a nie od zakupu. Lojalność najpierw rośnie szybko, a potem zwalnia, więc procent nieco wyprzedza dni."
+    "entrenamiento": "Trening"
   },
   "equipo": {
     "canchaAria": "Najlepsza pozycja każdego zawodnika na boisku",

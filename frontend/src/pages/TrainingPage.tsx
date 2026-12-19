@@ -654,14 +654,7 @@ function loyaltyColumns(): Column<TrainingLoyaltyRow>[] {
     {
       key: "accumulated",
       header: t("entrenamiento.acumulado", "Acumulado / meta"),
-      // Dentro del nivel, como en Experiencia y como la barra de progreso.
-      // Contado desde la compra decía «34 / 46» al lado de un 4,40 %.
-      value: (r) =>
-        r.daysInClub == null
-          ? -1
-          : r.daysToNextLevel == null
-            ? Number.MAX_SAFE_INTEGER
-            : r.daysInClub - (r.levelStartDay ?? 0),
+      value: (r) => r.daysInClub ?? -1,
       render: (r) => {
         if (r.daysInClub == null)
           return <span className="text-[var(--muted)]">{sinReferencia()}</span>;
@@ -674,12 +667,11 @@ function loyaltyColumns(): Column<TrainingLoyaltyRow>[] {
             </span>
           );
         }
-        const desde = r.levelStartDay ?? 0;
         return (
           <span className="whitespace-nowrap tabular-nums">
-            {number(r.daysInClub - desde)}{" "}
+            {number(r.daysInClub)}{" "}
             <span className="text-[var(--muted)]">
-              / {dias(r.daysInClub + r.daysToNextLevel - desde)}
+              / {dias(r.daysInClub + r.daysToNextLevel)}
             </span>
           </span>
         );
@@ -1845,12 +1837,6 @@ export function TrainingPage() {
                     )}
                   />
                 </Panel>
-                <Note>
-                  {t(
-                    "entrenamiento.fidelidadNota",
-                    "El progreso y los días acumulados se cuentan dentro del nivel actual, no desde la compra. La Fidelidad sube deprisa al principio y luego frena, así que el porcentaje va algo por delante de los días.",
-                  )}
-                </Note>
                 {development.data.notes.map((note) => (
                   <Note key={note}>{note}</Note>
                 ))}

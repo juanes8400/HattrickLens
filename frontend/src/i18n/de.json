@@ -358,8 +358,7 @@
     "jugador": "Spieler",
     "mejorasMeta": "bestätigte Steigerungen und Vorschau, Spieler für Spieler",
     "mejorasSinJugador": "Wähl einen Spieler, um seine Steigerungen und seine Vorschau zu sehen.",
-    "entrenamiento": "Training",
-    "fidelidadNota": "Fortschritt und angesammelte Tage zählen innerhalb der aktuellen Stufe, nicht seit dem Kauf. Die Vereinstreue steigt anfangs schnell und dann langsamer, deshalb liegt der Prozentwert etwas vor den Tagen."
+    "entrenamiento": "Training"
   },
   "alertas": {
     "atencion": "Was deine Aufmerksamkeit braucht",

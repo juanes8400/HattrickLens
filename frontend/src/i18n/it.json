@@ -358,8 +358,7 @@
     "jugador": "Giocatore",
     "mejorasMeta": "aumenti confermati e previsione, giocatore per giocatore",
     "mejorasSinJugador": "Scegli un giocatore per vedere i suoi aumenti e la sua previsione.",
-    "entrenamiento": "Allenamento",
-    "fidelidadNota": "Il progresso e i giorni accumulati si contano all'interno del livello attuale, non dall'acquisto. La fedeltà sale in fretta all'inizio e poi rallenta, quindi la percentuale è un po' più avanti dei giorni."
+    "entrenamiento": "Allenamento"
   },
   "alertas": {
     "abrirCentro": "Apri il centro avvisi →",

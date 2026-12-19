@@ -198,10 +198,6 @@ class LoyaltyRow:
     decimal_level: float | None
     progress_pct: float | None
     days_in_club: int | None
-    # Primer día del nivel actual: lo acumulado y la meta se cuentan desde
-    # ahí, igual que el progreso. Contados desde la compra decían «34 / 46»
-    # junto a un 4,40 % (2026-12-19, Marius Homeag).
-    level_start_day: int | None
     next_level: int | None
     days_to_next_level: int | None
     date_source: str | None
@@ -796,9 +792,6 @@ class TrainingSquadQueryService:
                     decimal_level=decimal,
                     progress_pct=progress_pct,
                     days_in_club=days_in_club,
-                    level_start_day=(
-                        days_for_level(calculated) if calculated is not None else None
-                    ),
                     next_level=next_level,
                     days_to_next_level=days_to_next,
                     date_source=date_source,

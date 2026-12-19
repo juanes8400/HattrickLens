@@ -261,8 +261,6 @@ export interface TrainingLoyaltyRow {
   decimalLevel: number | null;
   progressPct: number | null;
   daysInClub: number | null;
-  /** Primer día, contado desde la compra, en que se alcanza el nivel actual. */
-  levelStartDay: number | null;
   nextLevel: number | null;
   daysToNextLevel: number | null;
   dateSource: "transferencia" | "manual" | null;

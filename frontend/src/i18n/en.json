@@ -358,8 +358,7 @@
     "jugador": "Player",
     "mejorasMeta": "confirmed skill-ups and forecast, player by player",
     "mejorasSinJugador": "Pick a player to see their skill-ups and forecast.",
-    "entrenamiento": "Training",
-    "fidelidadNota": "Progress and accumulated days are counted within the current level, not since the purchase. Loyalty rises quickly at first and then slows down, so the percentage runs slightly ahead of the days."
+    "entrenamiento": "Training"
   },
   "alertas": {
     "atencion": "What needs your attention",

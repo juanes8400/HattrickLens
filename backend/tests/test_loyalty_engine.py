@@ -1,5 +1,4 @@
 """Fidelidad: una sola fórmula basada en días desde la compra."""
-from math import floor, sqrt
 
 from app.domain.engines.loyalty_engine import (
     days_for_level,
@@ -33,8 +32,26 @@ def test_known_squad_points_fit_the_formula() -> None:
 
 def test_integer_level_thresholds() -> None:
     expected_days = [
-        0, 1, 4, 9, 15, 24, 34, 46, 60, 76,
-        94, 113, 135, 158, 183, 210, 239, 269, 302, 336,
+        0,
+        1,
+        4,
+        9,
+        15,
+        24,
+        34,
+        46,
+        60,
+        76,
+        94,
+        113,
+        135,
+        158,
+        183,
+        210,
+        239,
+        269,
+        302,
+        336,
     ]
     assert [days_for_level(level) for level in range(1, 21)] == expected_days
     for level, day in enumerate(expected_days, start=1):
@@ -65,11 +82,16 @@ def test_decimal_is_the_same_curve_before_floor() -> None:
         assert int(value_before) == loyalty_level(day_before)
 
 
-def test_progress_bar_preserves_decimals_from_the_continuous_curve() -> None:
-    raw = 1 + 19 * sqrt(277 / 336)
-    assert loyalty_progress_pct(277) == round((raw - floor(raw)) * 100, 2)
-    assert loyalty_progress_pct(277) != round(loyalty_progress_pct(277) or 0)
+def test_progress_is_accumulated_days_over_the_days_of_the_next_level() -> None:
+    # Los dos casos que pidió el usuario: 155 / 158 y 34 / 46 días.
+    assert loyalty_progress_pct(155) == 98.1
+    assert loyalty_progress_pct(34) == 73.91
+    assert loyalty_progress_pct(None) is None
+    assert loyalty_progress_pct(0) == 0.0
+    assert loyalty_progress_pct(-5) == 0.0
     assert loyalty_progress_pct(336) == 100.0
+    # Sólo el último nivel llega al 100 %: hasta entonces siempre falta algo.
+    assert all((loyalty_progress_pct(day) or 0) < 100 for day in range(336))
 
 
 def test_model_info_exposes_formula_and_all_thresholds() -> None:
