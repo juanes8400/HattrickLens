@@ -32,5 +32,10 @@ export const INTENTOS_DE_TRANSFERENCIA_VISIBLES = false;
  *
  *  6.21.0: también con sólo la plantilla entera marcada («que conserve
  *  incluso ahí el formato grilla»). La línea de los 11 de más TSI no sale
- *  en la rejilla: el usuario la dio por desaparecida. */
+ *  en la rejilla: el usuario la dio por desaparecida.
+ *
+ *  8.35.0 (2026-12-21, pedido del usuario): las gráficas ya no salen todas
+ *  juntas y pequeñas, ni repartidas en tres pestañas. Una lista desplegable
+ *  las tiene todas y la elegida ocupa el ancho entero; lo demás de esta
+ *  forma --una línea por cosa marcada-- sigue igual. */
 export const HABILIDADES_EN_REJILLA = true;

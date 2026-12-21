@@ -25,12 +25,14 @@ import { COLOR } from "../components/clases/colores";
 import { EnlaceATransparencia } from "../components/EnlaceATransparencia";
 import {
   datosDeHabilidades,
+  graficasParaElegir,
   pestanaComparada,
   pestanaEnRejilla,
   pestanaDeLaPlantilla,
   pestanaDeUnGrupo,
   PLANTILLA,
   seriesDeLaPlantilla,
+  soloLa,
   type PestanaDibujada,
   type Poblacion,
 } from "../components/habilidades/graficasPorGrupo";
@@ -172,13 +174,7 @@ function GroupLines({
       {pestana.rejilla && (
         <LeyendaDeLaRejilla series={pestana.charts[0]?.series ?? []} />
       )}
-      <div
-        className={
-          pestana.rejilla
-            ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3 [&>*]:min-w-0"
-            : "space-y-4"
-        }
-      >
+      <div className="space-y-4">
         {pestana.charts.map((chart) => {
           // En la rejilla siempre la misma función: es la que respeta el gris
           // de la plantilla y los colores que lleva la leyenda única.
@@ -207,7 +203,8 @@ function GroupLines({
               : {};
           return (
             <div key={chart.key}>
-              {chart.title && (
+              {/* Con una sola gráfica, su nombre ya es el del panel. */}
+              {chart.title && !pestana.rejilla && (
                 <div className="mb-1 text-xs font-medium text-[var(--muted)]">
                   {chart.title}
                 </div>
@@ -226,7 +223,7 @@ function GroupLines({
                 }
                 height={
                   pestana.rejilla
-                    ? 200 + 16 * filas.length
+                    ? 380 + 16 * filas.length
                     : pestana.charts.length > 1
                       ? 260 + 16 * filas.length
                       : 340
@@ -234,9 +231,20 @@ function GroupLines({
                 option={{
                   ...base,
                   ...banded,
-                  // En la rejilla la leyenda va una vez, arriba, y no en cada
-                  // gráfica pequeña.
-                  ...(pestana.rejilla ? { legend: { show: false } } : {}),
+                  // En la rejilla la leyenda va arriba, fuera de la gráfica, y
+                  // su hueco y el de los lados son para las líneas.
+                  ...(pestana.rejilla
+                    ? {
+                        legend: { show: false },
+                        grid: {
+                          left: 4,
+                          right: 20,
+                          top: 36,
+                          bottom: 4,
+                          containLabel: true,
+                        },
+                      }
+                    : {}),
                   // La edad arranca en 17 y cuenta sus marcas desde ahí
                   // (2026-12-01, regla del usuario); ver `ejeDeEdad`.
                   ...(chart.key === "avg_age"
@@ -310,6 +318,12 @@ export function TeamOverviewPage() {
   const [deLa690] = usePersistido<string>("habilidades.mirar-a", PLANTILLA);
   const [dato, setDato] = usePersistido<string>("habilidades.dato", "passing");
 
+  // La gráfica elegida en la lista desplegable.
+  const [claveDeGrafica, setClaveDeGrafica] = usePersistido<string>(
+    "habilidades.grafica",
+    "",
+  );
+
   const lista = clases.data ? clasificaciones(clases.data) : [];
   const activa =
     lista.find((c) => c.clave === clave && c.grupos.length > 0) ?? lista[0];
@@ -348,7 +362,17 @@ export function TeamOverviewPage() {
   const grupos = data.groups.filter(
     (g) => g.key !== GRUPO_EN_EQUIPO && g.chart !== "classes",
   );
-  const active = grupos.find((g) => g.key === activeKey) ?? grupos[0];
+  // Una sola página con todo en una lista (2026-12-21, pedido del usuario):
+  // la gráfica elegida dice de qué apartado es. Con la bandera apagada vuelven
+  // las pestañas.
+  const apartados = HABILIDADES_EN_REJILLA ? graficasParaElegir(grupos) : [];
+  const elegibles = apartados.flatMap(({ tab, graficas }) =>
+    graficas.map((g) => ({ ...g, tab })),
+  );
+  const grafica =
+    elegibles.find((g) => g.key === claveDeGrafica) ?? elegibles[0];
+  const active =
+    grafica?.tab ?? grupos.find((g) => g.key === activeKey) ?? grupos[0];
   if (!active) return <Empty>{sincronizaMedias}</Empty>;
 
   const conSelector = active.chart === "line" && activa != null;
@@ -384,10 +408,12 @@ export function TeamOverviewPage() {
 
   // Con la rejilla encendida, una sola forma marque lo que se marque,
   // también sólo la plantilla entera (2026-11-18, pedido del usuario).
-  const enRejilla = HABILIDADES_EN_REJILLA && conSelector;
   let pestana: PestanaDibujada = pestanaDeLaPlantilla(active);
-  if (!cargando && enRejilla) {
-    pestana = pestanaEnRejilla(active, poblaciones, plantilla);
+  if (!cargando && grafica) {
+    pestana = soloLa(
+      pestanaEnRejilla(active, poblaciones, plantilla),
+      grafica.key,
+    );
   } else if (!cargando && unGrupo && poblaciones[0]?.serie) {
     pestana = pestanaDeUnGrupo(
       active,
@@ -424,21 +450,23 @@ export function TeamOverviewPage() {
         </p>
       </header>
 
-      <div className="flex flex-wrap gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
-        {grupos.map((group) => (
-          <button
-            key={group.key}
-            onClick={() => setActiveKey(group.key)}
-            className={
-              group.key === active.key
-                ? "rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white"
-                : "rounded-md px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
-            }
-          >
-            {group.label}
-          </button>
-        ))}
-      </div>
+      {!grafica && (
+        <div className="flex flex-wrap gap-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-1">
+          {grupos.map((group) => (
+            <button
+              key={group.key}
+              onClick={() => setActiveKey(group.key)}
+              className={
+                group.key === active.key
+                  ? "rounded-md bg-[var(--accent)] px-3 py-1.5 text-sm font-medium text-white"
+                  : "rounded-md px-3 py-1.5 text-sm text-[var(--muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+              }
+            >
+              {group.label}
+            </button>
+          ))}
+        </div>
+      )}
 
       {conSelector && activa && (
         <div className="space-y-1">
@@ -449,7 +477,7 @@ export function TeamOverviewPage() {
             marcados={marcados}
             onMarcar={marcar}
             dato={
-              comparando && active.key === "skills" && !enRejilla
+              comparando && active.key === "skills" && !grafica
                 ? {
                     opciones: datos,
                     activo: datos.some((d) => d.key === dato)
@@ -473,8 +501,33 @@ export function TeamOverviewPage() {
         </div>
       )}
 
+      {/* Pegada a la gráfica: en el móvil, arriba del todo, obligaba a subir y
+          bajar para cambiar de dato. */}
+      {grafica && (
+        <label className="flex items-center gap-3">
+          <span className="w-24 shrink-0 text-sm text-[var(--muted)]">
+            {tx("Dato")}
+          </span>
+          <select
+            value={grafica.key}
+            onChange={(e) => setClaveDeGrafica(e.target.value)}
+            className="min-w-0 flex-1 rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-base font-medium text-[var(--text)] sm:max-w-sm"
+          >
+            {apartados.map(({ tab, graficas }) => (
+              <optgroup key={tab.key} label={tab.label}>
+                {graficas.map((g) => (
+                  <option key={g.key} value={g.key}>
+                    {g.label}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+      )}
+
       <Panel
-        title={active.label}
+        title={grafica?.label ?? active.label}
         meta={
           active.chart === "line"
             ? comparando

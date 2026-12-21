@@ -9,7 +9,9 @@ import { clasificaciones } from "../clases/clasificaciones";
 import {
   pestanaComparada,
   pestanaDeUnGrupo,
+  graficasParaElegir,
   pestanaEnRejilla,
+  soloLa,
   seriesDeLaPlantilla,
   type Poblacion,
 } from "./graficasPorGrupo";
@@ -266,5 +268,35 @@ describe("clasificaciones", () => {
       "etapa",
       "economica",
     ]);
+  });
+});
+
+describe("todo en una lista desplegable (2026-12-21)", () => {
+  const tabs = [habilidades, mercado, htms];
+  const apartados = graficasParaElegir(tabs);
+  const claves = apartados.flatMap((a) => a.graficas.map((g) => g.key));
+
+  it("están las habilidades, el dinero y el HTMS, sin claves repetidas", () => {
+    expect(apartados.map((a) => a.tab.key)).toEqual(tabs.map((x) => x.key));
+    expect(new Set(claves).size).toBe(claves.length);
+  });
+
+  it("cada opción es una gráfica, marque lo que se marque", () => {
+    for (const { tab, graficas } of apartados) {
+      const todas = pestanaEnRejilla(tab, [todos, estrellas], plantilla);
+      for (const g of graficas) {
+        const p = soloLa(todas, g.key);
+        expect(p.charts.map((c) => [c.key, c.title])).toEqual([
+          [g.key, g.label],
+        ]);
+        expect(p.charts[0]?.series).toHaveLength(2);
+        expect(p.filas).toEqual(todas.filas);
+      }
+    }
+  });
+
+  it("un apartado que no es de líneas no sale", () => {
+    const cancha = { ...habilidades, key: "best_position", chart: "pitch" };
+    expect(graficasParaElegir([cancha as typeof habilidades])).toEqual([]);
   });
 });
