@@ -11,7 +11,6 @@ import { ContrasteConSubidas } from "../components/ContrasteConSubidas";
 import { ErrorState, Kpi, Loading, Note, Panel } from "../components/Panels";
 import { Tabs, PanelDePestanas } from "../components/Tabs";
 import type {
-  CalculationReference,
   Calculo,
   ExperienceModel,
   LoyaltyModel,
@@ -432,7 +431,6 @@ function PositionsPanel({
               </div>
             ))}
           </div>
-          <ReferenceNote reference={data.reference} />
         </div>
       </Panel>
 
@@ -522,23 +520,6 @@ function MatrizDePosiciones({ filas }: { filas: PositionMatrixRow[] }) {
         )}
       </p>
     </Panel>
-  );
-}
-
-function ReferenceNote({ reference }: { reference: CalculationReference }) {
-  return (
-    <div className="prosa rounded border border-[var(--border)] bg-[var(--surface-2)] p-3 text-[11px] leading-relaxed">
-      <b className="text-[var(--text)]">
-        {tx("Referencia:")} {reference.implementation}
-      </b>{" "}
-      <span className="font-mono">[{reference.status}]</span>
-      <p className="mt-1">
-        {tx("Recuperado:")} {reference.recovered}
-      </p>
-      <p className="mt-1">
-        {tx("Pendiente:")} {reference.pending}
-      </p>
-    </div>
   );
 }
 
@@ -737,8 +718,6 @@ function ExperiencePanel({
             )}
           </p>
         </div>
-
-        <ReferenceNote reference={data.reference} />
       </div>
     </Panel>
   );
@@ -810,8 +789,6 @@ function LoyaltyPanel({
             ))}
           </div>
         </div>
-
-        <ReferenceNote reference={data.reference} />
       </div>
     </Panel>
   );
