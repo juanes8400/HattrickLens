@@ -14,7 +14,7 @@ from sqlalchemy.pool import StaticPool
 
 from app.application.commands.sync_team import SyncTeamCommand, SyncTeamHandler
 from app.application.queries.player_history import PlayerHistoryQueryService
-from app.domain.engines.experience_engine import measure
+from app.domain.engines.experience_engine import LevelUp, measure, model_info, signed_error
 from app.infrastructure.chpp.parsers import get_parser
 from app.infrastructure.db import models as m
 from app.infrastructure.db.unit_of_work import SqlAlchemyUnitOfWork
@@ -218,3 +218,26 @@ def test_real_matches_between_two_observed_pops_feed_calibration() -> None:
         assert med.points_per_level == 100
 
     asyncio.run(run())
+
+
+def test_the_error_of_each_level_up_is_reported_like_the_training_one() -> None:
+    """2026-12-21, pedido del usuario: el mismo análisis de error que las
+    subidas de habilidad. Con signo para el histograma --negativo, costó más
+    de lo previsto-- y sin él para la media y el máximo."""
+    subidas = [
+        LevelUp("Uno", 5, 6, 112.5),
+        LevelUp("Dos", 6, 7, 96.5),
+        LevelUp("Tres", 6, 7, 100.0),
+    ]
+    assert [signed_error(s) for s in subidas] == [-12.5, 3.5, 0.0]
+
+    med = measure(subidas)
+    assert med.max_error == 12.5
+    assert med.mean_error == 5.33
+    # Contrastar no es ajustar: el umbral sigue siendo el de la tabla.
+    assert med.points_per_level == 100
+
+    info = model_info(med)
+    assert (info["meanError"], info["maxError"]) == (5.33, 12.5)
+    vacio = model_info(measure([]))
+    assert (vacio["meanError"], vacio["maxError"]) == (None, None)

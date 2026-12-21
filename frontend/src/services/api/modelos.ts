@@ -15,6 +15,9 @@ import { request } from "./nucleo";
 export interface ExperienceModel {
   pointsPerLevel: number;
   observedMean: number | null;
+  /** El error de la tabla contra cada subida, en puntos y sin signo. */
+  meanError: number | null;
+  maxError: number | null;
   standardDeviation: number | null;
   observations: number;
   confidenceInterval: [number, number] | null;
@@ -31,6 +34,8 @@ export interface ExperienceModel {
     fromLevel: number;
     toLevel: number;
     pointsAccumulated: number;
+    /** Previsto menos observado: negativo, costó más de lo previsto. */
+    signedError: number;
   }[];
   reference: CalculationReference;
 }

@@ -56,20 +56,69 @@ function cuartil(ordenados: number[], q: number): number {
  *  una o dos subidas, que es lo normal al principio, no hay dispersión de la
  *  que deducir un ancho, así que manda el suelo.
  */
-export function anchoDeKernel(errores: number[]): number {
-  const SUELO = 0.2;
-  if (errores.length < 2) return SUELO;
+export function anchoDeKernel(errores: number[], suelo = 0.2): number {
+  if (errores.length < 2) return suelo;
   const ord = [...errores].sort((a, b) => a - b);
   const escalas = [
     desviacion(errores),
     (cuartil(ord, 0.75) - cuartil(ord, 0.25)) / 1.349,
   ].filter((x) => x > 0);
-  if (escalas.length === 0) return SUELO;
+  if (escalas.length === 0) return suelo;
   return Math.max(
-    SUELO,
+    suelo,
     0.9 * Math.min(...escalas) * errores.length ** (-1 / 5),
   );
 }
+
+/** En qué se mide el error, y con ello lo fino que se dibuja y se cuenta. */
+export interface EscalaDelError {
+  /** El ancho mínimo de la campana: lo más fino que distingue el dato. */
+  suelo: number;
+  /** Lo que el eje abarca como poco a cada lado del cero. */
+  minimo: number;
+  /** Desde qué distancia deja de ser «lo previsto». */
+  clavado: number;
+  decimales: number;
+  textos: () => {
+    serie: string;
+    densidad: string;
+    clavado: string;
+    mas: (v: string) => string;
+    menos: (v: string) => string;
+  };
+}
+
+const EN_SEMANAS: EscalaDelError = {
+  suelo: 0.2,
+  minimo: 1,
+  clavado: 0.05,
+  decimales: 2,
+  textos: () => ({
+    serie: tx("Subidas por semana"),
+    densidad: tx("subidas por semana"),
+    clavado: tx("en la semana prevista"),
+    mas: (v0) => tx("{{v0}} semana(s) MÁS de lo previsto", { v0 }),
+    menos: (v0) => tx("{{v0}} semana(s) menos de lo previsto", { v0 }),
+  }),
+};
+
+/** El error de la Experiencia (2026-12-21, pedido del usuario): su tabla
+ *  predice puntos y no semanas. El suelo son 3,5 puntos, un partido de liga:
+ *  una subida llega siempre con un partido, así que más fino que eso no hay
+ *  nada que distinguir. */
+export const EN_PUNTOS_DE_EXPERIENCIA: EscalaDelError = {
+  suelo: 3.5,
+  minimo: 10,
+  clavado: 0.5,
+  decimales: 1,
+  textos: () => ({
+    serie: tx("Subidas por punto"),
+    densidad: tx("subidas por punto"),
+    clavado: tx("con los puntos previstos"),
+    mas: (v0) => tx("{{v0}} puntos MÁS de lo previsto", { v0 }),
+    menos: (v0) => tx("{{v0}} puntos menos de lo previsto", { v0 }),
+  }),
+};
 
 /** El reparto del error de una fórmula, centrado en el cero.
  *
@@ -101,13 +150,17 @@ export function anchoDeKernel(errores: number[]): number {
  *  los pops confirmados; los coeficientes son del Manual y no se tocan con
  *  esto. Prohibido expresamente por el usuario el 2026-08-14.
  */
-export function histogramaDeErrorOption(errores: number[]): EChartsOption {
+export function histogramaDeErrorOption(
+  errores: number[],
+  escala: EscalaDelError = EN_SEMANAS,
+): EChartsOption {
+  const textos = escala.textos();
   const datos = errores.filter((e) => Number.isFinite(e));
-  const h = anchoDeKernel(datos);
+  const h = anchoDeKernel(datos, escala.suelo);
   // El eje se estira dos campanas más allá del error más grande para que la
   // cola no salga cortada por el borde, y nunca baja de una semana: un eje
   // de ±0,3 haría parecer enorme un error diminuto.
-  const extremo = Math.max(1, ...datos.map((e) => Math.abs(e)));
+  const extremo = Math.max(escala.minimo, ...datos.map((e) => Math.abs(e)));
   const limite = Math.ceil((extremo + 2 * h) * 10) / 10;
   const PASOS = 161;
   const xs = Array.from(
@@ -123,7 +176,8 @@ export function histogramaDeErrorOption(errores: number[]): EChartsOption {
       ).toFixed(4),
     ),
   ]);
-  const firmado = (v: number) => (v > 0 ? `+${decimal(v, 2)}` : decimal(v, 2));
+  const cifra = (v: number) => decimal(v, escala.decimales);
+  const firmado = (v: number) => (v > 0 ? `+${cifra(v)}` : cifra(v));
   return {
     grid: { left: 8, right: 8, top: 24, bottom: 24, containLabel: true },
     xAxis: {
@@ -140,12 +194,14 @@ export function histogramaDeErrorOption(errores: number[]): EChartsOption {
       // Ya no son subidas contadas de una en una sino densidad, así que un
       // valor intermedio SÍ significa algo y el eje puede partirse.
       splitLine: { lineStyle: { opacity: 0.15 } },
-      axisLabel: { fontSize: 10 },
+      // Con decimales: el formato de serie redondea a entero y, siendo una
+      // densidad, el eje salía con el mismo número repetido.
+      axisLabel: { fontSize: 10, formatter: (v: number) => metric(v) },
     },
     series: [
       {
         type: "line",
-        name: tx("Subidas por semana"),
+        name: textos.serie,
         data: curva,
         smooth: true,
         symbol: "none",
@@ -185,21 +241,17 @@ export function histogramaDeErrorOption(errores: number[]): EChartsOption {
         // ningún dato.
         const dentro = datos.filter((e) => Math.abs(e - x) <= h / 2);
         const frase =
-          Math.abs(x) < 0.05
-            ? tx("en la semana prevista")
+          Math.abs(x) < escala.clavado
+            ? textos.clavado
             : x < 0
-              ? tx("{{v0}} semana(s) MÁS de lo previsto", {
-                  v0: decimal(Math.abs(x), 2),
-                })
-              : tx("{{v0}} semana(s) menos de lo previsto", {
-                  v0: decimal(x, 2),
-                });
+              ? textos.mas(cifra(Math.abs(x)))
+              : textos.menos(cifra(x));
         const cerca = tx("{{v0}} subida(s) entre {{v1}} y {{v2}}", {
           v0: dentro.length,
           v1: firmado(x - h / 2),
           v2: firmado(x + h / 2),
         });
-        return `${frase}<br/>${decimal(alto, 2)} ${tx("subidas por semana")} · ${cerca}`;
+        return `${frase}<br/>${decimal(alto, 2)} ${textos.densidad} · ${cerca}`;
       },
     },
   };

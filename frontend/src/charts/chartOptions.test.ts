@@ -5,6 +5,7 @@ import {
   bandBetween,
   ejeDeEdad,
   highlightedScatterOption,
+  EN_PUNTOS_DE_EXPERIENCIA,
   histogramaDeErrorOption,
   lineasDeUnGrupo,
   puentes,
@@ -479,6 +480,52 @@ describe("histogramaDeErrorOption", () => {
     expect(anchoDeKernel([0.3, 0.3, 0.3])).toBeCloseTo(0.2, 6);
     // Y con dispersión de verdad, lo supera.
     expect(anchoDeKernel([-3, -1, 0, 1, 3])).toBeGreaterThan(0.2);
+  });
+});
+
+/** El mismo análisis para Experiencia (2026-12-21, pedido del usuario): su
+ *  error va en puntos, así que cambia la escala y no el dibujo. */
+describe("histogramaDeErrorOption en puntos de experiencia", () => {
+  const errores = [-12.5, 3.5, 0, 8];
+  const o = histogramaDeErrorOption(
+    errores,
+    EN_PUNTOS_DE_EXPERIENCIA,
+  ) as unknown as {
+    xAxis: { min: number; max: number };
+    series: { name: string; data: number[][] }[];
+    tooltip: { formatter: (p: unknown) => string };
+  };
+  const enElPunto = (x: number) =>
+    o.tooltip.formatter([{ seriesType: "line", value: [x, 0.1] }]);
+
+  it("centrado en el cero, con cada subida en su sitio", () => {
+    expect(o.xAxis.min).toBe(-o.xAxis.max);
+    expect(o.series[1]!.data.map((m) => m[0])).toEqual(errores);
+  });
+
+  it("habla de puntos y nunca de semanas", () => {
+    expect(o.series[0]!.name).toBe("Subidas por punto");
+    expect(enElPunto(-12.5)).toContain("MÁS de lo previsto");
+    expect(enElPunto(8)).toContain("puntos menos de lo previsto");
+    expect(enElPunto(0)).toContain("con los puntos previstos");
+    expect([-12.5, 0, 8].map(enElPunto).join()).not.toContain("semana");
+  });
+
+  it("el eje de la densidad no se redondea a ceros", () => {
+    const eje = o as unknown as {
+      yAxis: { axisLabel: { formatter: (v: number) => string } };
+    };
+    expect([0, 0.05, 0.1].map((v) => eje.yAxis.axisLabel.formatter(v))).toEqual(
+      ["0", "0.05", "0.10"],
+    );
+  });
+
+  it("una sola subida no se dibuja más fina que un partido de liga", () => {
+    const una = histogramaDeErrorOption(
+      [1],
+      EN_PUNTOS_DE_EXPERIENCIA,
+    ) as unknown as typeof o;
+    expect(una.xAxis.max).toBeGreaterThanOrEqual(10 + 2 * 3.5);
   });
 });
 

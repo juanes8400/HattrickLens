@@ -108,6 +108,10 @@ class Measurement:
     std_dev: float | None
     observations: int
     observed_mean: float | None = None
+    # El error de la tabla contra cada subida, en puntos y sin signo: media y
+    # máximo, los mismos dos números que da la fórmula de entrenamiento.
+    mean_error: float | None = None
+    max_error: float | None = None
     by_level: dict[int, float] = field(default_factory=dict)
 
     @property
@@ -165,6 +169,16 @@ def points(matches: MatchCount | Mapping[str, float]) -> float:
     return float(round(sum(cfg.get(kind, 0.0) * n for kind, n in data.items()), 4))
 
 
+def signed_error(level_up: LevelUp) -> float:
+    """Los puntos previstos menos los que costó de verdad esa subida.
+
+    El mismo signo que en el entrenamiento: negativo, costó MÁS de lo previsto;
+    positivo, llegó antes.
+    """
+    configured = float(_config()["points_per_level"])
+    return round(configured - level_up.points_accumulated, 2)
+
+
 def measure(observations: list[LevelUp] | None = None) -> Measurement:
     """What the observed level-ups came out to, as a check on the configured 100.
 
@@ -181,6 +195,8 @@ def measure(observations: list[LevelUp] | None = None) -> Measurement:
     values = [o.points_accumulated for o in obs]
     deviation = round(stdev(values), 3) if len(values) > 1 else 0.0
 
+    errors = [abs(signed_error(o)) for o in obs]
+
     by_level: dict[int, float] = {}
     for level in {o.from_level for o in obs}:
         same = [o.points_accumulated for o in obs if o.from_level == level]
@@ -192,6 +208,8 @@ def measure(observations: list[LevelUp] | None = None) -> Measurement:
         std_dev=deviation,
         observations=len(obs),
         observed_mean=round(mean(values), 3),
+        mean_error=round(mean(errors), 2),
+        max_error=round(max(errors), 2),
         by_level=by_level,
     )
 
@@ -251,6 +269,8 @@ def model_info(measurement: Measurement | None = None) -> dict[str, Any]:
         # al lado para poder compararlo, nunca en su lugar.
         "pointsPerLevel": med.points_per_level,
         "observedMean": med.observed_mean,
+        "meanError": med.mean_error,
+        "maxError": med.max_error,
         "standardDeviation": med.std_dev,
         "observations": med.observations,
         "confidenceInterval": med.confidence_interval,

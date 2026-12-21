@@ -6,8 +6,8 @@ import {
   usePositionModel,
   useTrainingFormula,
 } from "../hooks/useTeam";
-import { Chart } from "../charts/Chart";
-import { histogramaDeErrorOption } from "../charts/chartOptions";
+import { EN_PUNTOS_DE_EXPERIENCIA } from "../charts/chartOptions";
+import { ContrasteConSubidas } from "../components/ContrasteConSubidas";
 import { ErrorState, Kpi, Loading, Note, Panel } from "../components/Panels";
 import { Tabs, PanelDePestanas } from "../components/Tabs";
 import type {
@@ -626,6 +626,37 @@ function ExperiencePanel({
         />
       </div>
 
+      {/* El mismo análisis que las subidas de habilidad (2026-12-21, pedido
+          del usuario). En puntos y no en semanas: es lo que predice la tabla. */}
+      {data.levelUps.length > 0 && (
+        <div className="border-b border-[var(--border)] p-4">
+          <span className="text-sm font-medium">
+            {tx("Contraste con subidas observadas")}
+          </span>
+          <ContrasteConSubidas
+            errorMedio={data.meanError}
+            errorMaximo={data.maxError}
+            unidad={tx("puntos")}
+            errores={data.levelUps.map((lu) => lu.signedError)}
+            escala={EN_PUNTOS_DE_EXPERIENCIA}
+            ariaLabel={tx(
+              "Histograma del error de los puntos de experiencia por nivel",
+            )}
+            filas={data.levelUps.map((lu) => ({
+              subida: `${lu.player}: ${lu.fromLevel} → ${lu.toLevel}`,
+              observado: lu.pointsAccumulated.toFixed(2),
+              predicho: data.pointsPerLevel.toFixed(2),
+              error: Math.abs(lu.signedError).toFixed(2),
+            }))}
+          />
+          <p className="prosa mt-3 text-xs leading-relaxed text-[var(--muted)]">
+            {tx(
+              "Observado son los puntos de los partidos que jugó entre dos subidas seguidas; predicho, los que pide un nivel. Una subida se ve al sincronizar y no en el momento, y un partido que no se alcanzó a leer no suma: unos puntos de error no significan que la tabla falle. Esto la contrasta, no la ajusta.",
+            )}
+          </p>
+        </div>
+      )}
+
       <div className="space-y-3 p-4 text-xs leading-relaxed text-[var(--muted)]">
         {medido ? (
           <p>
@@ -708,20 +739,6 @@ function ExperiencePanel({
         </div>
 
         <ReferenceNote reference={data.reference} />
-
-        {data.levelUps.length > 0 && (
-          <div>
-            <b className="text-[var(--text)]">{tx("Subidas registradas")}</b>
-            <ul className="mt-2 space-y-1 font-mono text-[11px]">
-              {data.levelUps.map((lu, i) => (
-                <li key={i}>
-                  {lu.player}: {lu.fromLevel} → {lu.toLevel} {tx("con")}{" "}
-                  {lu.pointsAccumulated.toFixed(2)} {tx("puntos")}
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
       </div>
     </Panel>
   );
@@ -909,89 +926,21 @@ function FormulaPanel({
           </span>
         </div>
         {v.observations > 0 ? (
-          <>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              <Kpi
-                label={tx("Subidas comparadas")}
-                value={String(v.observations)}
-              />
-              <Kpi
-                label={tx("Error medio")}
-                value={
-                  v.meanErrorWeeks == null ? "-" : `${v.meanErrorWeeks} sem`
-                }
-                tone="positive"
-              />
-              <Kpi
-                label={tx("Error máximo")}
-                value={v.maxErrorWeeks == null ? "-" : `${v.maxErrorWeeks} sem`}
-              />
-            </div>
-            {/* EL HISTOGRAMA DEL ERROR (2026-11-01, pedido del usuario:
-              «sería bonito»). Va entre los dos números y la tabla porque es
-              lo que los une: la media dice cuánto se falla, la tabla dice
-              dónde, y esto dice de qué lado.
-
-              CON SIGNO: a la izquierda las subidas que costaron más semanas
-              de las previstas, a la derecha las que llegaron antes. El error
-              absoluto de los KPIs no puede enseñar eso, y es lo único que un
-              histograma añade a dos números.
-
-              Y NO SIRVE PARA AJUSTAR NADA: la fórmula es del Manual no
-              Escrito y se contrasta, no se reajusta con esto. */}
-            <div className="mt-3">
-              <div className="flex items-baseline justify-between">
-                <span className="text-xs font-medium">
-                  {tx("Reparto del error")}
-                </span>
-                <span className="text-[11px] text-[var(--muted)]">
-                  {tx("← costó más · llegó antes →")}
-                </span>
-              </div>
-              <Chart
-                option={histogramaDeErrorOption(
-                  v.samples.map((s) => s.signed_error_weeks),
-                )}
-                height={160}
-                ariaLabel={tx(
-                  "Histograma del error de la fórmula de entrenamiento, en semanas",
-                )}
-              />
-              {v.observations < 5 && (
-                <p className="text-[11px] text-[var(--muted)]">
-                  {tx(
-                    "Con tan pocas subidas el reparto es una anécdota, no una medida: cada sincronización con subidas nuevas lo va llenando.",
-                  )}
-                </p>
-              )}
-            </div>
-            <table className="mt-3 w-full text-xs">
-              <thead className="text-[var(--muted)]">
-                <tr className="text-left">
-                  <th className="py-1">{tx("Subida")}</th>
-                  <th className="py-1 text-right">{tx("Observado")}</th>
-                  <th className="py-1 text-right">{tx("Predicho")}</th>
-                  <th className="py-1 text-right">{tx("Error")}</th>
-                </tr>
-              </thead>
-              <tbody className="tabular-nums">
-                {v.samples.map((s, i) => (
-                  <tr key={i} className="border-t border-[var(--border)]">
-                    <td className="py-1">
-                      {s.from_level} → {s.to_level}
-                    </td>
-                    <td className="py-1 text-right">
-                      {s.observed_weeks} {tx("sem")}
-                    </td>
-                    <td className="py-1 text-right">
-                      {s.predicted_weeks} {tx("sem")}
-                    </td>
-                    <td className="py-1 text-right">{s.error_weeks}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
+          <ContrasteConSubidas
+            errorMedio={v.meanErrorWeeks}
+            errorMaximo={v.maxErrorWeeks}
+            unidad={tx("sem")}
+            errores={v.samples.map((s) => s.signed_error_weeks)}
+            ariaLabel={tx(
+              "Histograma del error de la fórmula de entrenamiento, en semanas",
+            )}
+            filas={v.samples.map((s) => ({
+              subida: `${s.from_level} → ${s.to_level}`,
+              observado: `${s.observed_weeks} ${tx("sem")}`,
+              predicho: `${s.predicted_weeks} ${tx("sem")}`,
+              error: String(s.error_weeks),
+            }))}
+          />
         ) : (
           <p className="mt-2 text-xs text-[var(--muted)]">
             {tx(

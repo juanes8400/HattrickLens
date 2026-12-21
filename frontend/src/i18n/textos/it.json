@@ -1358,7 +1358,6 @@
   "Subidas confirmadas: las que ya ocurrieron, detectadas comparando lecturas.": "Aumenti confermati: quelli già avvenuti, rilevati confrontando le letture.",
   "Subidas observadas": "Aumenti osservati",
   "Subidas recientes: qué habilidades subieron en las últimas semanas y a quién.": "Aumenti recenti: quali abilità sono salite nelle ultime settimane e a chi.",
-  "Subidas registradas": "Aumenti registrati",
   "Subtotal": "Subtotale",
   "Sueldos": "Stipendi",
   "Sugerencia de marcaje al hombre": "Suggerimento di marcatura a uomo",
@@ -2549,5 +2548,13 @@
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Hai perso al T{{v0}} e sei passato a {{v1}}",
   "Campeón de la {{v0}}": "Campione di {{v0}}",
   " · tú: {{v0}}": " · tu: {{v0}}",
-  "Club anterior y formación": "Club precedente e club formatore"
+  "Club anterior y formación": "Club precedente e club formatore",
+  "Contraste con subidas observadas": "Confronto con gli aumenti osservati",
+  "Histograma del error de los puntos de experiencia por nivel": "Istogramma dell'errore dei punti esperienza per livello",
+  "Observado son los puntos de los partidos que jugó entre dos subidas seguidas; predicho, los que pide un nivel. Una subida se ve al sincronizar y no en el momento, y un partido que no se alcanzó a leer no suma: unos puntos de error no significan que la tabla falle. Esto la contrasta, no la ajusta.": "Osservato sono i punti delle partite giocate tra due aumenti consecutivi; previsto, quelli che richiede un livello. Un aumento si vede alla sincronizzazione e non nel momento in cui avviene, e una partita che non si è riusciti a leggere non conta: qualche punto di errore non significa che la tabella sbagli. Questo la verifica, non la aggiusta.",
+  "Subidas por punto": "Aumenti per punto",
+  "subidas por punto": "aumenti per punto",
+  "con los puntos previstos": "con i punti previsti",
+  "{{v0}} puntos MÁS de lo previsto": "{{v0}} punti IN PIÙ del previsto",
+  "{{v0}} puntos menos de lo previsto": "{{v0}} punti in meno del previsto"
 }

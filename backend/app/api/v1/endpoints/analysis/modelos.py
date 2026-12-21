@@ -16,6 +16,7 @@ from app.api.v1.endpoints.analysis.plantilla import roster
 from app.application.queries.player_history import PlayerHistoryQueryService
 from app.domain.engines.experience_engine import (
     measure,
+    signed_error,
 )
 from app.domain.engines.experience_engine import model_info as experience_model_info
 from app.domain.engines.loyalty_engine import model_info as loyalty_model_info
@@ -71,6 +72,7 @@ async def experience_calibration(
             "fromLevel": lu.from_level,
             "toLevel": lu.to_level,
             "pointsAccumulated": lu.points_accumulated,
+            "signedError": signed_error(lu),
         }
         for lu in level_ups
     ]
