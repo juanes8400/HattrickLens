@@ -51,8 +51,8 @@ export interface PestanaDibujada {
   /** Las filas de «en la media» bajo el eje, una por grupo. */
   filas: { conteos: number[]; color?: string }[];
   note: string;
-  /** Gráficas pequeñas en rejilla, con una sola leyenda arriba
-   *  (`HABILIDADES_EN_REJILLA`). */
+  /** Una línea por cosa marcada en cada gráfica, con la leyenda arriba
+   *  (`HABILIDADES_EN_REJILLA`). Se enseña una cada vez; ver `soloLa`. */
   rejilla?: boolean;
 }
 
@@ -239,5 +239,37 @@ export function pestanaEnRejilla(
     filas: una(datos[0]?.key ?? "").filas,
     note: "",
     rejilla: true,
+  };
+}
+
+/** Todo lo que se puede elegir en la lista desplegable, por apartados: las
+ *  habilidades, el dinero y el HTMS en una sola página (2026-12-21, pedido del
+ *  usuario). No depende de lo marcado, así que está también mientras se
+ *  espera a los grupos. Los apartados sin gráficas no salen. */
+export function graficasParaElegir(tabs: TeamOverviewGroup[]) {
+  return tabs
+    .filter((tab) => tab.chart === "line")
+    .map((tab) => ({
+      tab,
+      graficas: pestanaEnRejilla(tab, [], {}).charts.map((c) => ({
+        key: c.key,
+        label: c.title,
+      })),
+    }))
+    .filter((a) => a.graficas.length > 0);
+}
+
+/** La misma pestaña con sólo la gráfica elegida. La nota habla de esa
+ *  gráfica: la del dinero comparaba las cuatro, que ya no están a la vista. */
+export function soloLa(pestana: PestanaDibujada, clave: string) {
+  return {
+    ...pestana,
+    charts: pestana.charts.filter((c) => c.key === clave),
+    note:
+      clave === "cost_per_tsi"
+        ? tx(
+            "Los jugadores con TSI 0 (canteranos sin índice todavía) no cuentan en el salario por punto de TSI, pero sí en las medias.",
+          )
+        : "",
   };
 }
