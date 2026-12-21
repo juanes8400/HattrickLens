@@ -1358,7 +1358,6 @@
   "Subidas confirmadas: las que ya ocurrieron, detectadas comparando lecturas.": "Bestätigte Steigerungen: die, die schon passiert sind, erkannt durch den Vergleich der Messwerte.",
   "Subidas observadas": "Beobachtete Steigerungen",
   "Subidas recientes: qué habilidades subieron en las últimas semanas y a quién.": "Letzte Steigerungen: welche Fähigkeiten in den letzten Wochen gestiegen sind und bei wem.",
-  "Subidas registradas": "Erfasste Steigerungen",
   "Subtotal": "Zwischensumme",
   "Sueldos": "Gehälter",
   "Sugerencia de marcaje al hombre": "Vorschlag für die Manndeckung",
@@ -2549,5 +2548,13 @@
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Du hast in R{{v0}} verloren und bist in {{v1}} gewechselt",
   "Campeón de la {{v0}}": "Sieger von {{v0}}",
   " · tú: {{v0}}": " · du: {{v0}}",
-  "Club anterior y formación": "Vorheriger Verein und Ausbildungsverein"
+  "Club anterior y formación": "Vorheriger Verein und Ausbildungsverein",
+  "Contraste con subidas observadas": "Vergleich mit beobachteten Aufstiegen",
+  "Histograma del error de los puntos de experiencia por nivel": "Histogramm des Fehlers der Erfahrungspunkte pro Stufe",
+  "Observado son los puntos de los partidos que jugó entre dos subidas seguidas; predicho, los que pide un nivel. Una subida se ve al sincronizar y no en el momento, y un partido que no se alcanzó a leer no suma: unos puntos de error no significan que la tabla falle. Esto la contrasta, no la ajusta.": "Beobachtet sind die Punkte aus den Spielen zwischen zwei aufeinanderfolgenden Aufstiegen; vorhergesagt die Punkte, die eine Stufe kostet. Ein Aufstieg wird erst beim Synchronisieren sichtbar, nicht im Moment selbst, und ein nicht gelesenes Spiel zählt nicht mit: Ein paar Punkte Fehler heißen nicht, dass die Tabelle falsch ist. Das hier prüft sie, es passt sie nicht an.",
+  "Subidas por punto": "Aufstiege pro Punkt",
+  "subidas por punto": "Aufstiege pro Punkt",
+  "con los puntos previstos": "mit den vorhergesagten Punkten",
+  "{{v0}} puntos MÁS de lo previsto": "{{v0}} Punkte MEHR als vorhergesagt",
+  "{{v0}} puntos menos de lo previsto": "{{v0}} Punkte weniger als vorhergesagt"
 }

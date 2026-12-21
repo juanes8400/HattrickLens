@@ -1358,7 +1358,6 @@
   "Subidas confirmadas: las que ya ocurrieron, detectadas comparando lecturas.": "Potwierdzone wzrosty: te, które już się zdarzyły, wykryte przez porównanie odczytów.",
   "Subidas observadas": "Zaobserwowane wzrosty",
   "Subidas recientes: qué habilidades subieron en las últimas semanas y a quién.": "Ostatnie wzrosty: które umiejętności wzrosły w ostatnich tygodniach i u kogo.",
-  "Subidas registradas": "Zapisane wzrosty",
   "Subtotal": "Suma częściowa",
   "Sueldos": "Pensje",
   "Sugerencia de marcaje al hombre": "Podpowiedź krycia indywidualnego",
@@ -2549,5 +2548,13 @@
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "Przegrałeś w R{{v0}} i przeszedłeś do {{v1}}",
   "Campeón de la {{v0}}": "Zwycięzca: {{v0}}",
   " · tú: {{v0}}": " · ty: {{v0}}",
-  "Club anterior y formación": "Poprzedni klub i klub macierzysty"
+  "Club anterior y formación": "Poprzedni klub i klub macierzysty",
+  "Contraste con subidas observadas": "Porównanie z zaobserwowanymi awansami",
+  "Histograma del error de los puntos de experiencia por nivel": "Histogram błędu punktów doświadczenia na poziom",
+  "Observado son los puntos de los partidos que jugó entre dos subidas seguidas; predicho, los que pide un nivel. Una subida se ve al sincronizar y no en el momento, y un partido que no se alcanzó a leer no suma: unos puntos de error no significan que la tabla falle. Esto la contrasta, no la ajusta.": "Zaobserwowane to punkty z meczów rozegranych między dwoma kolejnymi awansami; przewidywane to te, których wymaga poziom. Awans widać przy synchronizacji, a nie w chwili, gdy następuje, a mecz, którego nie udało się odczytać, nic nie dodaje: kilka punktów błędu nie znaczy, że tabela się myli. To ją sprawdza, a nie dostosowuje.",
+  "Subidas por punto": "Awanse na punkt",
+  "subidas por punto": "awanse na punkt",
+  "con los puntos previstos": "z przewidywaną liczbą punktów",
+  "{{v0}} puntos MÁS de lo previsto": "{{v0}} pkt WIĘCEJ niż przewidywano",
+  "{{v0}} puntos menos de lo previsto": "{{v0}} pkt mniej niż przewidywano"
 }

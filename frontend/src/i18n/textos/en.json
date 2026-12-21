@@ -1358,7 +1358,6 @@
   "Subidas confirmadas: las que ya ocurrieron, detectadas comparando lecturas.": "Confirmed skill-ups: the ones that have already happened, detected by comparing readings.",
   "Subidas observadas": "Observed skill-ups",
   "Subidas recientes: qué habilidades subieron en las últimas semanas y a quién.": "Recent skill-ups: which skills rose in recent weeks and for whom.",
-  "Subidas registradas": "Recorded skill-ups",
   "Subtotal": "Subtotal",
   "Sueldos": "Wages",
   "Sugerencia de marcaje al hombre": "Man-marking suggestion",
@@ -2549,5 +2548,13 @@
   "Perdiste en la R{{v0}} y pasaste a la {{v1}}": "You lost in R{{v0}} and moved to {{v1}}",
   "Campeón de la {{v0}}": "Champion of {{v0}}",
   " · tú: {{v0}}": " · you: {{v0}}",
-  "Club anterior y formación": "Previous club and mother club"
+  "Club anterior y formación": "Previous club and mother club",
+  "Contraste con subidas observadas": "Check against observed level-ups",
+  "Histograma del error de los puntos de experiencia por nivel": "Histogram of the error in experience points per level",
+  "Observado son los puntos de los partidos que jugó entre dos subidas seguidas; predicho, los que pide un nivel. Una subida se ve al sincronizar y no en el momento, y un partido que no se alcanzó a leer no suma: unos puntos de error no significan que la tabla falle. Esto la contrasta, no la ajusta.": "Observed is the points from the matches played between two consecutive level-ups; predicted, the points a level takes. A level-up is seen when you sync, not when it happens, and a match that couldn't be read adds nothing: a few points of error don't mean the table is wrong. This checks it, it doesn't adjust it.",
+  "Subidas por punto": "Level-ups per point",
+  "subidas por punto": "level-ups per point",
+  "con los puntos previstos": "with the predicted points",
+  "{{v0}} puntos MÁS de lo previsto": "{{v0}} points MORE than predicted",
+  "{{v0}} puntos menos de lo previsto": "{{v0}} points fewer than predicted"
 }
