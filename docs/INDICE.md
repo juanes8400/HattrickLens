@@ -55,7 +55,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6556 | resumen | 5 | 25 |
 | `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1585 | 23501 | clases, jugadores, player_balance, precio_comparable | 20 | 64 |
 | `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 966 | 11657 | alineacion, plantilla | 10 | 30 |
-| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1904 | 15894 | entrenamiento, jugadores, club | 11 | 48 |
+| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1884 | 16523 | entrenamiento, jugadores, modelos, club | 12 | 49 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4152 | 25571 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 65 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 137 | 1300 | libro | 0 | 1 |
 | `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4136 | 17268 | academy | 13 | 35 |
@@ -606,8 +606,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/training`
 
-- **Página:** [frontend/src/pages/TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) (1904 líneas)
-- **Componentes y hooks suyos (23):**
+- **Página:** [frontend/src/pages/TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) (1884 líneas)
+- **Componentes y hooks suyos (25):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
@@ -616,6 +616,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/PlayerLink.tsx](../frontend/src/components/PlayerLink.tsx)
   - [frontend/src/components/Tabs.tsx](../frontend/src/components/Tabs.tsx)
   - [frontend/src/components/entrenamiento/APosteriori.tsx](../frontend/src/components/entrenamiento/APosteriori.tsx)
+  - [frontend/src/components/entrenamiento/CasillaDeContraste.tsx](../frontend/src/components/entrenamiento/CasillaDeContraste.tsx)
   - [frontend/src/components/entrenamiento/GraficaDelAprovechamiento.tsx](../frontend/src/components/entrenamiento/GraficaDelAprovechamiento.tsx)
   - [frontend/src/hooks/useAncho.ts](../frontend/src/hooks/useAncho.ts)
   - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
@@ -624,6 +625,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/hooks/useTeam/entrenamiento.ts](../frontend/src/hooks/useTeam/entrenamiento.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/jugadores.ts](../frontend/src/hooks/useTeam/jugadores.ts)
+  - [frontend/src/hooks/useTeam/modelos.ts](../frontend/src/hooks/useTeam/modelos.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
   - [frontend/src/i18n/tx.ts](../frontend/src/i18n/tx.ts)
@@ -631,13 +633,13 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/utils/countryCodes.ts](../frontend/src/utils/countryCodes.ts)
   - [frontend/src/utils/skillLevels.ts](../frontend/src/utils/skillLevels.ts)
   - [frontend/src/utils/staffEffects.ts](../frontend/src/utils/staffEffects.ts)
-- **Pide a `api.`:** `aprovechamiento`, `club`, `playerTrainingLevels`, `postMatchTraining`, `trainingDevelopment`, `trainingFormula`, `trainingSquad`, `ultimoEntrenamiento`
-- **Donde se escriben esas llamadas:** [frontend/src/services/api/club.ts](../frontend/src/services/api/club.ts), [frontend/src/services/api/entrenamiento.ts](../frontend/src/services/api/entrenamiento.ts), [frontend/src/services/api/jugadores.ts](../frontend/src/services/api/jugadores.ts)
-- **Rutas HTTP:** `/teams/:x/club`, `/teams/:x/players/:x/training/levels`, `/teams/:x/training/aprovechamiento`, `/teams/:x/training/development`, `/teams/:x/training/formula`, `/teams/:x/training/last`, `/teams/:x/training/post-match`, `/teams/:x/training/squad`
-- **Endpoints:** [backend/app/api/v1/endpoints/analysis/entrenamiento.py](../backend/app/api/v1/endpoints/analysis/entrenamiento.py), [backend/app/api/v1/endpoints/analysis/jugadores.py](../backend/app/api/v1/endpoints/analysis/jugadores.py), [backend/app/api/v1/endpoints/teams/club.py](../backend/app/api/v1/endpoints/teams/club.py)
+- **Pide a `api.`:** `aprovechamiento`, `club`, `experienceModel`, `playerTrainingLevels`, `postMatchTraining`, `trainingDevelopment`, `trainingFormula`, `trainingSquad`, `ultimoEntrenamiento`
+- **Donde se escriben esas llamadas:** [frontend/src/services/api/club.ts](../frontend/src/services/api/club.ts), [frontend/src/services/api/entrenamiento.ts](../frontend/src/services/api/entrenamiento.ts), [frontend/src/services/api/jugadores.ts](../frontend/src/services/api/jugadores.ts), [frontend/src/services/api/modelos.ts](../frontend/src/services/api/modelos.ts)
+- **Rutas HTTP:** `/teams/:x/club`, `/teams/:x/experience/calibration`, `/teams/:x/players/:x/training/levels`, `/teams/:x/training/aprovechamiento`, `/teams/:x/training/development`, `/teams/:x/training/formula`, `/teams/:x/training/last`, `/teams/:x/training/post-match`, `/teams/:x/training/squad`
+- **Endpoints:** [backend/app/api/v1/endpoints/analysis/entrenamiento.py](../backend/app/api/v1/endpoints/analysis/entrenamiento.py), [backend/app/api/v1/endpoints/analysis/jugadores.py](../backend/app/api/v1/endpoints/analysis/jugadores.py), [backend/app/api/v1/endpoints/analysis/modelos.py](../backend/app/api/v1/endpoints/analysis/modelos.py), [backend/app/api/v1/endpoints/teams/club.py](../backend/app/api/v1/endpoints/teams/club.py)
 - **Aplicación:** `app.application.dto.dashboard` (23 rutas), `app.application.dto.squad` (23 rutas), `app.application.queries.aprovechamiento`, `app.application.queries.club`, `app.application.queries.player_balance` (24 rutas), `app.application.queries.player_history` (15 rutas), `app.application.queries.post_match_training` (7 rutas), `app.application.queries.squad` (23 rutas), `app.application.queries.training_context` (9 rutas), `app.application.queries.training_squad` (6 rutas), `app.application.queries.ultimo_entrenamiento`, `app.application.queries.weekly` (27 rutas)
-- **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.loyalty_engine` (8 rutas), `app.domain.engines.minutos_del_partido` (7 rutas), `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.staff_effects`, `app.domain.engines.stats` (18 rutas), `app.domain.engines.training_engine` (9 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
-- **Tests (48):** `tests/test_aprovechamiento.py`, `tests/test_autopsia_del_partido.py`, `tests/test_aviso_del_amistoso.py`, `tests/test_cache_por_sync.py`, `tests/test_changes_history.py`, `tests/test_closing_the_formula.py`, `tests/test_club_query.py`, `tests/test_economy_engine.py`, `tests/test_experience_calibration_api.py`, `tests/test_formato_numeros.py`, `tests/test_holgura_para_vender.py`, `tests/test_ht_constants.py`, `tests/test_htms.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_lineup_optimizer.py`, `tests/test_lo_dicho_de_la_promocion.py`, `tests/test_loyalty_engine.py`, `tests/test_mapa_de_la_plantilla.py`, `tests/test_marca_de_en_venta.py`, `tests/test_match_type_helpers.py`, `tests/test_minutos_del_partido.py`, `tests/test_parte_del_partido.py`, `tests/test_paso_del_mercado.py`, `tests/test_player_balance.py`, `tests/test_player_detail_endpoint.py`, `tests/test_player_history.py`, `tests/test_position_engine.py`, `tests/test_post_match_training.py`, `tests/test_precalentado_en_otro_hilo.py`, `tests/test_prediccion_engine.py`, `tests/test_proximo_partido_oficial.py`, `tests/test_psicologia.py`, `tests/test_recien_llegados_en_la_ventana.py`, `tests/test_rival_de_promocion.py`, `tests/test_squad_last_match_recency.py`, `tests/test_staff_effects.py`, `tests/test_stamina_reference.py`, `tests/test_stats.py`, `tests/test_team_overview.py`, `tests/test_team_rating_engine.py`, `tests/test_training_engine.py`, `tests/test_training_squad.py`, `tests/test_transparencia.py`, `tests/test_ultimo_entrenamiento.py`, `tests/test_ventanas_de_comparacion.py`, `tests/test_veteranos_y_deficit.py`, `tests/test_weekly.py`, `tests/test_youth_htms.py`
+- **Dominio:** `app.domain.engines` (26 rutas), `app.domain.engines.economy_engine` (23 rutas), `app.domain.engines.experience_engine`, `app.domain.engines.loyalty_engine` (8 rutas), `app.domain.engines.minutos_del_partido` (7 rutas), `app.domain.engines.position_engine` (26 rutas), `app.domain.engines.staff_effects`, `app.domain.engines.stats` (18 rutas), `app.domain.engines.training_engine` (9 rutas), `app.domain.value_objects.formatting` (25 rutas), `app.domain.value_objects.ht_constants` (29 rutas), `app.domain.value_objects.stamina_reference` (9 rutas)
+- **Tests (49):** `tests/test_aprovechamiento.py`, `tests/test_autopsia_del_partido.py`, `tests/test_aviso_del_amistoso.py`, `tests/test_cache_por_sync.py`, `tests/test_changes_history.py`, `tests/test_closing_the_formula.py`, `tests/test_club_query.py`, `tests/test_economy_engine.py`, `tests/test_experience_calibration_api.py`, `tests/test_experience_engine.py`, `tests/test_formato_numeros.py`, `tests/test_holgura_para_vender.py`, `tests/test_ht_constants.py`, `tests/test_htms.py`, `tests/test_league_matches_academy_queries.py`, `tests/test_lineup_optimizer.py`, `tests/test_lo_dicho_de_la_promocion.py`, `tests/test_loyalty_engine.py`, `tests/test_mapa_de_la_plantilla.py`, `tests/test_marca_de_en_venta.py`, `tests/test_match_type_helpers.py`, `tests/test_minutos_del_partido.py`, `tests/test_parte_del_partido.py`, `tests/test_paso_del_mercado.py`, `tests/test_player_balance.py`, `tests/test_player_detail_endpoint.py`, `tests/test_player_history.py`, `tests/test_position_engine.py`, `tests/test_post_match_training.py`, `tests/test_precalentado_en_otro_hilo.py`, `tests/test_prediccion_engine.py`, `tests/test_proximo_partido_oficial.py`, `tests/test_psicologia.py`, `tests/test_recien_llegados_en_la_ventana.py`, `tests/test_rival_de_promocion.py`, `tests/test_squad_last_match_recency.py`, `tests/test_staff_effects.py`, `tests/test_stamina_reference.py`, `tests/test_stats.py`, `tests/test_team_overview.py`, `tests/test_team_rating_engine.py`, `tests/test_training_engine.py`, `tests/test_training_squad.py`, `tests/test_transparencia.py`, `tests/test_ultimo_entrenamiento.py`, `tests/test_ventanas_de_comparacion.py`, `tests/test_veteranos_y_deficit.py`, `tests/test_weekly.py`, `tests/test_youth_htms.py`
 
 ### `/transfers/balance`
 

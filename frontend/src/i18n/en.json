@@ -358,7 +358,10 @@
     "jugador": "Player",
     "mejorasMeta": "confirmed skill-ups and forecast, player by player",
     "mejorasSinJugador": "Pick a player to see their skill-ups and forecast.",
-    "entrenamiento": "Training"
+    "entrenamiento": "Training",
+    "nPuntos": "{{n}} points",
+    "sobreSubidasExperiencia": "over {{n}} observed Experience level-up(s).",
+    "sinDosSubidasExperiencia": "No player has two consecutive Experience level-ups yet to check the points per level."
   },
   "alertas": {
     "atencion": "What needs your attention",
