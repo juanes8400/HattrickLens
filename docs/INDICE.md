@@ -55,7 +55,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/skills/best` | [MejorPosicionPage.tsx](../frontend/src/pages/MejorPosicionPage.tsx) | 53 | 6556 | resumen | 5 | 25 |
 | `/players/:htPlayerId` | [PlayerPage.tsx](../frontend/src/pages/PlayerPage.tsx) | 1585 | 23501 | clases, jugadores, player_balance, precio_comparable | 20 | 64 |
 | `/lineup` | [LineupPage.tsx](../frontend/src/pages/LineupPage.tsx) | 966 | 11657 | alineacion, plantilla | 10 | 30 |
-| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1884 | 16516 | entrenamiento, jugadores, modelos, club | 12 | 49 |
+| `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1884 | 16523 | entrenamiento, jugadores, modelos, club | 12 | 49 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4152 | 25571 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 65 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 137 | 1300 | libro | 0 | 1 |
 | `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4136 | 17268 | academy | 13 | 35 |

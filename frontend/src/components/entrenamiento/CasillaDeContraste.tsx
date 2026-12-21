@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { decimal } from "../../hooks/useFormat";
 import { useExperienceModel } from "../../hooks/useTeam";
+import { tx } from "../../i18n/tx";
+import { Note } from "../Panels";
 
 /** La casilla que cierra una tabla de Entrenamiento: cuánto falla de media la
  *  fórmula contra las subidas de verdad, y el enlace a su detalle. */
@@ -53,8 +55,13 @@ export function CasillaDeContraste({
  *  que predice la tabla de Hattrick. */
 export function ContrasteDeExperiencia() {
   const { t } = useTranslation();
-  const { data } = useExperienceModel();
-  if (!data) return null;
+  const { data, isError } = useExperienceModel();
+  // Si no se pudo leer, se dice: una casilla que desaparece se confunde con
+  // no tener subidas todavía.
+  if (!data)
+    return isError ? (
+      <Note>{tx("No se pudo leer la calibración de experiencia.")}</Note>
+    ) : null;
   return (
     <CasillaDeContraste
       diferencia={

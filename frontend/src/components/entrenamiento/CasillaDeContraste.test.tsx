@@ -4,7 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import "../../i18n";
 import { ContrasteDeExperiencia } from "./CasillaDeContraste";
 
-const modelo = vi.hoisted(() => ({ data: undefined as unknown }));
+const modelo = vi.hoisted(() => ({
+  data: undefined as unknown,
+  isError: false,
+}));
 vi.mock("../../hooks/useTeam", () => ({ useExperienceModel: () => modelo }));
 
 const pinta = () =>
@@ -19,6 +22,12 @@ const pinta = () =>
 describe("ContrasteDeExperiencia", () => {
   beforeEach(() => {
     modelo.data = undefined;
+    modelo.isError = false;
+  });
+
+  it("si no se pudo leer lo dice, en vez de desaparecer", () => {
+    modelo.isError = true;
+    expect(pinta()).toContain("No se pudo leer la calibración de experiencia.");
   });
 
   it("dice la diferencia media en puntos y lleva a su cálculo", () => {
