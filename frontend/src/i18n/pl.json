@@ -427,7 +427,10 @@
     "jugador": "Zawodnik",
     "mejorasMeta": "potwierdzone wzrosty i prognoza, zawodnik po zawodniku",
     "mejorasSinJugador": "Wybierz zawodnika, aby zobaczyć jego wzrosty i prognozę.",
-    "entrenamiento": "Trening"
+    "entrenamiento": "Trening",
+    "nPuntos": "{{n}} pkt",
+    "sobreSubidasExperiencia": "na {{n}} zaobserwowanych awansach Doświadczenia.",
+    "sinDosSubidasExperiencia": "Żaden zawodnik nie ma jeszcze dwóch kolejnych awansów Doświadczenia, żeby sprawdzić punkty na poziom."
   },
   "equipo": {
     "canchaAria": "Najlepsza pozycja każdego zawodnika na boisku",

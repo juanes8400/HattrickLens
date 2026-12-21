@@ -25,6 +25,10 @@ import {
 } from "../components/Panels";
 import { PlayerLink } from "../components/PlayerLink";
 import { APosteriori } from "../components/entrenamiento/APosteriori";
+import {
+  CasillaDeContraste,
+  ContrasteDeExperiencia,
+} from "../components/entrenamiento/CasillaDeContraste";
 import { Tabs, PanelDePestanas } from "../components/Tabs";
 import type {
   ClubStaffRole,
@@ -1671,54 +1675,29 @@ export function TrainingPage() {
             )}
 
             {validation && (
-              <div className="prosa rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-xs text-[var(--muted)]">
-                {validation.observations > 0 ? (
-                  <>
-                    {t(
-                      "entrenamiento.contraste",
-                      "Contraste con pops reales: diferencia media de",
-                    )}{" "}
-                    <b className="text-[var(--text)]">
-                      {validation.meanErrorWeeks == null
-                        ? "-"
-                        : semanas(validation.meanErrorWeeks)}
-                    </b>{" "}
-                    {t(
-                      "entrenamiento.sobreSubidas",
-                      "sobre {{n}} subida(s) confirmada(s) de {{habilidad}}.",
-                      {
-                        n: validation.observations,
-                        habilidad: formula.data?.trainedSkill,
-                      },
-                    )}
-                  </>
-                ) : (
-                  <>
-                    {t(
-                      "entrenamiento.sinDosSubidas",
-                      "Todavía no hay dos subidas seguidas de {{habilidad}} para contrastar la fórmula.",
-                      { habilidad: formula.data?.trainedSkill },
-                    )}
-                  </>
-                )}{" "}
-                {/* AL CÁLCULO, no a la pantalla: `/engine` es el nombre
-                  viejo de Transparencia y su redirección se come la
-                  querystring, asi que este enlace aterrizaba en la primera
-                  seccion del catalogo --«Que hace cada modulo»-- y habia que
-                  buscar Entrenamiento a mano (2026-11-01, dicho por un
-                  usuario). La clave de i18n sigue llamandose `verMotor` para
-                  no mover cinco ficheros por un nombre interno. */}
-                <Link
-                  to="/transparency?s=entrenamiento&c=semanas-al-pop"
-                  className="underline hover:text-[var(--text)]"
-                >
-                  {t(
-                    "entrenamiento.verMotor",
-                    "ver el detalle en Transparencia",
-                  )}
-                </Link>
-                .
-              </div>
+              <CasillaDeContraste
+                diferencia={
+                  validation.observations === 0
+                    ? null
+                    : validation.meanErrorWeeks == null
+                      ? "-"
+                      : semanas(validation.meanErrorWeeks)
+                }
+                sobre={t(
+                  "entrenamiento.sobreSubidas",
+                  "sobre {{n}} subida(s) confirmada(s) de {{habilidad}}.",
+                  {
+                    n: validation.observations,
+                    habilidad: formula.data?.trainedSkill,
+                  },
+                )}
+                vacio={t(
+                  "entrenamiento.sinDosSubidas",
+                  "Todavía no hay dos subidas seguidas de {{habilidad}} para contrastar la fórmula.",
+                  { habilidad: formula.data?.trainedSkill },
+                )}
+                calculo="semanas-al-pop"
+              />
             )}
 
             {selectedPlayerId != null && (
@@ -1807,6 +1786,7 @@ export function TrainingPage() {
                     )}
                   />
                 </Panel>
+                <ContrasteDeExperiencia />
               </>
             )}
           </>

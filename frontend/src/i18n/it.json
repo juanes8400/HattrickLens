@@ -358,7 +358,10 @@
     "jugador": "Giocatore",
     "mejorasMeta": "aumenti confermati e previsione, giocatore per giocatore",
     "mejorasSinJugador": "Scegli un giocatore per vedere i suoi aumenti e la sua previsione.",
-    "entrenamiento": "Allenamento"
+    "entrenamiento": "Allenamento",
+    "nPuntos": "{{n}} punti",
+    "sobreSubidasExperiencia": "su {{n}} aumento/i osservato/i di Esperienza.",
+    "sinDosSubidasExperiencia": "Nessun giocatore ha ancora due aumenti consecutivi di Esperienza per verificare i punti per livello."
   },
   "alertas": {
     "abrirCentro": "Apri il centro avvisi →",

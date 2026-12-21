@@ -358,7 +358,10 @@
     "jugador": "Spieler",
     "mejorasMeta": "bestätigte Steigerungen und Vorschau, Spieler für Spieler",
     "mejorasSinJugador": "Wähl einen Spieler, um seine Steigerungen und seine Vorschau zu sehen.",
-    "entrenamiento": "Training"
+    "entrenamiento": "Training",
+    "nPuntos": "{{n}} Punkte",
+    "sobreSubidasExperiencia": "bei {{n}} beobachteten Erfahrungsaufstieg(en).",
+    "sinDosSubidasExperiencia": "Noch kein Spieler hat zwei aufeinanderfolgende Erfahrungsaufstiege, um die Punkte pro Stufe abzugleichen."
   },
   "alertas": {
     "atencion": "Was deine Aufmerksamkeit braucht",
