@@ -2553,5 +2553,19 @@
   "subidas por punto": "Aufstiege pro Punkt",
   "con los puntos previstos": "mit den vorhergesagten Punkten",
   "{{v0}} puntos MÁS de lo previsto": "{{v0}} Punkte MEHR als vorhergesagt",
-  "{{v0}} puntos menos de lo previsto": "{{v0}} Punkte weniger als vorhergesagt"
+  "{{v0}} puntos menos de lo previsto": "{{v0}} Punkte weniger als vorhergesagt",
+  "Sincroniza para ver las lesiones de tu plantilla.": "Synchronisiere, um die Verletzungen deines Kaders zu sehen.",
+  "De baja ahora": "Jetzt verletzt oder angeschlagen",
+  "lectura del {{v0}}": "Abfrage vom {{v0}}",
+  "Nadie está lesionado ni magullado.": "Niemand ist verletzt oder angeschlagen.",
+  "antes del {{v0}}": "vor dem {{v0}}",
+  "Lesionado": "Verletzt",
+  "Magullado": "Angeschlagen",
+  "Semanas previstas": "Erwartete Wochen",
+  "puede jugar": "kann spielen",
+  "Semanas": "Wochen",
+  "De dónde sale": "Woher es kommt",
+  "Semanas que prevé Hattrick en la última sincronización. Magullado: puede jugar.": "Wochen, die Hattrick bei der letzten Synchronisierung vorhersagt. Angeschlagen: kann spielen.",
+  "Quién está de baja": "Wer ausfällt",
+  "Los jugadores de la plantilla lesionados o magullados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar. No se estima cuándo vuelve cada uno.": "Die Spieler des Kaders, die bei der letzten Synchronisierung verletzt oder angeschlagen sind, mit den Wochen, die Hattrick vorhersagt, und seit welcher Synchronisierung sie es sind. Angeschlagen (0 Wochen) kann spielen. Wann jeder zurückkommt, wird nicht geschätzt."
 }

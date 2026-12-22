@@ -21,6 +21,7 @@ const MODULOS: [RegExp, string][] = [
   [/^\/team\/evolution/, "Habilidades"],
   // Era la pestaña «Distribución del salario» de Profundidad (`/skills`).
   [/^\/team\/salary/, "Equipo"],
+  [/^\/team\/injuries/, "Lesiones"],
   // Hasta el 2026-11-18 era una pestaña de Habilidades y contaba allí.
   [/^\/classes/, "Clasificación de jugadores"],
   // Puestos. Desde la 8.2.0 la raíz `/skills` es Posiciones (antes era

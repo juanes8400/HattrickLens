@@ -132,6 +132,8 @@ MODULOS_CONOCIDOS: frozenset[str] = frozenset(
         "Rivales",
         "Economía",
         "Estadio",
+        # La pestaña Lesiones de Jugadores (2026-12-21).
+        "Lesiones",
         "Sincronización",
         "Cambios",
         "Alertas",

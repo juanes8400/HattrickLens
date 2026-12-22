@@ -88,6 +88,7 @@ export type {
   UltimoEntrenamiento,
 } from "./entrenamiento";
 export type { Arena, ArenaTipo } from "./estadio";
+export type { BajaActual, Lesiones } from "./lesiones";
 export type {
   Skills,
   SkillsCandidate,
@@ -243,6 +244,7 @@ import { apiDashboard } from "./dashboard";
 import { apiEconomia } from "./economia";
 import { apiEntrenamiento } from "./entrenamiento";
 import { apiEstadio } from "./estadio";
+import { apiLesiones } from "./lesiones";
 import { apiHabilidades } from "./habilidades";
 import { apiJugadores } from "./jugadores";
 import { apiJuveniles } from "./juveniles";
@@ -274,6 +276,7 @@ export const api = {
   ...apiHabilidades,
   ...apiJugadores,
   ...apiJuveniles,
+  ...apiLesiones,
   ...apiLibro,
   ...apiLiga,
   ...apiModelos,

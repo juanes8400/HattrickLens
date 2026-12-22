@@ -23,6 +23,9 @@ export const MODULOS = {
       { key: "evolucion", to: "/team/evolution", texto: "Evolución" },
       // De dónde es la plantilla actual (2026-11-28, pedido del usuario).
       { key: "mapas", to: "/team/map", texto: "Mapas" },
+      // Quién está de baja ahora (2026-12-21, pedido del usuario): una
+      // pestaña y no un módulo, y sin historial.
+      { key: "lesiones", to: "/team/injuries", texto: "Lesiones" },
     ],
   },
   // Dónde rinde cada uno en la cancha y dónde falta gente.

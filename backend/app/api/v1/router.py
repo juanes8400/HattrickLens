@@ -8,6 +8,7 @@ from app.api.v1.endpoints import (
     cup,
     economy,
     league,
+    lesiones,
     libro,
     matches,
     player_balance,
@@ -25,6 +26,7 @@ api_router.include_router(analysis.router, tags=["análisis"])
 api_router.include_router(economy.router, tags=["economía"])
 api_router.include_router(arena.router, tags=["estadio"])
 api_router.include_router(skills.router, tags=["habilidades"])
+api_router.include_router(lesiones.router, tags=["lesiones"])
 api_router.include_router(matches.router, tags=["partidos"])
 api_router.include_router(league.router, tags=["liga y predicciones"])
 api_router.include_router(academy.router, tags=["juveniles"])
