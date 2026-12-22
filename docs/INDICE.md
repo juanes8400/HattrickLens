@@ -49,7 +49,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 14422 | clases | 17 | 55 |
 | `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 570 | 17912 | clases, resumen | 17 | 55 |
 | `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 433 | 11438 | precio_comparable, plantilla | 6 | 31 |
-| `/team/injuries` | [LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) | 83 | 1962 | lesiones | 1 | 3 |
+| `/team/injuries` | [LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) | 106 | 1985 | lesiones | 1 | 3 |
 | `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 352 | 6002 | plantilla | 4 | 22 |
 | `/skills/depth` | [SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) | 757 | 6486 | skills | 6 | 20 |
 | `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5294 | skills | 6 | 20 |
@@ -429,7 +429,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/team/injuries`
 
-- **Página:** [frontend/src/pages/LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) (83 líneas)
+- **Página:** [frontend/src/pages/LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) (106 líneas)
 - **Componentes y hooks suyos (13):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)

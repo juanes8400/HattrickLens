@@ -47,6 +47,21 @@ export function LesionesPage() {
   );
 }
 
+/** Una cruz roja dibujada y no un emoji: el emoji de la cruz no es rojo en
+ *  todos los sistemas. */
+function CruzRoja() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 16 16"
+      className="h-3.5 w-3.5 shrink-0"
+      fill="#dc2626"
+    >
+      <path d="M6 1h4v5h5v4h-5v5H6v-5H1V6h5z" />
+    </svg>
+  );
+}
+
 const COLUMNAS: Column<BajaActual>[] = [
   {
     key: "name",
@@ -60,11 +75,19 @@ const COLUMNAS: Column<BajaActual>[] = [
     header: tx("Estado"),
     align: "left",
     value: estado,
+    // La cruz roja y la curita (2026-12-22, pedido del usuario), delante del
+    // texto, que se queda: el dibujo solo no dice lo mismo a todo el mundo.
     render: (b) =>
       b.weeks >= 1 ? (
-        <span className="text-[var(--danger)]">{estado(b)}</span>
+        <span className="inline-flex items-center gap-1.5 text-[var(--danger)]">
+          <CruzRoja />
+          {estado(b)}
+        </span>
       ) : (
-        estado(b)
+        <span className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true">🩹</span>
+          {estado(b)}
+        </span>
       ),
   },
   {
