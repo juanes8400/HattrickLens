@@ -98,6 +98,10 @@ const EconomyPage = diferida(
   "EconomyPage",
 );
 const ArenaPage = diferida(() => import("./pages/ArenaPage"), "ArenaPage");
+const LesionesPage = diferida(
+  () => import("./pages/LesionesPage"),
+  "LesionesPage",
+);
 const MatchesPage = diferida(
   () => import("./pages/MatchesPage"),
   "MatchesPage",
@@ -235,7 +239,7 @@ export function App() {
               </Espera>
             }
           />
-          {/* JUGADORES, un módulo de cuatro pestañas desde la 8.0.0
+          {/* JUGADORES, un módulo con pestañas desde la 8.0.0
               (2026-11-26). Cada pestaña es su dirección, colgada de `/team`,
               y el marco del módulo va FUERA de la espera: al cambiar de
               pestaña no parpadean ni el título ni la barra. */}
@@ -285,6 +289,16 @@ export function App() {
               <ModuloDelMenu de="jugadores" activa="mapas">
                 <Espera>
                   <MapaDeLaPlantillaPage />
+                </Espera>
+              </ModuloDelMenu>
+            }
+          />
+          <Route
+            path="team/injuries"
+            element={
+              <ModuloDelMenu de="jugadores" activa="lesiones">
+                <Espera>
+                  <LesionesPage />
                 </Espera>
               </ModuloDelMenu>
             }

@@ -51,6 +51,7 @@ describe("a qué módulo pertenece cada ruta", () => {
       "/team/classes",
       "/team/salary",
       "/team/evolution",
+      "/team/injuries",
       "/positions",
       "/skills",
       "/skills/best",

@@ -1161,7 +1161,8 @@
       "clasificacion": "Classification",
       "salario": "Split by group",
       "evolucion": "Evolution",
-      "mapas": "Maps"
+      "mapas": "Maps",
+      "lesiones": "Injuries"
     },
     "puestos": {
       "posiciones": "By position",
