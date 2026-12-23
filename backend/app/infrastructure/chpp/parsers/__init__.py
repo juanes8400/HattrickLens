@@ -257,6 +257,10 @@ def parse_players(xml: bytes) -> dict[str, Any]:
                 "salary": _int(node, "Salary"),
                 "specialty": _int(node, "Specialty"),
                 "injury_level": _int(node, "InjuryLevel", -1),
+                # Las amarillas acumuladas; 3 = sancionado, sea por tres
+                # amarillas o por una roja (doc. de players.xml). `None` si no
+                # viene, para no dar por limpio a quien no se leyó (2026-12-22).
+                "cards": _int_o_nada(node, "Cards"),
                 "is_transfer_listed": _bool(node, "TransferListed"),
                 "loyalty": _int(node, "Loyalty"),
                 "leadership": _int(node, "Leadership"),

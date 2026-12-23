@@ -25,7 +25,9 @@ export const MODULOS = {
       { key: "mapas", to: "/team/map", texto: "Mapas" },
       // Quién está de baja ahora (2026-12-21, pedido del usuario): una
       // pestaña y no un módulo, y sin historial.
-      { key: "lesiones", to: "/team/injuries", texto: "Lesiones" },
+      // «Bajas» desde que también trae sanciones (2026-12-22); la clave y
+      // la dirección no cambian.
+      { key: "lesiones", to: "/team/injuries", texto: "Bajas" },
     ],
   },
   // Dónde rinde cada uno en la cancha y dónde falta gente.

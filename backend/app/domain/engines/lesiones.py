@@ -108,3 +108,32 @@ def bajas(lecturas: Iterable[Lectura]) -> list[Baja]:
     if en_curso is not None:
         resultado.append(en_curso.cerrar(sano_desde=None))
     return resultado
+
+
+# ── Tarjetas (2026-12-22, pedido del usuario) ─────────────────────────────
+#
+# `Cards` de players.xml: las amarillas acumuladas, y 3 si está sancionado,
+# sea por tres amarillas o por una roja. Tampoco aquí se estima nada.
+
+SANCIONADO = 3
+A_UNA_AMARILLA = 2
+
+
+@dataclass(frozen=True)
+class LecturaDeTarjetas:
+    captured_at: datetime
+    #: `None` = esa lectura no trajo tarjetas (antes de guardarlas).
+    cards: int | None
+
+
+def sancionado_desde(lecturas: Iterable[LecturaDeTarjetas]) -> datetime | None:
+    """Si en la última lectura está sancionado, la primera de la racha en
+    que ya lo estaba; si no, `None`. Una lectura sin tarjetas corta la racha:
+    no se sabe qué había."""
+    desde: datetime | None = None
+    for lectura in sorted(lecturas, key=lambda le: le.captured_at):
+        if lectura.cards is not None and lectura.cards >= SANCIONADO:
+            desde = desde or lectura.captured_at
+        else:
+            desde = None
+    return desde

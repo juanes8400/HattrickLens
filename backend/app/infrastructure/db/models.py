@@ -906,6 +906,9 @@ class PlayerSnapshot(Base):
     scoring: Mapped[int | None] = mapped_column(SmallInteger)
     set_pieces: Mapped[int | None] = mapped_column(SmallInteger)
     injury_level: Mapped[int] = mapped_column(SmallInteger, default=-1)
+    #: `Cards` de players.xml: amarillas acumuladas, 3 = sancionado. `None` en
+    #: las filas de antes del 2026-12-22, cuando no se guardaba.
+    cards: Mapped[int | None] = mapped_column(SmallInteger, nullable=True)
     is_transfer_listed: Mapped[bool] = mapped_column(Boolean, default=False)
     # De players.xml (2.6, ya sincronizado): parseados desde siempre en algún
     # caso (specialty) o nunca, y descartados antes de llegar aquí. Cero

@@ -69,6 +69,7 @@ class SqlAlchemyPlayerRepository:
             "experience": snap.experience,
             "salary": snap.salary,
             "injury_level": snap.injury_level,
+            "cards": snap.cards,
             "is_transfer_listed": snap.is_transfer_listed,
             "specialty": snap.specialty,
             "loyalty": snap.loyalty,
@@ -139,6 +140,7 @@ class SqlAlchemyPlayerRepository:
                 scoring=skills.get("scoring"),
                 set_pieces=skills.get("set_pieces"),
                 injury_level=data.get("injury_level", -1),
+                cards=data.get("cards"),
                 # HL-15x: is_transfer_listed se parseaba pero nunca se escribía
                 # aquí, toda fila salía con el default False del modelo
                 # aunque el jugador estuviera realmente en la lista.

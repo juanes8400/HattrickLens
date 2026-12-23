@@ -42,14 +42,14 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10976 | dashboard | 10 | 46 |
 | `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11495 | auth_chpp, dashboard | 10 | 46 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44810 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 134 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44817 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 134 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6695 | club | 5 | 12 |
-| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 696 | 16500 | clases, plantilla | 17 | 55 |
+| `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 713 | 16697 | clases, plantilla | 17 | 55 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 16127 | clases | 17 | 55 |
 | `/team/salary` | [RepartoPorGrupoPage.tsx](../frontend/src/pages/RepartoPorGrupoPage.tsx) | 23 | 14422 | clases | 17 | 55 |
 | `/team/evolution` | [TeamOverviewPage.tsx](../frontend/src/pages/TeamOverviewPage.tsx) | 570 | 17912 | clases, resumen | 17 | 55 |
 | `/team/map` | [MapaDeLaPlantillaPage.tsx](../frontend/src/pages/MapaDeLaPlantillaPage.tsx) | 433 | 11438 | precio_comparable, plantilla | 6 | 31 |
-| `/team/injuries` | [LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) | 106 | 1985 | lesiones | 1 | 3 |
+| `/team/injuries` | [LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) | 177 | 2150 | lesiones | 1 | 3 |
 | `/skills` | [PositionsPage.tsx](../frontend/src/pages/PositionsPage.tsx) | 352 | 6002 | plantilla | 4 | 22 |
 | `/skills/depth` | [SkillsPage.tsx](../frontend/src/pages/SkillsPage.tsx) | 757 | 6486 | skills | 6 | 20 |
 | `/skills/bottleneck` | [CuelloDeBotellaPage.tsx](../frontend/src/pages/CuelloDeBotellaPage.tsx) | 16 | 5294 | skills | 6 | 20 |
@@ -61,13 +61,13 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 137 | 1300 | libro | 0 | 1 |
 | `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4136 | 17269 | academy | 13 | 35 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 756 | 9410 | matches, partidos | 5 | 26 |
-| `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1769 | 19675 | league | 13 | 79 |
-| `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1236 | 17077 | cup | 16 | 87 |
-| `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 351 | 19141 | cup, league | 18 | 91 |
-| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25536 | rivals, dashboard | 17 | 92 |
+| `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1769 | 19682 | league | 13 | 79 |
+| `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1236 | 17084 | cup | 16 | 87 |
+| `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 351 | 19148 | cup, league | 18 | 91 |
+| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25543 | rivals, dashboard | 17 | 92 |
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1289 | 16721 | economy, precio_comparable | 11 | 44 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3954 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32473 | alertas | 30 | 113 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32480 | alertas | 30 | 113 |
 | `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20424 | cambios, dashboard | 18 | 70 |
 | `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 885 | 24004 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
 | `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 948 | 19617 | entrenamiento, modelos, modelos | 15 | 42 |
@@ -265,8 +265,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/team`
 
-- **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (696 líneas)
-- **Componentes y hooks suyos (27):**
+- **Página:** [frontend/src/pages/TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) (713 líneas)
+- **Componentes y hooks suyos (28):**
   - [frontend/src/components/CountryFlag.tsx](../frontend/src/components/CountryFlag.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
   - [frontend/src/components/EnlaceATransparencia.tsx](../frontend/src/components/EnlaceATransparencia.tsx)
@@ -281,6 +281,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/components/clases/comun.tsx](../frontend/src/components/clases/comun.tsx)
   - [frontend/src/components/clases/filtro.ts](../frontend/src/components/clases/filtro.ts)
   - [frontend/src/components/clases/frases.ts](../frontend/src/components/clases/frases.ts)
+  - [frontend/src/components/jugadores/FichasDeJugadores.tsx](../frontend/src/components/jugadores/FichasDeJugadores.tsx)
   - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
   - [frontend/src/hooks/usePersistido.ts](../frontend/src/hooks/usePersistido.ts)
@@ -429,7 +430,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/team/injuries`
 
-- **Página:** [frontend/src/pages/LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) (106 líneas)
+- **Página:** [frontend/src/pages/LesionesPage.tsx](../frontend/src/pages/LesionesPage.tsx) (177 líneas)
 - **Componentes y hooks suyos (13):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/DataTable.tsx](../frontend/src/components/DataTable.tsx)
@@ -1188,7 +1189,7 @@ pantalla no estorba; uno mediano que leen veintiséis, sí.
 | 12096 | 1512 | 8 | [backend/app/application/queries/economy.py](../backend/app/application/queries/economy.py) |
 | 11976 | 998 | 12 | [backend/app/application/queries/precio_comparable.py](../backend/app/application/queries/precio_comparable.py) |
 | 11300 | 1130 | 10 | [backend/app/domain/engines/prediccion.py](../backend/app/domain/engines/prediccion.py) |
-| 11142 | 1857 | 6 | [backend/app/infrastructure/chpp/parsers/__init__.py](../backend/app/infrastructure/chpp/parsers/__init__.py) |
+| 11166 | 1861 | 6 | [backend/app/infrastructure/chpp/parsers/__init__.py](../backend/app/infrastructure/chpp/parsers/__init__.py) |
 | 9280 | 580 | 16 | [backend/app/domain/engines/lineup_optimizer.py](../backend/app/domain/engines/lineup_optimizer.py) |
 | 9030 | 602 | 15 | [backend/app/application/queries/player_history.py](../backend/app/application/queries/player_history.py) |
 | 7392 | 224 | 33 | [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts) |

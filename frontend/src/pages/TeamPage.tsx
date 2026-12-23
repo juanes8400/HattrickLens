@@ -11,6 +11,7 @@ import { Specialty } from "../components/Specialty";
 import { usePlayerClasses, useSquad } from "../hooks/useTeam";
 import { usePersistido } from "../hooks/usePersistido";
 import { FiltroDeClases } from "../components/clases/FiltroDeClases";
+import { FichasDeJugadores } from "../components/jugadores/FichasDeJugadores";
 import { Pastilla } from "../components/clases/comun";
 import {
   GRUPOS_ECONOMICOS,
@@ -664,21 +665,37 @@ export function TeamPage() {
         />
       )}
 
-      <DataTable
-        conFiltro
-        emptyMessage={t(
-          "jugadores.vacia",
-          "Sin jugadores en la plantilla. Sincroniza para traerlos.",
-        )}
-        rows={filas}
-        columns={columns}
-        rowKey={(player) => player.htPlayerId}
-        initialSort="tsi"
-        filterPlaceholder={t(
-          "jugadores.filtrar",
-          "Filtrar por jugador, posición o habilidad…",
-        )}
-      />
+      {/* En el móvil, fichas (2026-12-22, pedido del usuario): la tabla de
+          39 columnas ocupaba diez pantallas de ancho. En pantallas anchas,
+          la tabla de siempre. */}
+      <div className="md:hidden">
+        <FichasDeJugadores
+          jugadores={filas}
+          clases={datosDeClases}
+          porId={porId}
+          vacia={t(
+            "jugadores.vacia",
+            "Sin jugadores en la plantilla. Sincroniza para traerlos.",
+          )}
+        />
+      </div>
+      <div className="hidden md:block">
+        <DataTable
+          conFiltro
+          emptyMessage={t(
+            "jugadores.vacia",
+            "Sin jugadores en la plantilla. Sincroniza para traerlos.",
+          )}
+          rows={filas}
+          columns={columns}
+          rowKey={(player) => player.htPlayerId}
+          initialSort="tsi"
+          filterPlaceholder={t(
+            "jugadores.filtrar",
+            "Filtrar por jugador, posición o habilidad…",
+          )}
+        />
+      </div>
 
       <p className="text-xs text-[var(--muted)]">
         {t(
