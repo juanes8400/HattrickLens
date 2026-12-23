@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PlayerLink } from "../PlayerLink";
-import { Specialty, specialtyIcon } from "../Specialty";
+import { Specialty, specialtyIcon, specialtyLabel } from "../Specialty";
 import { Pastilla } from "../clases/comun";
 import { fraseDeRentabilidad, fraseDeTitularidad } from "../clases/frases";
 import { htAge, number } from "../../hooks/useFormat";
@@ -61,14 +61,40 @@ export function FichasDeJugadores({
     { key: "age", texto: t("jugadores.edad", "Edad") },
     { key: "salary", texto: t("jugadores.salario", "Salario") },
   ];
+  // El buscador de la tabla, también aquí (Codex, PR 199): sin él, en el
+  // móvil había que recorrer la plantilla entera para dar con alguien. Busca
+  // en lo que se ve en la ficha y en el país, como la tabla en sus columnas.
+  const [filtro, setFiltro] = useState("");
+  const aguja = filtro.trim().toLowerCase();
+  const buscados = aguja
+    ? jugadores.filter((p) =>
+        [
+          p.name,
+          p.bestPosition.label,
+          specialtyLabel(p.specialty),
+          p.nativeLeagueName ?? "",
+        ].some((x) => x.toLowerCase().includes(aguja)),
+      )
+    : jugadores;
   // La edad, de menor a mayor; lo demás, de mayor a menor.
   const signo = orden === "age" ? 1 : -1;
-  const lista = [...jugadores].sort(
+  const lista = [...buscados].sort(
     (a, b) => signo * (VALOR[orden](a) - VALOR[orden](b)),
+  );
+  const placeholder = t(
+    "jugadores.filtrar",
+    "Filtrar por jugador, posición o habilidad…",
   );
 
   return (
     <div className="space-y-2.5">
+      <input
+        value={filtro}
+        onChange={(e) => setFiltro(e.target.value)}
+        placeholder={placeholder}
+        aria-label={placeholder}
+        className="w-full rounded-md border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm"
+      />
       <div className="flex items-center gap-2 text-sm">
         <label htmlFor="fichas-orden" className="text-[var(--muted)]">
           {tx("Ordenar por")}
