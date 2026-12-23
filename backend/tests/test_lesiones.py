@@ -8,10 +8,15 @@ sale quien sigue de baja y sigue en la plantilla.
 import asyncio
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 from app.application.queries.lesiones import LesionesQueryService
-from app.domain.engines.lesiones import Lectura, bajas
+from app.domain.engines.lesiones import (
+    Lectura,
+    LecturaDeTarjetas,
+    bajas,
+    sancionado_desde,
+)
 from app.infrastructure.db import models as m
 from tests.conftest import seeded_session
 
@@ -83,7 +88,9 @@ def test_el_orden_de_las_lecturas_no_importa() -> None:
 # ── La consulta, contra la base ───────────────────────────────────────────
 
 
-async def _con_historia(niveles: list[int], se_fue: bool = False):
+async def _con_historia(
+    niveles: list[int], se_fue: bool = False, tarjetas: list[int | None] | None = None
+):
     """El primer jugador del equipo sembrado, con una lectura por semana. Las
     lecturas de los demás no se tocan: siguen sanos o como vinieran."""
     factory, team_id = await seeded_session()
@@ -108,6 +115,7 @@ async def _con_historia(niveles: list[int], se_fue: bool = False):
                     experience=base.experience,
                     salary=base.salary,
                     injury_level=nivel,
+                    cards=tarjetas[i] if tarjetas else None,
                     content_hash=b"\x01" * 32,
                 )
             )
@@ -177,3 +185,78 @@ def test_sin_lecturas_no_revienta() -> None:
         assert (out.readings, out.injuries, out.last_reading_at) == (0, [], None)
 
     asyncio.run(run())
+
+
+# ── Tarjetas (2026-12-22) ─────────────────────────────────────────────────
+
+
+def _tarjetas(*cartas: int | None) -> list[LecturaDeTarjetas]:
+    return [LecturaDeTarjetas(D0 + timedelta(days=7 * i), c) for i, c in enumerate(cartas)]
+
+
+def test_sancionado_desde_la_primera_lectura_de_la_racha() -> None:
+    assert sancionado_desde(_tarjetas(1, 3, 3)) == _dia(1)
+
+
+def test_el_que_ya_cumplio_no_esta_sancionado() -> None:
+    assert sancionado_desde(_tarjetas(3, 0)) is None
+    assert sancionado_desde(_tarjetas(2)) is None
+
+
+def test_una_lectura_sin_tarjetas_corta_la_racha() -> None:
+    # No se sabe qué había en medio: la racha empieza otra vez.
+    assert sancionado_desde(_tarjetas(3, None, 3)) == _dia(2)
+
+
+def _de(lista, ht_id: int):
+    return [x for x in lista if x.ht_player_id == ht_id]
+
+
+def test_la_consulta_da_el_sancionado() -> None:
+    async def run() -> None:
+        factory, team_id, ht_id = await _con_historia([-1, -1, -1], tarjetas=[1, 3, 3])
+        async with factory() as s:
+            out = await LesionesQueryService(s).get(team_id)
+        [sancion] = _de(out.suspended, ht_id)
+        assert sancion.since < (out.last_reading_at or "")
+        assert out.cards_read
+        assert _de(out.one_yellow_away, ht_id) == []
+
+    asyncio.run(run())
+
+
+def test_la_consulta_da_al_que_esta_a_una_amarilla() -> None:
+    async def run() -> None:
+        factory, team_id, ht_id = await _con_historia([-1, -1], tarjetas=[1, 2])
+        async with factory() as s:
+            out = await LesionesQueryService(s).get(team_id)
+        [a] = _de(out.one_yellow_away, ht_id)
+        assert a.cards == 2
+        assert _de(out.suspended, ht_id) == []
+
+    asyncio.run(run())
+
+
+def test_sin_tarjetas_leidas_no_se_dice_que_nadie_este_sancionado() -> None:
+    async def run() -> None:
+        factory, team_id, _ = await _con_historia([-1])
+        async with factory() as s:
+            # Como las filas de antes de guardar tarjetas: ninguna las trae.
+            await s.execute(update(m.PlayerSnapshot).values(cards=None))
+            await s.commit()
+            out = await LesionesQueryService(s).get(team_id)
+        assert not out.cards_read
+        assert out.suspended == []
+
+    asyncio.run(run())
+
+
+def test_el_lector_de_players_xml_saca_las_tarjetas() -> None:
+    from pathlib import Path
+
+    from app.infrastructure.chpp.parsers import parse_players
+
+    xml = (Path(__file__).parent / "fixtures" / "players.xml").read_bytes()
+    jugadores = parse_players(xml)["players"]
+    assert jugadores
+    assert all(j["cards"] == 0 for j in jugadores)

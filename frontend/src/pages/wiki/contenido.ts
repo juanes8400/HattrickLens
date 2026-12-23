@@ -496,7 +496,7 @@ export const ARTICULOS: Articulo[] = [
         titulo: tx("Quién está de baja"),
         texto: [
           tx(
-            "Los jugadores de la plantilla lesionados o magullados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar. No se estima cuándo vuelve cada uno.",
+            "Los jugadores de la plantilla lesionados, magullados o sancionados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar; sancionado (tres amarillas o una roja) no juega el próximo partido. Debajo, quién lleva dos amarillas. No se estima cuándo vuelve cada uno.",
           ),
         ],
       },

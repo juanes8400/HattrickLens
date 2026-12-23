@@ -88,7 +88,7 @@ export type {
   UltimoEntrenamiento,
 } from "./entrenamiento";
 export type { Arena, ArenaTipo } from "./estadio";
-export type { BajaActual, Lesiones } from "./lesiones";
+export type { Amonestado, BajaActual, Lesiones, Sancion } from "./lesiones";
 export type {
   Skills,
   SkillsCandidate,

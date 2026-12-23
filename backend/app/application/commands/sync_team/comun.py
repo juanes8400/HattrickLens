@@ -375,6 +375,9 @@ HASH_FIELDS = (
     "salary",
     "specialty",
     "injury_level",
+    # Una tarjeta nueva es un cambio real: sin esto, una sanción entre dos
+    # lecturas del mismo día no escribiría fila (2026-12-22).
+    "cards",
     "is_transfer_listed",
     "skills",
     "loyalty",
