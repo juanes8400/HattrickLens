@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { simularVenta } from "./simulacionDeVenta";
+import { leerRoi, precioParaRoi, simularVenta } from "./simulacionDeVenta";
 
 /** La simulación tiene que decir lo mismo que dirá el libro de transferencias
  *  el día que la venta ocurra de verdad. Las cifras de aquí salen de la misma
@@ -72,5 +72,55 @@ describe("simularVenta", () => {
     // transferencias, que redondea con Python, apunta 500.000.
     const s = simularVenta({ precio: 1_000_001, agentPct: 0.5, gastos: 0 });
     expect(s.neto).toBe(500_000);
+  });
+});
+
+describe("precioParaRoi", () => {
+  it("despeja el precio del ROI que se pide", () => {
+    expect(
+      precioParaRoi({ roiPct: 30, agentPct: 0.1, gastos: 1_000_000 }),
+    ).toBe(1_444_445);
+  });
+
+  it("con ROI cero es el precio de equilibrio", () => {
+    const base = { agentPct: 0.1327, gastos: 3_833_432 };
+    expect(precioParaRoi({ roiPct: 0, ...base })).toBe(
+      simularVenta({ precio: 0, ...base }).precioDeEquilibrio,
+    );
+  });
+
+  it("vender a ese precio da el ROI pedido", () => {
+    for (const roiPct of [0, 12.5, 30, 100, 250]) {
+      for (const agentPct of [0.05, 0.1327, 0.17]) {
+        const base = { agentPct, gastos: 3_833_432, resaleBonusShare: 50_000 };
+        const precio = precioParaRoi({ roiPct, ...base }) ?? 0;
+        expect(simularVenta({ precio, ...base }).roiPct).toBe(roiPct);
+      }
+    }
+  });
+
+  it("no pide una unidad de más por el ruido de los decimales", () => {
+    // 800.000 × 1,3 ÷ 0,8 son 1.300.000 justos.
+    expect(precioParaRoi({ roiPct: 30, agentPct: 0.2, gastos: 800_000 })).toBe(
+      1_300_000,
+    );
+  });
+
+  it("sin nada gastado no hay precio que dé un ROI", () => {
+    expect(precioParaRoi({ roiPct: 30, agentPct: 0.1, gastos: 0 })).toBeNull();
+  });
+});
+
+describe("leerRoi", () => {
+  it("entiende la coma y el punto", () => {
+    expect(leerRoi("30")).toBe(30);
+    expect(leerRoi(" 12,5 ")).toBe(12.5);
+    expect(leerRoi("12.5")).toBe(12.5);
+  });
+
+  it("no se inventa un número con lo que no lo es", () => {
+    for (const texto of ["", "-5", "abc", "1e9", "."]) {
+      expect(leerRoi(texto)).toBeNull();
+    }
   });
 });

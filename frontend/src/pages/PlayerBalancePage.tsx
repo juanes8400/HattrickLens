@@ -31,6 +31,7 @@ import {
   compact,
   decimal,
   htAgeTexto,
+  metric,
 } from "../hooks/useFormat";
 import { useDialogoModal } from "../hooks/useModal";
 import { BotonDeBorrado } from "../components/BotonDeBorrado";
@@ -46,7 +47,11 @@ import {
 import { api, errorMessage } from "../services/api";
 import type { PlayerBalanceRow, PrecioDeUnJugador } from "../services/api";
 
-import { simularVenta } from "../utils/simulacionDeVenta";
+import {
+  leerRoi,
+  precioParaRoi,
+  simularVenta,
+} from "../utils/simulacionDeVenta";
 import { tx } from "../i18n/tx";
 import { usePersistido } from "../hooks/usePersistido";
 import { FiltroDeClases } from "../components/clases/FiltroDeClases";
@@ -839,6 +844,21 @@ function SimulacionDePlantilla({
           resaleBonusShare: fila.resaleBonusShare,
         })
       : null;
+  // El precio para un ROI elegido (2026-12-31, pedido del usuario). Empieza
+  // en 30 cada vez que se abre la pantalla.
+  const [roiTexto, setRoiTexto] = useState("30");
+  const [avisoDeRoi, setAvisoDeRoi] = useState(false);
+  const roiPedido = leerRoi(roiTexto);
+  const hayRoi = agentPct != null && agentPct < 1 && gastos > 0;
+  const precioDelRoi =
+    fila && agentPct != null && roiPedido != null
+      ? precioParaRoi({
+          roiPct: roiPedido,
+          agentPct,
+          gastos,
+          resaleBonusShare: fila.resaleBonusShare,
+        })
+      : null;
   // Lo de llegada, con la misma regla que el servidor: el canterano cuesta su
   // ascenso y el comprado su compra. Al canterano el servidor le pone el
   // ascenso también como precio de compra, y sumar los dos lo contaba doble:
@@ -902,6 +922,46 @@ function SimulacionDePlantilla({
               </span>
               : {money(simulacion.precioDeEquilibrio, currency)}
             </button>
+          )}
+          {hayRoi && (
+            <div className="flex flex-wrap items-end gap-2">
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-xs text-[var(--muted)]">
+                  {tx("ROI")} (%)
+                </span>
+                <input
+                  inputMode="decimal"
+                  maxLength={6}
+                  value={roiTexto}
+                  onChange={(e) => {
+                    setRoiTexto(e.target.value);
+                    setAvisoDeRoi(false);
+                  }}
+                  aria-invalid={avisoDeRoi}
+                  aria-describedby="aviso-de-roi"
+                  className="w-20 rounded-md border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-sm"
+                />
+              </label>
+              <button
+                type="button"
+                onClick={() => {
+                  if (precioDelRoi == null) setAvisoDeRoi(true);
+                  else onPrecio(String(precioDelRoi));
+                }}
+                className="rounded-md border border-[var(--border)] px-2 py-1.5 text-xs text-[var(--muted)] hover:text-[var(--text)]"
+              >
+                {roiPedido == null || precioDelRoi == null
+                  ? tx("poner el precio para ese ROI")
+                  : `${tx("poner el precio para alcanzar {{v0}}% de ROI", { v0: metric(roiPedido) })}: ${money(precioDelRoi, currency)}`}
+              </button>
+              <span
+                id="aviso-de-roi"
+                aria-live="polite"
+                className="text-xs text-[var(--danger)]"
+              >
+                {avisoDeRoi ? tx("Escribe un porcentaje de 0 o más.") : ""}
+              </span>
+            </div>
           )}
         </div>
         {fila == null && (
