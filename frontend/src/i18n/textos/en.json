@@ -2574,5 +2574,8 @@
   "Fuera": "Out",
   "Tarjetas": "Cards",
   "2 amarillas": "2 yellows",
-  "Los jugadores de la plantilla lesionados, magullados o sancionados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar; sancionado (tres amarillas o una roja) no juega el próximo partido. Debajo, quién lleva dos amarillas. No se estima cuándo vuelve cada uno.": "Squad players injured, bruised or suspended at the last sync, with the weeks Hattrick expects and since which sync they have been like that. Bruised (0 weeks) can play; suspended (three yellows or a red) misses the next match. Below, who has two yellow cards. When each one returns is not estimated."
+  "Los jugadores de la plantilla lesionados, magullados o sancionados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar; sancionado (tres amarillas o una roja) no juega el próximo partido. Debajo, quién lleva dos amarillas. No se estima cuándo vuelve cada uno.": "Squad players injured, bruised or suspended at the last sync, with the weeks Hattrick expects and since which sync they have been like that. Bruised (0 weeks) can play; suspended (three yellows or a red) misses the next match. Below, who has two yellow cards. When each one returns is not estimated.",
+  "poner el precio para alcanzar {{v0}}% de ROI": "use the price for a {{v0}}% ROI",
+  "poner el precio para ese ROI": "use the price for that ROI",
+  "Escribe un porcentaje de 0 o más.": "Enter a percentage of 0 or more."
 }

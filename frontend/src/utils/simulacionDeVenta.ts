@@ -48,6 +48,45 @@ function redondeoAlPar(valor: number): number {
   return entero % 2 === 0 ? entero : entero + 1;
 }
 
+/** El precio que hay que pedir para sacarle a la venta un ROI dado
+ *  (2026-12-31, pedido del usuario). Es la fórmula de arriba despejada:
+ *
+ *      precio = (gastos · (1 + ROI/100) − reventa) ÷ (1 − %agente)
+ *
+ *  Se redondea hacia arriba, para que el ROI pedido se alcance y no se quede
+ *  a una unidad. `null` cuando no hay precio que valga: sin gastos no hay ROI
+ *  del que hablar, y si la casa se lo lleva todo no se llega nunca. */
+export function precioParaRoi({
+  roiPct,
+  agentPct,
+  gastos,
+  resaleBonusShare = 0,
+}: {
+  /** Porcentaje, como se lee en pantalla: 30 es el 30 %. */
+  roiPct: number;
+  agentPct: number;
+  gastos: number;
+  resaleBonusShare?: number;
+}): number | null {
+  if (gastos <= 0 || agentPct >= 1) return null;
+  // La millonésima quita el ruido de los decimales binarios, que al redondear
+  // hacia arriba convertiría un 1.300.000,0000000002 en una unidad de más.
+  const haciaArriba = (valor: number) => Math.ceil(valor - 1e-6);
+  // Lo que entra en caja también se redondea a unidades: si hacen falta
+  // 1.301,3 hay que ir a por 1.302, porque 1.301 dejaría el ROI en 29,97 %.
+  const netoNecesario = haciaArriba(
+    (gastos * (100 + roiPct)) / 100 - resaleBonusShare,
+  );
+  return Math.max(0, haciaArriba(netoNecesario / (1 - agentPct)));
+}
+
+/** El ROI escrito a mano, con coma o con punto. `null` si no es un porcentaje
+ *  de cero o más. */
+export function leerRoi(texto: string): number | null {
+  const limpio = texto.trim().replace(",", ".");
+  return /^(\d+\.?\d*|\.\d+)$/.test(limpio) ? Number(limpio) : null;
+}
+
 export function simularVenta({
   precio,
   agentPct,

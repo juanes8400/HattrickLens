@@ -2574,5 +2574,8 @@
   "Fuera": "Fehlt",
   "Tarjetas": "Karten",
   "2 amarillas": "2 Gelbe",
-  "Los jugadores de la plantilla lesionados, magullados o sancionados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar; sancionado (tres amarillas o una roja) no juega el próximo partido. Debajo, quién lleva dos amarillas. No se estima cuándo vuelve cada uno.": "Die Spieler des Kaders, die bei der letzten Synchronisierung verletzt, angeschlagen oder gesperrt sind, mit den Wochen, die Hattrick vorhersagt, und seit welcher Synchronisierung sie es sind. Angeschlagen (0 Wochen) kann spielen; gesperrt (drei Gelbe oder eine Rote) verpasst das nächste Spiel. Darunter, wer zwei Gelbe Karten hat. Wann jeder zurückkommt, wird nicht geschätzt."
+  "Los jugadores de la plantilla lesionados, magullados o sancionados en la última sincronización, con las semanas que prevé Hattrick y desde qué sincronización están así. Magullado (0 semanas) puede jugar; sancionado (tres amarillas o una roja) no juega el próximo partido. Debajo, quién lleva dos amarillas. No se estima cuándo vuelve cada uno.": "Die Spieler des Kaders, die bei der letzten Synchronisierung verletzt, angeschlagen oder gesperrt sind, mit den Wochen, die Hattrick vorhersagt, und seit welcher Synchronisierung sie es sind. Angeschlagen (0 Wochen) kann spielen; gesperrt (drei Gelbe oder eine Rote) verpasst das nächste Spiel. Darunter, wer zwei Gelbe Karten hat. Wann jeder zurückkommt, wird nicht geschätzt.",
+  "poner el precio para alcanzar {{v0}}% de ROI": "Preis für {{v0}}% Rendite einsetzen",
+  "poner el precio para ese ROI": "Preis für diese Rendite einsetzen",
+  "Escribe un porcentaje de 0 o más.": "Gib einen Prozentsatz ab 0 ein."
 }
