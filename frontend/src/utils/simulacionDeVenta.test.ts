@@ -106,6 +106,19 @@ describe("precioParaRoi", () => {
     );
   });
 
+  it("con gastos pequeños el redondeo de la caja no lo deja corto", () => {
+    const base = { agentPct: 0.1, gastos: 1_001 };
+    expect(precioParaRoi({ roiPct: 30, ...base })).toBe(1_447);
+    for (let gastos = 1; gastos <= 3_000; gastos += 1) {
+      for (const agentPct of [0.05, 0.1, 0.1327, 0.17]) {
+        const venta = { agentPct, gastos };
+        const precio = precioParaRoi({ roiPct: 30, ...venta }) ?? 0;
+        const { saldo } = simularVenta({ precio, ...venta });
+        expect(saldo * 100).toBeGreaterThanOrEqual(gastos * 30);
+      }
+    }
+  });
+
   it("sin nada gastado no hay precio que dé un ROI", () => {
     expect(precioParaRoi({ roiPct: 30, agentPct: 0.1, gastos: 0 })).toBeNull();
   });

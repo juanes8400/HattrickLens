@@ -69,10 +69,15 @@ export function precioParaRoi({
   resaleBonusShare?: number;
 }): number | null {
   if (gastos <= 0 || agentPct >= 1) return null;
-  const necesario = (gastos * (100 + roiPct)) / 100 - resaleBonusShare;
   // La millonésima quita el ruido de los decimales binarios, que al redondear
   // hacia arriba convertiría un 1.300.000,0000000002 en una unidad de más.
-  return Math.max(0, Math.ceil(necesario / (1 - agentPct) - 1e-6));
+  const haciaArriba = (valor: number) => Math.ceil(valor - 1e-6);
+  // Lo que entra en caja también se redondea a unidades: si hacen falta
+  // 1.301,3 hay que ir a por 1.302, porque 1.301 dejaría el ROI en 29,97 %.
+  const netoNecesario = haciaArriba(
+    (gastos * (100 + roiPct)) / 100 - resaleBonusShare,
+  );
+  return Math.max(0, haciaArriba(netoNecesario / (1 - agentPct)));
 }
 
 /** El ROI escrito a mano, con coma o con punto. `null` si no es un porcentaje
