@@ -14,6 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import require_team_owner
 from app.api.v1.endpoints.analysis.plantilla import roster
+from app.application.queries.proximo_partido import ProximoPartidoQueryService
+from app.domain.engines.lesiones import SANCIONADO
 from app.domain.engines.lineup_optimizer import (
     FORMATIONS,
     ORDER_VARIANTS,
@@ -28,11 +30,13 @@ from app.domain.engines.plazas_de_entrenamiento import (
     plazas_por_formacion,
 )
 from app.domain.engines.position_engine import positions as _positions
+from app.domain.engines.prediccion import TIPOS_OFICIALES
 from app.domain.engines.team_rating_engine import (
     SECTOR_LABELS,
     SECTORS,
     compute_sector_ratings,
 )
+from app.domain.engines.weather import WEATHER_ICONS, WEATHER_NAMES
 from app.domain.value_objects.formations import (
     DEFAULT_FORMATION,
     central_defender_options,
@@ -40,7 +44,11 @@ from app.domain.value_objects.formations import (
     resolve_split,
     slots_for,
 )
-from app.domain.value_objects.ht_constants import TRAINING_TYPES
+from app.domain.value_objects.ht_constants import (
+    TRAINING_TYPES,
+    match_type_name,
+    tactic_type_name,
+)
 from app.infrastructure.db import models as m
 from app.infrastructure.db.session import get_session
 
@@ -79,6 +87,13 @@ def _lineup_sector_payload(
         ],
         "note": LINEUP_SECTOR_NOTE,
     }
+
+
+def _sin_sancionados(players: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Quien tiene tres tarjetas no juega el próximo partido OFICIAL
+    (2027-01-02, pedido del usuario): el optimizador sólo descartaba a los
+    lesionados y podía proponer a alguien que Hattrick no deja alinear."""
+    return [p for p in players if (p.get("cards") or 0) < SANCIONADO]
 
 
 def _lineup_optimization_objective(value: float) -> dict[str, Any]:
@@ -122,6 +137,8 @@ async def lineup(
             "alguien: el motor resuelve con el resto."
         ),
     ),
+    # Para un amistoso, donde la sanción no cuenta. Por defecto, oficial.
+    amistoso: bool = False,
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     """El mejor once, calculado una vez por sync y por combinación de mandos
@@ -132,7 +149,7 @@ async def lineup(
         session,
         team_id,
         "mejor-once",
-        (formation, central_defenders, inner_midfielders, orders, exclude, entrenando),
+        (formation, central_defenders, inner_midfielders, orders, exclude, entrenando, amistoso),
         # POR NOMBRE Y NO POR POSICION. Iba posicional y al meter `entrenando`
         # en la firma de dentro se desplazo todo: `session` acabo siendo el
         # booleano y la pantalla reventaba con «'bool' object has no attribute
@@ -147,6 +164,7 @@ async def lineup(
             exclude=exclude,
             session=session,
             entrenando=entrenando,
+            amistoso=amistoso,
         ),
     )
 
@@ -203,9 +221,12 @@ async def _lineup_sin_cache(
             "alguien: el motor resuelve con el resto."
         ),
     ),
+    amistoso: bool = False,
     session: AsyncSession = Depends(get_session),
 ) -> dict[str, Any]:
     players, _ = await roster(session, team_id)
+    if not amistoso:
+        players = _sin_sancionados(players)
     # Lo que la pantalla necesita para explicarse: con qué entrenamiento se
     # filtró y cuántas plazas da cada formación. Vacío cuando no se filtró.
     plazas_filtro: dict[str, Any] | None = None
@@ -536,6 +557,8 @@ async def lineup_hindsight(
 
     # El once que propondría HOY el optimizador, en su mejor formación.
     players, _ = await roster(session, team_id)
+    if partido.match_type in TIPOS_OFICIALES:
+        players = _sin_sancionados(players)
     proposed_by_family: dict[str, list[dict[str, Any]]] = {}
     formation: str | None = None
     try:
@@ -606,6 +629,58 @@ async def lineup_hindsight(
         "comparableCount": total_slots,
         "lines": lines,
         "notes": ["Comparado contra la alineación que ya enviaste para este partido."],
+    }
+
+
+@router.get(
+    "/teams/{team_id}/next-match",
+    summary="Tu próximo partido: rival, clima, once enviado y sus bajas",
+    dependencies=[Depends(require_team_owner)],
+)
+async def next_match(
+    team_id: int,
+    session: AsyncSession = Depends(get_session),
+) -> dict[str, Any]:
+    """La mitad propia de «Preparar partido». Los duelos y cómo juega el rival
+    los da `/rivals/{id}/scouting`. Sin partido pendiente, `match` es `null`."""
+    proximo = await ProximoPartidoQueryService(session).get(team_id)
+    if proximo is None:
+        return {"match": None}
+    partido, clima, once = proximo.match, proximo.weather, proximo.lineup
+    return {
+        "match": {
+            "matchId": partido.ht_match_id,
+            "playedAt": partido.played_at.isoformat(),
+            "competition": match_type_name(partido.match_type),
+            "isFriendly": proximo.is_friendly,
+            "isHome": proximo.is_home,
+            "homeName": partido.home_team_name,
+            "awayName": partido.away_team_name,
+            "rivalHtTeamId": proximo.rival_ht_team_id,
+            "rivalName": partido.away_team_name if proximo.is_home else partido.home_team_name,
+            "weather": None
+            if clima is None
+            else {
+                "label": WEATHER_NAMES.get(clima.weather_id, ""),
+                "icon": WEATHER_ICONS.get(clima.weather_id, ""),
+            },
+            "ordersGiven": partido.orders_given,
+            "lineup": None
+            if once is None
+            else {
+                "formation": once.formation,
+                "tactic": None if once.tactic_type is None else tactic_type_name(once.tactic_type),
+                "absences": [
+                    {
+                        "htPlayerId": b.ht_player_id,
+                        "name": b.name,
+                        "kind": b.kind,
+                        "weeks": b.weeks,
+                    }
+                    for b in once.absences
+                ],
+            },
+        }
     }
 
 

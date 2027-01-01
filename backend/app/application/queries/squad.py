@@ -674,6 +674,8 @@ def jugador_para_el_motor(snap: m.PlayerSnapshot, ident: m.Player) -> dict[str, 
         # declara la fidelidad como ajuste del Manual.
         "loyalty": snap.loyalty,
         "injury_level": snap.injury_level,
+        # 3 = sancionado. `None` en las lecturas de antes de guardarlas.
+        "cards": snap.cards,
         "is_transfer_listed": snap.is_transfer_listed,
         "skills": {c: getattr(snap, c) or 0 for c in SKILL_COLS},
         # Cuándo jugó por última vez. Lo usa la alerta de forma para no

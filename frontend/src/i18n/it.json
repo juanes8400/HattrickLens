@@ -1169,6 +1169,10 @@
       "profundidad": "Profondità",
       "cuello": "Collo di bottiglia",
       "mejor": "Posizione migliore"
+    },
+    "alineacion": {
+      "once": "Miglior undici",
+      "partido": "Prepara partita"
     }
   }
 }

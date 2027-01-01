@@ -1169,6 +1169,10 @@
       "profundidad": "Kadertiefe",
       "cuello": "Engpass",
       "mejor": "Beste Position"
+    },
+    "alineacion": {
+      "once": "Beste Elf",
+      "partido": "Spiel vorbereiten"
     }
   }
 }

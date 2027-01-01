@@ -44,6 +44,16 @@ export const MODULOS = {
       { key: "mejor", to: "/skills/best", texto: "Mejor posición" },
     ],
   },
+  // El once en abstracto y el partido que viene (2027-01-02, pedido del
+  // usuario).
+  alineacion: {
+    nombre: "Alineación",
+    clave: "alineacion",
+    pestanas: [
+      { key: "once", to: "/lineup", texto: "Mejor once" },
+      { key: "partido", to: "/lineup/match", texto: "Preparar partido" },
+    ],
+  },
 } as const;
 
 export type Modulo = keyof typeof MODULOS;

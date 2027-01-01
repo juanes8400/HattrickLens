@@ -18,6 +18,8 @@ export const useLineup = (
   /** Pedir el aviso del entrenamiento. Va en la clave: sin él, encenderlo no
    *  pedía nada y la pantalla seguía con lo de antes en caché. */
   entrenando = false,
+  /** Para un amistoso: los sancionados sí pueden jugar. */
+  amistoso = false,
 ) =>
   useConsulta({
     queryKey: [
@@ -32,6 +34,7 @@ export const useLineup = (
       // entradas distintas de caché para el mismo resultado.
       [...(exclude ?? [])].sort((a, b) => a - b).join(",") || null,
       entrenando,
+      amistoso,
     ],
     queryFn: () =>
       api.lineup(
@@ -42,6 +45,7 @@ export const useLineup = (
         orders,
         exclude,
         entrenando,
+        amistoso,
       ),
     // Alineación usa este interruptor después de leer la plantilla: si hay
     // menos de once disponibles no manda al servidor un problema que no se
