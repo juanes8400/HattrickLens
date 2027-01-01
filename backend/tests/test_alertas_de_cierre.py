@@ -223,7 +223,9 @@ def test_b12_juvenil_17_anos_y_112_dias() -> None:
     listo = ap.Juvenil(1, "Y1", 17, 0, 112)
     joven = ap.Juvenil(2, "Y2", 16, 111, 300)
     reciente = ap.Juvenil(3, "Y3", 18, 0, 111)
-    out = ap.juvenil_listo_para_subir([listo, joven, reciente])
+    # Cumple la regla, pero Hattrick todavía no lo deja: manda Hattrick.
+    aun_no = ap.Juvenil(4, "Y4", 17, 20, 120, puede_subir_en=3)
+    out = ap.juvenil_listo_para_subir([listo, joven, reciente, aun_no])
     assert [i.evidence["ht_youth_player_id"] for i in out] == [1]
 
 

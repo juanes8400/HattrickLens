@@ -52,8 +52,11 @@ async def dashboard(
     data = await dashboard_guardado(session, team_id)
     if data is None:
         raise HTTPException(404, f"team {team_id} not found")
-    # Cache barato: el payload solo cambia cuando cambia el sync (docs/04)
+    # Sin guardar en el navegador (2027-01-01). Los 30 segundos que tenía
+    # dejaban el panel y el «Datos de hace…» de la cabecera como antes de
+    # sincronizar si se habían mirado MIENTRAS corría, que ahora es lo normal.
+    # Aquí ya está guardado por sync, así que volver a pedirlo sale barato.
     if data.sync_id is not None:
         response.headers["ETag"] = f'W/"dash-{team_id}-{data.sync_id}"'
-        response.headers["Cache-Control"] = "private, max-age=30"
+        response.headers["Cache-Control"] = "private, no-cache"
     return data

@@ -198,7 +198,7 @@ export type {
   SyncChangeKind,
   SyncResult,
   SyncSaleEconomics,
-  SyncStreamEvent,
+  ParteDeSincronizacion,
   ValueMove,
   EquilibriumCrossing,
   YouthComparisonChange,

@@ -121,7 +121,7 @@
     "syncCompleta": "Sync completed",
     "jugadores": "players",
     "registros": "records saved",
-    "cambios": "changes detected",
+    "jugadoresConCambios": "players with changes",
     "entrarDashboard": "Go to the Dashboard",
     "irDashboard": "Go to Dashboard",
     "datosDisponibles": "Your data is already available",

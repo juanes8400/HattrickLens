@@ -6,6 +6,11 @@ import clsx from "clsx";
 import { api, errorMessage } from "../services/api";
 import { useDashboard, useSessionProfile } from "../hooks/useTeam";
 import { relative } from "../hooks/useFormat";
+import {
+  useSincronizacion,
+  useVigilarSincronizacion,
+} from "../hooks/useSincronizacion";
+import { tx } from "../i18n/tx";
 import { ApoyarProyecto } from "../components/ApoyarProyecto";
 import { ReportarFallo } from "../components/ReportarFallo";
 import { SelectorDeClub } from "../components/SelectorDeClub";
@@ -171,6 +176,8 @@ export function AppLayout() {
   const { t } = useTranslation();
   const [tema, cambiarTema] = useTema();
   const { data } = useDashboard();
+  const { corriendo: sincronizando } = useSincronizacion();
+  useVigilarSincronizacion();
   const profile = useSessionProfile();
   const location = useLocation();
   const [banner, setBanner] = useState<{
@@ -361,10 +368,28 @@ export function AppLayout() {
                 : "bg-[color-mix(in_srgb,var(--positive)_15%,transparent)] text-[var(--positive)]",
             )}
           >
-            <span className="hidden sm:inline">
-              {t("layout.datosDe", "Datos de")}{" "}
-            </span>
-            {relative(data?.syncedAt ?? null)}
+            {sincronizando ? (
+              // Se ve desde cualquier pantalla que sigue en marcha. En el
+              // teléfono, sólo el símbolo: la palabra no cabe en la cabecera.
+              <>
+                <span
+                  aria-hidden="true"
+                  className="inline-block motion-safe:animate-spin"
+                >
+                  ↻
+                </span>
+                <span className="sr-only sm:not-sr-only sm:ml-1">
+                  {tx("Sincronizando…")}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="hidden sm:inline">
+                  {t("layout.datosDe", "Datos de")}{" "}
+                </span>
+                {relative(data?.syncedAt ?? null)}
+              </>
+            )}
           </Link>
 
           {/* Tres estados, no dos: el ciclo tiene que poder VOLVER a seguir

@@ -303,10 +303,15 @@ class Juvenil:
     age_years: int
     age_days: int
     dias_en_la_academia: int | None
+    #: `CanBePromotedIn`: los días que Hattrick dice que faltan. `None` sin dato.
+    puede_subir_en: int | None = None
 
 
 def juvenil_listo_para_subir(juveniles: Sequence[Juvenil]) -> list[Insight]:
-    """B12: 17 años y 0 días o más, y al menos 112 días en la academia."""
+    """B12: 17 años y 0 días o más, y al menos 112 días en la academia.
+
+    Y nunca antes de que Hattrick lo deje: si su cuenta dice que faltan días,
+    manda la suya (2027-01-01, reporte del usuario)."""
     return [
         Insight(
             key=f"academy.ready_to_promote.{y.ht_youth_player_id}",
@@ -324,6 +329,7 @@ def juvenil_listo_para_subir(juveniles: Sequence[Juvenil]) -> list[Insight]:
         if y.age_years >= EDAD_MINIMA_PARA_SUBIR
         and y.dias_en_la_academia is not None
         and y.dias_en_la_academia >= DIAS_MINIMOS_EN_LA_ACADEMIA
+        and (y.puede_subir_en is None or y.puede_subir_en <= 0)
     ]
 
 

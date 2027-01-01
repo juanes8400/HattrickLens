@@ -4,14 +4,7 @@
  *  en cada cambio del frontend. La fachada `index.ts` lo reexporta, asi que
  *  `import { ... } from "../services/api"` sigue valiendo igual.
  */
-import {
-  ApiError,
-  BASE,
-  expireLocalSession,
-  idioma,
-  refreshSession,
-  request,
-} from "./nucleo";
+import { request } from "./nucleo";
 
 /** Cómo pintar el par antes/después de un cambio, ver `Change.kind` en
  *  `sync_diff.py`. */
@@ -188,10 +181,17 @@ export interface SyncResult {
   changes: SyncChange[];
 }
 
-export type SyncStreamEvent =
-  | { type: "progress"; message: string }
-  | { type: "done"; result: SyncResult }
-  | { type: "error"; message: string };
+/** Cómo va la sincronización del club, o cómo acabó la última. `lineas` trae
+ *  sólo las que siguen a la que se pidió. `estado: "ninguna"` es que el
+ *  servidor no recuerda ninguna: no ha habido, o se reinició. */
+export interface ParteDeSincronizacion {
+  id: string | null;
+  estado: "ninguna" | "corriendo" | "lista" | "fallo";
+  lineas: string[];
+  resultado: SyncResult | null;
+  error: string | null;
+  terminadaHaceSegundos: number | null;
+}
 
 export interface LastSyncChanges {
   syncId: number | null;
@@ -416,53 +416,19 @@ export const apiSincronizacion = {
   /** Cada intento de venta, con su final. */
   sync: (teamId: number) =>
     request<SyncResult>(`/teams/${teamId}/sync`, { method: "POST" }),
-  // 2026-08-05, pedido explícitamente: como la ventana "Conexión" de
-  // Hattrick Control, una línea por fichero/jugador/partido a medida que
-  // se descarga, no una espera muda de 15-20s. NDJSON sobre `fetch`, no
-  // `EventSource` (solo hace GET, y este endpoint es un POST): se lee el
-  // body como stream y se parte por saltos de línea a mano.
-  syncStream: async (
-    teamId: number,
-    onEvent: (event: SyncStreamEvent) => void,
-  ): Promise<void> => {
-    const doSync = () =>
-      fetch(`${BASE}/teams/${teamId}/sync/stream`, {
-        method: "POST",
-        credentials: "include",
-        headers: idioma(),
-      });
-    let res = await doSync();
-    // Mismo criterio que arriba: sólo se expulsa si el refresco no pudo
-    // revivir la sesión.
-    if (res.status === 401) {
-      const renovacion = await refreshSession();
-      if (renovacion === "viva") res = await doSync();
-      else if (renovacion === "muerta") expireLocalSession();
-    }
-    if (!res.ok || !res.body) {
-      let detail: unknown;
-      try {
-        detail = await res.json();
-      } catch {
-        detail = await res.text();
-      }
-      throw new ApiError(`${res.status} ${res.statusText}`, res.status, detail);
-    }
-    const reader = res.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    for (;;) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split("\n");
-      buffer = lines.pop() ?? "";
-      for (const line of lines) {
-        if (line.trim()) onEvent(JSON.parse(line) as SyncStreamEvent);
-      }
-    }
-    if (buffer.trim()) onEvent(JSON.parse(buffer) as SyncStreamEvent);
-  },
+  /** Lanza la sincronización y vuelve enseguida: sigue sola en el servidor.
+   *  Si ya había una en marcha, contesta con ésa. */
+  startSync: (teamId: number) =>
+    request<ParteDeSincronizacion>(`/teams/${teamId}/sync/start`, {
+      method: "POST",
+    }),
+  /** Cómo va. Con tope de espera: una pregunta colgada no puede tapar a la
+   *  siguiente. */
+  syncProgress: (teamId: number, desde: number) =>
+    request<ParteDeSincronizacion>(
+      `/teams/${teamId}/sync/progress?desde=${desde}`,
+      { signal: AbortSignal.timeout(20_000) },
+    ),
   syncChanges: (teamId: number, syncId?: number | null) =>
     request<LastSyncChanges>(
       `/teams/${teamId}/sync/changes${syncId == null ? "" : `?sync_id=${syncId}`}`,

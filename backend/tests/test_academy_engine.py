@@ -121,7 +121,19 @@ def test_ranking_orders_by_potential() -> None:
     assert [x.name for x in r] == ["A", "C", "B"]
 
 
-def test_ready_to_promote_at_seventeen() -> None:
+@pytest.mark.parametrize(
+    ("dias_que_faltan", "consejo"),
+    [
+        (0, "listo para promocionar"),
+        (1, "le falta 1 día"),
+        (17, "le faltan 17 días"),
+        # Sin el dato de Hattrick no se promete nada: se dice la regla.
+        (None, "cuando cumpla 112 días"),
+    ],
+)
+def test_diecisiete_anos_no_bastan_para_subir(dias_que_faltan: int | None, consejo: str) -> None:
+    """2027-01-01, reporte del usuario: avisaba de que podían ascender «solo por
+    cumplir 17 años, falta que cumpla 112 días en la academia»."""
     e = evaluate(
         "Listo",
         17,
@@ -137,8 +149,10 @@ def test_ready_to_promote_at_seventeen() -> None:
             scoring=(5, 7),
             set_pieces=(3, 5),
         ),
+        can_be_promoted_in=dias_que_faltan,
     )
-    assert "promocionar" in e.promote_advice
+    assert consejo in e.promote_advice
+    assert ("listo" in e.promote_advice) is (dias_que_faltan == 0)
 
 
 def test_academy_roi_with_the_real_numbers() -> None:

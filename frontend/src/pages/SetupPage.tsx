@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import i18n from "../i18n";
 import { ErrorState, Loading, SinDatos } from "../components/Panels";
@@ -11,8 +10,12 @@ import {
   useDashboard,
   useSessionProfile,
 } from "../hooks/useTeam";
-import { ApiError, api } from "../services/api";
-import type { SyncResult } from "../services/api";
+import {
+  useSincronizacion,
+  useVigilarSincronizacion,
+} from "../hooks/useSincronizacion";
+import { ApiError } from "../services/api";
+import { jugadoresQueCambiaron } from "../utils/jugadoresQueCambiaron";
 
 function errorMessage(error: unknown): string {
   if (error instanceof ApiError) {
@@ -38,14 +41,12 @@ export function SetupPage() {
   const { t } = useTranslation();
   const profile = useSessionProfile();
   const dashboard = useDashboard();
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const [progress, setProgress] = useState<string[] | null>(null);
-  const [completed, setCompleted] = useState<{
-    result: SyncResult;
-    playerCount: number;
-    initialImport: boolean;
-  } | null>(null);
+  const sync = useSincronizacion();
+  useVigilarSincronizacion();
+  // La que se lanzó desde AQUÍ, y si era la primera. Una que acabó en la
+  // pantalla Sincronización no convierte ésta en su informe.
+  const [lanzada, setLanzada] = useState<{ inicial: boolean } | null>(null);
 
   const selectedTeam = profile.data?.teams.find((team) => team.id === TEAM_ID);
   const alreadyImported = Boolean(dashboard.data?.syncedAt);
@@ -57,35 +58,14 @@ export function SetupPage() {
     window.location.replace("/setup");
   }, [profile.data, selectedTeam]);
 
-  const sync = useMutation({
-    mutationFn: () =>
-      new Promise<SyncResult>((resolve, reject) => {
-        setCompleted(null);
-        setProgress([]);
-        api
-          .syncStream(TEAM_ID, (event) => {
-            if (event.type === "progress") {
-              setProgress((current) => [...(current ?? []), event.message]);
-            } else if (event.type === "done") {
-              resolve(event.result);
-            } else {
-              reject(new Error(event.message));
-            }
-          })
-          .catch(reject);
-      }),
-    onSuccess: async (result) => {
-      setProgress(null);
-      await queryClient.invalidateQueries();
-      const refreshed = await dashboard.refetch();
-      setCompleted({
-        result,
-        playerCount: refreshed.data?.squad?.playerCount ?? 0,
-        initialImport: !alreadyImported,
-      });
-    },
-    onError: () => setProgress(null),
-  });
+  const completed =
+    lanzada && sync.fase === "lista" && sync.resultado
+      ? {
+          result: sync.resultado,
+          playerCount: dashboard.data?.squad?.playerCount ?? 0,
+          initialImport: lanzada.inicial,
+        }
+      : null;
 
   if (profile.isLoading || dashboard.isLoading)
     return (
@@ -288,8 +268,11 @@ export function SetupPage() {
                       label={t("setup.registros", "registros guardados")}
                     />
                     <SummaryValue
-                      value={completed.result.changes.length}
-                      label={t("setup.cambios", "cambios detectados")}
+                      value={jugadoresQueCambiaron(completed.result.changes)}
+                      label={t(
+                        "setup.jugadoresConCambios",
+                        "jugadores con cambios",
+                      )}
                     />
                   </div>
                   {partial && (
@@ -328,11 +311,14 @@ export function SetupPage() {
                 </p>
                 <div className="mt-5 flex flex-col gap-2 sm:flex-row">
                   <button
-                    onClick={() => sync.mutate()}
-                    disabled={sync.isPending}
+                    onClick={() => {
+                      setLanzada({ inicial: !alreadyImported });
+                      void sync.empezar();
+                    }}
+                    disabled={sync.corriendo}
                     className="rounded-lg bg-[var(--accent)] px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
                   >
-                    {sync.isPending
+                    {sync.corriendo
                       ? t("setup.importando", "Importando…")
                       : alreadyImported
                         ? t("setup.actualizar", "Actualizar datos ahora")
@@ -347,7 +333,7 @@ export function SetupPage() {
                     </button>
                   )}
                 </div>
-                {sync.isError && (
+                {sync.fase === "fallo" && (
                   <p
                     role="alert"
                     className="mt-4 rounded-lg bg-[color-mix(in_srgb,var(--danger)_10%,transparent)] p-3 text-sm text-[var(--danger)]"
@@ -359,7 +345,7 @@ export function SetupPage() {
             )}
           </div>
 
-          {progress && <SyncProgressPanel lines={progress} />}
+          {sync.corriendo && <SyncProgressPanel lines={sync.lineas} />}
         </section>
       </div>
     </main>

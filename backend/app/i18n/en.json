@@ -2226,5 +2226,9 @@
   "Si se vende, te toca al menos el {} por derechos de formación. La subasta cierra el {} (UTC).": "If he's sold, you get at least {} as mother club. The auction closes on {} (UTC).",
   "Si se vende, te toca el {}: {} por derechos de formación y {} como club anterior. La subasta cierra el {} (UTC).": "If he's sold, you get {}: {} as mother club and {} as previous club. The auction closes on {} (UTC).",
   "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación)": "{} was resold for {} {}: you get {} {} ({} as mother club)",
-  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación y {} por {} partidos con nosotros)": "{} was resold for {} {}: you get {} {} ({} as mother club and {} for {} matches with us)"
+  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación y {} por {} partidos con nosotros)": "{} was resold for {} {}: you get {} {} ({} as mother club and {} for {} matches with us)",
+  "ya tiene 17 años: podrá subir cuando cumpla 112 días en la academia": "he's already 17: you can promote him once he reaches 112 days in the academy",
+  "ya tiene 17 años, pero le falta 1 día en la academia para poder subir": "he's already 17, but he needs 1 more day in the academy before you can promote him",
+  "ya tiene 17 años, pero le faltan {} días en la academia para poder subir": "he's already 17, but he needs {} more days in the academy before you can promote him",
+  "La sincronización se interrumpió.": "The sync was interrupted."
 }

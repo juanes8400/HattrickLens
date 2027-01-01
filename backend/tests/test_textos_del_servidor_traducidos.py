@@ -42,7 +42,7 @@ EXENTOS: dict[str, str] = {
     "%(levelname)-8s %(name)s: %(message)s": _CABECERA,
     'W/"dash-{}-{}"': _CABECERA,
     'attachment; filename="uso-htlens-{}.csv"': _CABECERA,
-    "private, max-age=30": _CABECERA,
+    "private, no-cache": _CABECERA,
     "public, max-age=31536000, immutable": _CABECERA,
     # Detalles de 404 en inglés.
     "no economy data for team {}": _DETALLE_DE_UN_FALLO,

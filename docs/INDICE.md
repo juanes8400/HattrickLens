@@ -40,9 +40,9 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/guia` | [GuiaPage.tsx](../frontend/src/pages/GuiaPage.tsx) | 52 | - | - | 0 | 0 |
 | `/privacidad` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
-| `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10976 | dashboard | 10 | 46 |
-| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 428 | 11495 | auth_chpp, dashboard | 10 | 46 |
-| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44817 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 134 |
+| `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10979 | dashboard | 10 | 46 |
+| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 414 | 11556 | auth_chpp, dashboard | 10 | 46 |
+| `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44809 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 134 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6695 | club | 5 | 12 |
 | `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 713 | 16723 | clases, plantilla | 17 | 55 |
 | `/team/classes` | [ClasificacionPage.tsx](../frontend/src/pages/ClasificacionPage.tsx) | 30 | 16127 | clases | 17 | 55 |
@@ -59,17 +59,17 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/training` | [TrainingPage.tsx](../frontend/src/pages/TrainingPage.tsx) | 1884 | 16524 | entrenamiento, jugadores, modelos, club | 12 | 49 |
 | `/transfers/balance` | [PlayerBalancePage.tsx](../frontend/src/pages/PlayerBalancePage.tsx) | 4212 | 25671 | clases, economy, player_balance, precio_comparable, jugadores, plantilla | 19 | 65 |
 | `/libro` | [LibroDeVisitasPage.tsx](../frontend/src/pages/LibroDeVisitasPage.tsx) | 137 | 1300 | libro | 0 | 1 |
-| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4136 | 17269 | academy | 13 | 35 |
+| `/academy` | [AcademyPage.tsx](../frontend/src/pages/AcademyPage.tsx) | 4136 | 17291 | academy | 13 | 35 |
 | `/matches` | [MatchesPage.tsx](../frontend/src/pages/MatchesPage.tsx) | 756 | 9410 | matches, partidos | 5 | 26 |
 | `/league` | [LeaguePage.tsx](../frontend/src/pages/LeaguePage.tsx) | 1769 | 19682 | league | 13 | 79 |
 | `/cup` | [CupPage.tsx](../frontend/src/pages/CupPage.tsx) | 1236 | 17084 | cup | 16 | 87 |
 | `/rivals` | [RivalPickerPage.tsx](../frontend/src/pages/RivalPickerPage.tsx) | 351 | 19148 | cup, league | 18 | 91 |
-| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25543 | rivals, dashboard | 17 | 92 |
+| `/rivals/:rivalHtTeamId` | [RivalPage.tsx](../frontend/src/pages/RivalPage.tsx) | 1689 | 25546 | rivals, dashboard | 17 | 92 |
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1289 | 16721 | economy, precio_comparable | 11 | 44 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3954 | arena | 3 | 12 |
-| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32480 | alertas | 30 | 113 |
-| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 219 | 20424 | cambios, dashboard | 18 | 70 |
-| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 885 | 24004 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
+| `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32503 | alertas | 30 | 113 |
+| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 199 | 20449 | cambios, dashboard | 18 | 70 |
+| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 889 | 24004 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
 | `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 948 | 19617 | entrenamiento, modelos, modelos | 15 | 42 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
 | `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1633 | 4967 | uso | 1 | 6 |
@@ -172,16 +172,18 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/setup`
 
-- **Página:** [frontend/src/pages/SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) (428 líneas)
-- **Componentes y hooks suyos (8):**
+- **Página:** [frontend/src/pages/SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) (414 líneas)
+- **Componentes y hooks suyos (10):**
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/SyncProgressPanel.tsx](../frontend/src/components/SyncProgressPanel.tsx)
   - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
+  - [frontend/src/hooks/useSincronizacion.ts](../frontend/src/hooks/useSincronizacion.ts)
   - [frontend/src/hooks/useTeam/auth.ts](../frontend/src/hooks/useTeam/auth.ts)
   - [frontend/src/hooks/useTeam/dashboard.ts](../frontend/src/hooks/useTeam/dashboard.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
+  - [frontend/src/utils/jugadoresQueCambiaron.ts](../frontend/src/utils/jugadoresQueCambiaron.ts)
 - **Pide a `api.`:** `dashboard`, `sessionProfile`
 - **Donde se escriben esas llamadas:** [frontend/src/services/api/auth.ts](../frontend/src/services/api/auth.ts), [frontend/src/services/api/dashboard.ts](../frontend/src/services/api/dashboard.ts)
 - **Rutas HTTP:** `/auth/chpp/session`, `/teams/:x/dashboard`
@@ -1007,14 +1009,15 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/sync`
 
-- **Página:** [frontend/src/pages/SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) (219 líneas)
-- **Componentes y hooks suyos (13):**
+- **Página:** [frontend/src/pages/SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) (199 líneas)
+- **Componentes y hooks suyos (15):**
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/Panels.tsx](../frontend/src/components/Panels.tsx)
   - [frontend/src/components/SyncChangesFeed.tsx](../frontend/src/components/SyncChangesFeed.tsx)
   - [frontend/src/components/SyncProgressPanel.tsx](../frontend/src/components/SyncProgressPanel.tsx)
   - [frontend/src/hooks/useConsulta.ts](../frontend/src/hooks/useConsulta.ts)
   - [frontend/src/hooks/useFormat.ts](../frontend/src/hooks/useFormat.ts)
+  - [frontend/src/hooks/useSincronizacion.ts](../frontend/src/hooks/useSincronizacion.ts)
   - [frontend/src/hooks/useTeam/dashboard.ts](../frontend/src/hooks/useTeam/dashboard.ts)
   - [frontend/src/hooks/useTeam/index.ts](../frontend/src/hooks/useTeam/index.ts)
   - [frontend/src/hooks/useTeam/nucleo.ts](../frontend/src/hooks/useTeam/nucleo.ts)
@@ -1022,6 +1025,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/i18n/glosario.ts](../frontend/src/i18n/glosario.ts)
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
   - [frontend/src/i18n/tx.ts](../frontend/src/i18n/tx.ts)
+  - [frontend/src/utils/jugadoresQueCambiaron.ts](../frontend/src/utils/jugadoresQueCambiaron.ts)
 - **Pide a `api.`:** `dashboard`, `syncChanges`
 - **Donde se escriben esas llamadas:** [frontend/src/services/api/dashboard.ts](../frontend/src/services/api/dashboard.ts), [frontend/src/services/api/sincronizacion.ts](../frontend/src/services/api/sincronizacion.ts)
 - **Rutas HTTP:** `/teams/:x/dashboard`, `/teams/:x/sync/changes`
@@ -1032,8 +1036,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 
 ### `/news`
 
-- **Página:** [frontend/src/pages/SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) (885 líneas)
-- **Componentes y hooks suyos (28):**
+- **Página:** [frontend/src/pages/SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) (889 líneas)
+- **Componentes y hooks suyos (29):**
   - [frontend/src/components/AvisoDelBarrido.tsx](../frontend/src/components/AvisoDelBarrido.tsx)
   - [frontend/src/components/Ayuda.tsx](../frontend/src/components/Ayuda.tsx)
   - [frontend/src/components/BotonDeBorrado.tsx](../frontend/src/components/BotonDeBorrado.tsx)
@@ -1062,6 +1066,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
   - [frontend/src/i18n/index.ts](../frontend/src/i18n/index.ts)
   - [frontend/src/i18n/tx.ts](../frontend/src/i18n/tx.ts)
   - [frontend/src/utils/etapasDeCarrera.ts](../frontend/src/utils/etapasDeCarrera.ts)
+  - [frontend/src/utils/jugadoresQueCambiaron.ts](../frontend/src/utils/jugadoresQueCambiaron.ts)
 - **Pide a `api.`:** `changesHistory`, `deleteTransferAttempt`, `lastMatchReport`, `playerClassChanges`, `playerClasses`, `setTimesSeen`, `squad`, `syncChanges`, `transferAttempts`
 - **Donde se escriben esas llamadas:** [frontend/src/services/api/clases.ts](../frontend/src/services/api/clases.ts), [frontend/src/services/api/partidos.ts](../frontend/src/services/api/partidos.ts), [frontend/src/services/api/plantilla.ts](../frontend/src/services/api/plantilla.ts), [frontend/src/services/api/sincronizacion.ts](../frontend/src/services/api/sincronizacion.ts), [frontend/src/services/api/transferencias.ts](../frontend/src/services/api/transferencias.ts)
 - **Rutas HTTP:** `/teams/:x/changes/history`, `/teams/:x/last-match-report`, `/teams/:x/player-classes`, `/teams/:x/player-classes/changes`, `/teams/:x/squad`, `/teams/:x/sync/changes`, `/teams/:x/transfer-attempts`, `/teams/:x/transfer-attempts/:x`

@@ -7,12 +7,10 @@ monta `router` con todos estos, asi que las URL no cambian.
 
 import asyncio
 import json
-from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import StreamingResponse
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import or_, select
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,6 +21,7 @@ from app.api.deps import (
 )
 from app.api.rate_limit import limite
 from app.api.v1.endpoints.precalentar import lanzar_precalentado
+from app.api.v1.endpoints.teams import sync_en_curso
 from app.application.commands.sync_team import (
     MENSAJE_BASE_CORTADA,
     SyncBackfillBatchCommand,
@@ -50,8 +49,8 @@ from app.infrastructure.security.tokens import decrypt_token
 
 router = APIRouter()
 
-#: Las sincronizaciones con stream que siguen corriendo. Sin la referencia el
-#: recolector podría llevarse una a medias si quien miraba cerró la pestaña.
+#: Las sincronizaciones que siguen corriendo. Sin la referencia el recolector
+#: podría llevarse una a medias: nadie más espera por ellas.
 _en_curso: set[asyncio.Task[None]] = set()
 
 
@@ -212,27 +211,26 @@ def _result_payload(result: Any) -> dict[str, Any]:
 
 
 @router.post(
-    "/{team_id}/sync/stream",
-    status_code=200,
+    "/{team_id}/sync/start",
+    status_code=202,
     dependencies=[
         Depends(require_team_owner),
         Depends(limite("sync", 6)),
     ],
 )
-async def trigger_sync_stream(
+async def start_sync(
     team_id: int,
     session: AsyncSession = Depends(get_session),
     user: m.User = Depends(get_current_user),
-) -> StreamingResponse:
-    """Como `trigger_sync`, pero transmite en vivo qué se está descargando
-    pedido explícitamente 2026-08-05, mismo espíritu que la ventana
-    "Conexión" de Hattrick Control: un sync ya no es una caja negra de
-    15-20s, sino una línea por fichero/jugador/partido a medida que ocurre.
+) -> dict[str, Any]:
+    """Lanza la sincronización y contesta enseguida, sin esperar a que acabe.
 
-    NDJSON, no SSE: una línea JSON por evento (`{"type":"progress",...}` o
-    el `{"type":"done"|"error",...}` final), el frontend lee el body como
-    stream con `fetch`, sin depender de que el navegador entienda
-    `text/event-stream` para un POST (EventSource solo hace GET)."""
+    Cómo va se pregunta en `GET /{team_id}/sync/progress`. Antes el progreso
+    viajaba por la propia respuesta (`/sync/stream`), y con eso la
+    sincronización ataba a la pantalla que la lanzó: ver `sync_en_curso.py`.
+
+    Si ya hay una en marcha para este club no se lanza otra: se contesta con la
+    que corre, y quien pulsó se engancha a ella."""
     team = await session.get(m.Team, team_id)
     if team is None:
         raise HTTPException(404, f"team {team_id} not found")
@@ -243,81 +241,65 @@ async def trigger_sync_stream(
     if token_row is None or token_row.status != "active":
         raise HTTPException(409, "reconecta con Hattrick: no hay un token activo")
 
-    # Capturados como valores simples ANTES de entrar al generador: la
-    # dependencia `session` se cierra en cuanto esta función retorna (el
-    # generador se consume DESPUÉS, como cuerpo de la respuesta), así que
-    # cualquier objeto ORM (`team`, `token_row`) quedaría desvinculado si se
-    # usara dentro de `generate()`.
+    # Capturados como valores simples: la sesión se cierra en cuanto esta
+    # función contesta y la tarea sigue, así que cualquier objeto ORM (`team`,
+    # `token_row`) quedaría desvinculado si se usara dentro de ella.
     oauth_token = decrypt_token(token_row.oauth_token_enc)
     oauth_secret = decrypt_token(token_row.oauth_secret_enc)
     token_row_id = token_row.id
     user_id = user.id
     ht_team_id = team.ht_team_id
 
-    async def generate() -> AsyncIterator[bytes]:
+    # Entre mirar si hay una y abrir la nueva no hay ningún `await`: dos
+    # pulsaciones a la vez no pueden abrir dos.
+    if sync_en_curso.corriendo(team_id) is not None:
+        return sync_en_curso.parte(team_id)
+    estado = sync_en_curso.abrir(team_id)
+
+    async def run() -> None:
         client = CHPPClient(oauth_token, oauth_secret)
-        queue: asyncio.Queue[tuple[str, Any]] = asyncio.Queue()
+        try:
+            handler = SyncTeamHandler(SqlAlchemyUnitOfWork(SessionLocal), client)
+            result = await handler.execute(
+                SyncTeamCommand(user_id=user_id, team_id=team_id, ht_team_id=ht_team_id),
+                on_progress=estado.anotar,
+            )
+            await _revisar_comisiones(handler, user_id, team_id, result, estado.anotar)
+            await _ligas_de_los_compradores(handler, team_id, result, estado.anotar)
+            lanzar_precalentado(team_id)
+            estado.acabar(_result_payload(result))
+        except CHPPAuthError:
+            async with SessionLocal() as s2:
+                row = await s2.get(m.CHPPToken, token_row_id)
+                if row is not None:
+                    row.status = "revoked"
+                    await s2.commit()
+            estado.fallar("Hattrick revocó el acceso: reconecta tu cuenta")
+        except CHPPUnavailableError as exc:
+            estado.fallar(f"Hattrick no responde: {exc}")
+        except Exception as exc:  # noqa: BLE001, se reporta, no revienta el proceso
+            estado.fallar(mensaje_de_error(exc))
+        finally:
+            # Pase lo que pase no puede quedarse «corriendo»: nadie podría
+            # volver a sincronizar hasta reiniciar el servidor.
+            if estado.estado == "corriendo":
+                estado.fallar("La sincronización se interrumpió.")
+            await client.aclose()
 
-        async def on_progress(message: str) -> None:
-            await queue.put(("progress", message))
+    task = asyncio.create_task(run())
+    _en_curso.add(task)
+    task.add_done_callback(_en_curso.discard)
+    return sync_en_curso.parte(team_id)
 
-        async def run() -> None:
-            try:
-                handler = SyncTeamHandler(SqlAlchemyUnitOfWork(SessionLocal), client)
-                result = await handler.execute(
-                    SyncTeamCommand(user_id=user_id, team_id=team_id, ht_team_id=ht_team_id),
-                    on_progress=on_progress,
-                )
-                await _revisar_comisiones(handler, user_id, team_id, result, on_progress)
-                await _ligas_de_los_compradores(handler, team_id, result, on_progress)
-                lanzar_precalentado(team_id)
-                await queue.put(("done", result))
-            except CHPPAuthError:
-                async with SessionLocal() as s2:
-                    row = await s2.get(m.CHPPToken, token_row_id)
-                    if row is not None:
-                        row.status = "revoked"
-                        await s2.commit()
-                await queue.put(("error", "Hattrick revocó el acceso: reconecta tu cuenta"))
-            except CHPPUnavailableError as exc:
-                await queue.put(("error", f"Hattrick no responde: {exc}"))
-            except Exception as exc:  # noqa: BLE001, el stream reporta, no revienta el proceso
-                await queue.put(("error", mensaje_de_error(exc)))
-            finally:
-                # El cliente se cierra cuando TERMINA la sincronización, no cuando
-                # se corta el stream (2026-09-15, visto en producción). Si quien
-                # miraba cerraba la pestaña, el cierre del stream cerraba también
-                # el cliente con la tarea todavía viva, y la revisión de
-                # comisiones fallaba con «the client has been closed».
-                await client.aclose()
 
-        task = asyncio.create_task(run())
-        _en_curso.add(task)
-        task.add_done_callback(_en_curso.discard)
-        while True:
-            kind, payload = await queue.get()
-            if kind == "progress":
-                yield (json.dumps({"type": "progress", "message": payload}) + "\n").encode()
-            elif kind == "done":
-                yield (
-                    json.dumps({"type": "done", "result": _result_payload(payload)}) + "\n"
-                ).encode()
-                break
-            else:  # "error"
-                yield (json.dumps({"type": "error", "message": payload}) + "\n").encode()
-                break
-        await task
-
-    # `identity` es la forma de decir «a éste no lo comprimas». Desde el
-    # 2026-09-20 las respuestas salen comprimidas, y un flujo comprimido se
-    # queda esperando a llenar el búfer: la barra de progreso no se movería
-    # hasta el final, que es justo cuando ya no sirve. Starlette respeta una
-    # cabecera de codificación que ya venga puesta, así que basta con ésta.
-    return StreamingResponse(
-        generate(),
-        media_type="application/x-ndjson",
-        headers={"Content-Encoding": "identity"},
-    )
+@router.get(
+    "/{team_id}/sync/progress",
+    dependencies=[Depends(require_team_owner)],
+)
+async def sync_progress(team_id: int, desde: int = Query(0, ge=0)) -> dict[str, Any]:
+    """Cómo va la sincronización de este club, o cómo acabó la última. No llama
+    a Hattrick ni gasta del límite: sólo lee lo apuntado."""
+    return sync_en_curso.parte(team_id, desde)
 
 
 @router.post(

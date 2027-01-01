@@ -2226,5 +2226,9 @@
   "Si se vende, te toca al menos el {} por derechos de formación. La subasta cierra el {} (UTC).": "Jeśli zostanie sprzedany, dostaniesz co najmniej {} jako klub macierzysty. Aukcja kończy się {} (UTC).",
   "Si se vende, te toca el {}: {} por derechos de formación y {} como club anterior. La subasta cierra el {} (UTC).": "Jeśli zostanie sprzedany, dostaniesz {}: {} jako klub macierzysty i {} jako poprzedni klub. Aukcja kończy się {} (UTC).",
   "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación)": "{} został odsprzedany przez {} {}: należy ci się {} {} ({} jako klub macierzysty)",
-  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación y {} por {} partidos con nosotros)": "{} został odsprzedany przez {} {}: należy ci się {} {} ({} jako klub macierzysty i {} za {} meczów u nas)"
+  "{} fue revendido por {} {}: te tocan {} {} ({} por derechos de formación y {} por {} partidos con nosotros)": "{} został odsprzedany przez {} {}: należy ci się {} {} ({} jako klub macierzysty i {} za {} meczów u nas)",
+  "ya tiene 17 años: podrá subir cuando cumpla 112 días en la academia": "ma już 17 lat: awansujesz go, gdy spędzi 112 dni w akademii",
+  "ya tiene 17 años, pero le falta 1 día en la academia para poder subir": "ma już 17 lat, ale brakuje mu 1 dnia w akademii, żeby mógł awansować",
+  "ya tiene 17 años, pero le faltan {} días en la academia para poder subir": "ma już 17 lat, ale brakuje mu dni w akademii, żeby mógł awansować: {}",
+  "La sincronización se interrumpió.": "Synchronizacja została przerwana."
 }
