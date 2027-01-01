@@ -14,6 +14,12 @@ const players = (count: number) =>
   }));
 
 describe("límite de exclusiones de Alineación", () => {
+  it("un sancionado no cuenta como disponible", () => {
+    const ids = availableLineupPlayerIds(players(12), [{ htPlayerId: 3 }]);
+    expect(ids.size).toBe(11);
+    expect(ids.has(3)).toBe(false);
+  });
+
   it("permite sacar uno de doce y quedarse exactamente con once", () => {
     const result = tryExcludeLineupPlayer(
       { players: [], warning: null },

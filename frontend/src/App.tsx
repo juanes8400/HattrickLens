@@ -65,6 +65,10 @@ const RepartoPorGrupoPage = diferida(
 const WikiPage = diferida(() => import("./pages/WikiPage"), "WikiPage");
 const GuiaPage = diferida(() => import("./pages/GuiaPage"), "GuiaPage");
 const LineupPage = diferida(() => import("./pages/LineupPage"), "LineupPage");
+const PrepararPartidoPage = diferida(
+  () => import("./pages/PrepararPartidoPage"),
+  "PrepararPartidoPage",
+);
 const TrainingPage = diferida(
   () => import("./pages/TrainingPage"),
   "TrainingPage",
@@ -374,7 +378,19 @@ export function App() {
             path="lineup"
             element={
               <Espera>
-                <LineupPage />
+                <ModuloDelMenu de="alineacion" activa="once">
+                  <LineupPage />
+                </ModuloDelMenu>
+              </Espera>
+            }
+          />
+          <Route
+            path="lineup/match"
+            element={
+              <Espera>
+                <ModuloDelMenu de="alineacion" activa="partido">
+                  <PrepararPartidoPage />
+                </ModuloDelMenu>
               </Espera>
             }
           />

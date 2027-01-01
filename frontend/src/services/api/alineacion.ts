@@ -150,9 +150,12 @@ export const apiAlineacion = {
     /** Pedir el aviso del entrenamiento: cuántas plazas aprovecha cada
      *  formación, y que gane la que más. NO quita ninguna del ranking. */
     entrenando?: boolean,
+    /** El once es para un amistoso: la sanción por tarjetas no cuenta. */
+    amistoso?: boolean,
   ) => {
     const q = new URLSearchParams();
     if (entrenando) q.set("entrenando", "true");
+    if (amistoso) q.set("amistoso", "true");
     if (formation) q.set("formation", formation);
     if (centralDefenders != null)
       q.set("central_defenders", String(centralDefenders));

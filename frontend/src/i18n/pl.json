@@ -1169,6 +1169,10 @@
       "profundidad": "Głębokość kadry",
       "cuello": "Wąskie gardło",
       "mejor": "Najlepsza pozycja"
+    },
+    "alineacion": {
+      "once": "Najlepsza jedenastka",
+      "partido": "Przygotuj mecz"
     }
   }
 }

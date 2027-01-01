@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import clsx from "clsx";
 import { useConsulta } from "../hooks/useConsulta";
 import { api, type Lineup, type LineupHindsight } from "../services/api";
-import { TEAM_ID, useLineup, useSquad } from "../hooks/useTeam";
+import { TEAM_ID, useLesiones, useLineup, useSquad } from "../hooks/useTeam";
 import { usePersistido } from "../hooks/usePersistido";
 import {
   Empty,
@@ -14,6 +14,7 @@ import {
   Note,
   Panel,
 } from "../components/Panels";
+import { BajasDelOnce } from "../components/BajasDelOnce";
 import { PlayerLink } from "../components/PlayerLink";
 import { Chart } from "../charts/Chart";
 import {
@@ -73,7 +74,16 @@ export function LineupPage() {
   // puede sacar a alguien hace falta la plantilla completa y aplicar la misma
   // regla de lesiones que el optimizador (un magullado sí puede jugar).
   const squad = useSquad();
-  const disponiblesIds = availableLineupPlayerIds(squad.data?.players ?? []);
+  // PARA QUÉ PARTIDO ES EL ONCE (2027-01-02, pedido del usuario). Un
+  // sancionado se pierde el próximo oficial y sí puede jugar un amistoso. No
+  // se recuerda entre visitas: olvidado en «Amistoso», volvería a proponer a
+  // un sancionado para la liga, que es lo que se vino a arreglar.
+  const [amistoso, setAmistoso] = useState(false);
+  const lesiones = useLesiones();
+  const disponiblesIds = availableLineupPlayerIds(
+    squad.data?.players ?? [],
+    amistoso ? [] : lesiones.data?.suspended,
+  );
   const disponiblesTrasExclusiones = availablePlayersAfterExclusions(
     disponiblesIds,
     fuera,
@@ -101,6 +111,7 @@ export function LineupPage() {
     fuera.map((f) => f.htPlayerId),
     puedeOptimizarActual,
     mirarElEntrenamiento,
+    amistoso,
   );
 
   // El once de referencia es esta misma consulta SIN exclusiones. No hace
@@ -118,6 +129,7 @@ export function LineupPage() {
     // no, el «antes y después» de sacar a alguien compararía dos cosas
     // distintas y la diferencia que enseñara no sería la de la exclusión.
     mirarElEntrenamiento,
+    amistoso,
   );
   const base = referencia.data
     ? {
@@ -209,7 +221,6 @@ export function LineupPage() {
     return <Loading />;
   }
 
-  const titulo = t("nav.alineacion", "Alineación");
   const intro = t(
     "alineacion.intro",
     "Optimización conjunta de formación, jugadores y órdenes individuales",
@@ -230,10 +241,10 @@ export function LineupPage() {
     return (
       <div className="space-y-4">
         <header>
-          <h1 className="text-xl font-semibold">{titulo}</h1>
           <p className="text-sm text-[var(--muted)]">{intro}</p>
           <EnlaceATransparencia seccion="posiciones" calculo="once-optimo" />
         </header>
+        <BajasDelOnce amistoso={amistoso} onChange={setAmistoso} />
         <LineupAvailabilityNotice
           availableCount={cantidadInsuficiente}
           warning={data?.warning}
@@ -340,7 +351,6 @@ export function LineupPage() {
     <div className="space-y-4">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold">{titulo}</h1>
           <p className="text-sm text-[var(--muted)]">{intro}</p>
           <EnlaceATransparencia seccion="posiciones" calculo="once-optimo" />
         </div>
@@ -406,6 +416,8 @@ export function LineupPage() {
           )}
         </div>
       </header>
+
+      <BajasDelOnce amistoso={amistoso} onChange={setAmistoso} />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4 [&>*]:min-w-0">
         <Kpi

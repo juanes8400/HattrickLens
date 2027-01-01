@@ -690,6 +690,7 @@ export const ARTICULOS: Articulo[] = [
     ),
     secciones: [
       {
+        pestana: "once",
         titulo: tx("Los dos modos"),
         puntos: [
           tx(
@@ -704,6 +705,7 @@ export const ARTICULOS: Articulo[] = [
         ],
       },
       {
+        pestana: "once",
         titulo: tx("Qué es una plaza de entrenamiento"),
         puntos: [
           tx(
@@ -718,6 +720,7 @@ export const ARTICULOS: Articulo[] = [
         ],
       },
       {
+        pestana: "once",
         titulo: tx("Cómo se calcula"),
         texto: [
           tx(
@@ -729,6 +732,7 @@ export const ARTICULOS: Articulo[] = [
         ),
       },
       {
+        pestana: "once",
         titulo: tx("Tus mandos"),
         puntos: [
           tx(
@@ -741,11 +745,15 @@ export const ARTICULOS: Articulo[] = [
             "Los lesionados de una semana o más quedan fuera automáticamente; un magullado sigue disponible.",
           ),
           tx(
+            "Partido oficial o Amistoso: en un partido oficial los sancionados por tarjetas quedan fuera; un amistoso sí lo pueden jugar.",
+          ),
+          tx(
             "Cambiar de formación o de reparto limpia las órdenes fijadas, porque las casillas ya no representan lo mismo.",
           ),
         ],
       },
       {
+        pestana: "once",
         titulo: tx("Qué más enseña"),
         puntos: [
           tx("Banquillo: los siguientes mejores."),
@@ -762,10 +770,32 @@ export const ARTICULOS: Articulo[] = [
         ],
       },
       {
+        pestana: "once",
         titulo: tx("Hasta dónde vale"),
         texto: [
           tx(
             "El objetivo es la suma del aporte posicional, no los ratings de partido ni el resultado contra un rival concreto. La «calificación total» es una suma de aportes normalizados, no una predicción oficial. Para preparar un partido concreto, combina la propuesta con la ficha del rival.",
+          ),
+        ],
+      },
+      {
+        pestana: "partido",
+        titulo: tx("Tu próximo partido"),
+        puntos: [
+          tx(
+            "Lo mío y Lo del rival: con qué partidos se compara. Alineación enviada usa la predicción de Hattrick para las órdenes que ya mandaste; si las cambias, sincroniza otra vez.",
+          ),
+          tx(
+            "Atácalo por… y Cuida tu…: el lado donde mejor te sale el duelo contra su defensa y el lado donde peor te sale contra su ataque. Los lados van cruzados: tu izquierda se enfrenta a su derecha.",
+          ),
+          tx(
+            "Contraataque: según el manual de Hattrick, sólo da contraataques a quien va perdiendo el mediocampo. Por eso sale posible únicamente si tienes menos que el rival.",
+          ),
+          tx(
+            "Zona por zona: tu parte de la suma de las dos calificaciones, el mismo porcentaje de la ficha del rival. No es la probabilidad de ganar.",
+          ),
+          tx(
+            "Antes de que empiece: los sancionados, lesionados y magullados que están en el once que enviaste.",
           ),
         ],
       },

@@ -1169,6 +1169,10 @@
       "profundidad": "Depth",
       "cuello": "Bottleneck",
       "mejor": "Best position"
+    },
+    "alineacion": {
+      "once": "Best eleven",
+      "partido": "Prepare match"
     }
   }
 }

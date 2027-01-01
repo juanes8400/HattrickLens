@@ -30,6 +30,7 @@ export {
 } from "./entrenamiento";
 export { useArena } from "./estadio";
 export { useLesiones } from "./lesiones";
+export { useProximoPartido } from "./proximoPartido";
 export { useSkills } from "./habilidades";
 export {
   usePlayerDetail,

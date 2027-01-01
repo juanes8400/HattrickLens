@@ -59,6 +59,7 @@ describe("a qué módulo pertenece cada ruta", () => {
       "/skills/depth",
       "/skills/bottleneck",
       "/lineup",
+      "/lineup/match",
       "/training",
       "/academy",
       "/transfers/balance",

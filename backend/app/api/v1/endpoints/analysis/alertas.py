@@ -30,6 +30,7 @@ from app.application.queries.economy import (
     estructura_semanal,
     weekly_closes,
 )
+from app.application.queries.proximo_partido import clima_del_partido
 from app.application.queries.training_context import TrainingContextService
 from app.application.queries.weekly import season_week_for_datetime
 from app.domain.engines import insights as ins
@@ -50,7 +51,6 @@ from app.domain.value_objects.ht_constants import (
     NON_OFFICIAL_MATCH_TYPES,
     training_target,
 )
-from app.domain.value_objects.ht_time import ht_day
 from app.infrastructure.db import models as m
 from app.infrastructure.db.session import get_session
 
@@ -59,13 +59,7 @@ router = APIRouter()
 
 async def _next_match_weather_insights(session: AsyncSession, team: m.Team) -> list[ins.Insight]:
     """El clima del próximo partido, si el pronóstico guardado sigue vigente.
-
-    Hattrick solo publica hoy y mañana, así que el aviso vive de que el último
-    sync sea reciente: el pronóstico guardado dice de qué día era su "hoy"
-    (`forecast_taken_at`, reloj del servidor sueco) y desde ahí se sitúa el
-    partido. Si el sync es de anteayer, no se avisa nada, enseñar el clima de
-    anteayer como si fuera el de esta tarde sería peor que no decir nada.
-    """
+    Cuándo lo está lo decide `clima_del_partido`."""
     # El mismo filtro que usa el sync al pedir el pronóstico: escaleras,
     # duelos y torneos no cuentan como "el próximo partido" en esta app.
     match = await session.scalar(
@@ -83,23 +77,8 @@ async def _next_match_weather_insights(session: AsyncSession, team: m.Team) -> l
     )
     if match is None:
         return []
-    row = await session.scalar(
-        select(m.MatchWeather).where(m.MatchWeather.ht_match_id == match.ht_match_id)
-    )
-    if row is None:
-        return []
-
-    dia_partido = ht_day(match.played_at)
-    dia_pronostico = ht_day(row.forecast_taken_at)
-    if dia_partido is None or dia_pronostico is None:
-        return []
-    faltan = (dia_partido - dia_pronostico).days
-    # Solo hoy (0) y mañana (1): son los dos únicos días que trae el fichero.
-    if faltan == 0:
-        weather_id = row.weather_today
-    elif faltan == 1:
-        weather_id = row.weather_tomorrow
-    else:
+    clima = await clima_del_partido(session, match)
+    if clima is None:
         return []
 
     is_home = match.home_team_ht_id == team.ht_team_id
@@ -107,9 +86,9 @@ async def _next_match_weather_insights(session: AsyncSession, team: m.Team) -> l
         match.ht_match_id,
         match.away_team_name if is_home else match.home_team_name,
         is_home,
-        row.region_name,
-        weather_id,
-        tomorrow=faltan == 1,
+        clima.region,
+        clima.weather_id,
+        tomorrow=clima.manana,
     )
 
 

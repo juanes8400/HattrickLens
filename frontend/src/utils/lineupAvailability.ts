@@ -24,13 +24,20 @@ interface PlayerAvailability {
  * lesión de una semana o más deja al jugador fuera. Mantener esa frontera
  * aquí evita que el navegador crea que hay once mientras el motor solo ve
  * diez.
+ *
+ * `suspended`: los sancionados, sólo si el once es para un partido oficial.
  */
 export function availableLineupPlayerIds(
   players: readonly PlayerAvailability[],
+  suspended: readonly { htPlayerId: number }[] = [],
 ): Set<number> {
+  const suspendedIds = new Set(suspended.map((player) => player.htPlayerId));
   return new Set(
     players
-      .filter((player) => player.injuryLevel < 1)
+      .filter(
+        (player) =>
+          player.injuryLevel < 1 && !suspendedIds.has(player.htPlayerId),
+      )
       .map((player) => player.htPlayerId),
   );
 }
