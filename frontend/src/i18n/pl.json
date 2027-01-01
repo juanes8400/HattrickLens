@@ -1090,7 +1090,7 @@
   },
   "setup": {
     "actualizar": "Zaktualizuj dane teraz",
-    "cambios": "wykrytych zmian",
+    "jugadoresConCambios": "zawodników ze zmianami",
     "clubAdministrado": "Zarządzany klub",
     "clubConectado": "{{club}} jest połączony",
     "clubSeleccionado": "Wybrany klub",

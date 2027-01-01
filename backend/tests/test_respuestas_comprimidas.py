@@ -1,4 +1,4 @@
-"""Las respuestas de la API viajan comprimidas, menos el chorro de progreso.
+"""Las respuestas de la API viajan comprimidas.
 
 2026-09-20, midiendo los tiempos de carga: el listado de partidos pesaba
 314.684 bytes y salia tal cual, sin una sola cabecera de compresion. Es JSON,
@@ -9,9 +9,7 @@ Lo que se fija aqui es lo que se puede romper sin que nadie lo note:
 
   1. Que la compresion sigue puesta. Quitar el middleware no rompe ninguna
      prueba funcional, y la regresion seria invisible hasta que alguien mida.
-  2. Que el chorro de la sincronizacion NO se comprime. Un flujo comprimido se
-     queda esperando a llenar el bufer, asi que la barra de progreso no se
-     moveria hasta el final, que es cuando ya no sirve de nada.
+  2. Que la sincronizacion no vuelve a contar su progreso por un flujo abierto.
 """
 
 from __future__ import annotations
@@ -45,20 +43,13 @@ def test_comprimir_va_por_fuera_de_traducir() -> None:
     )
 
 
-def test_el_chorro_de_la_sincronizacion_se_declara_sin_comprimir() -> None:
-    """La marca que lo salva es `Content-Encoding: identity` en su respuesta.
-
-    Starlette respeta una codificacion que ya venga puesta, asi que esa
-    cabecera es lo unico que impide que el progreso se quede en el bufer. Se
-    comprueba en el codigo del endpoint porque montar el chorro entero pediria
-    un sync de verdad.
-    """
+def test_el_progreso_de_la_sincronizacion_no_es_un_chorro() -> None:
+    """Hasta el 2027-01-01 el progreso viajaba por una respuesta abierta durante
+    minutos, y al salir de la pantalla se perdian las lineas y el resultado.
+    Ahora se lanza y se pregunta: ninguna ruta de sincronizar debe volver a
+    depender de que alguien se quede mirando."""
     import inspect
 
-    # El modulo concreto, no el paquete: `teams.py` se partio por
-    # funcionalidad y `inspect.getsource` de un paquete solo trae su
-    # `__init__.py`, donde este encabezado no esta.
     from app.api.v1.endpoints.teams import sincronizacion
 
-    fuente = inspect.getsource(sincronizacion)
-    assert '"Content-Encoding": "identity"' in fuente
+    assert "StreamingResponse(" not in inspect.getsource(sincronizacion)

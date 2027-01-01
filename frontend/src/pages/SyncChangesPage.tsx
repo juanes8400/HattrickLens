@@ -42,6 +42,10 @@ import {
 } from "../services/api";
 
 import { tx } from "../i18n/tx";
+import {
+  fraseDeJugadores,
+  jugadoresQueCambiaron,
+} from "../utils/jugadoresQueCambiaron";
 import { CambiosDeClase } from "../components/clases/CambiosDeClase";
 function countPlayerPops(changes: SyncResult["changes"]): number {
   return changes.filter((c) => {
@@ -187,7 +191,7 @@ function SyncMetaSummary({
           {tx("última:")} {relative(data?.syncedAt ?? null)}
         </span>
         <span>
-          {tx("cambios nuevos:")} {changes.length}
+          {tx("jugadores con cambios:")} {jugadoresQueCambiaron(changes)}
         </span>
         <span>
           {tx("jugadores comparados:")} {data?.playerRows.length ?? 0}
@@ -689,8 +693,8 @@ export function SyncChangesPage() {
         (comparacion != null && vistas.includes(comparacion) ? (
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-6 py-3">
             <span className="text-xs text-[var(--muted)]">
-              {changes.length}{" "}
-              {tx("cambio(s) desde la última sincronización, ya vistos.")}
+              {fraseDeJugadores(jugadoresQueCambiaron(changes))}{" "}
+              {tx("desde la última sincronización, ya visto.")}
             </span>
             <button
               onClick={() => volverAAbrir(comparacion)}

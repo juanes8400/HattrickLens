@@ -227,13 +227,34 @@ def days_until_deadline(age_years: int, age_days: int) -> int:
     return max(limit - total, 0)
 
 
+def _consejo_con_diecisiete(dias_que_faltan: int | None) -> str:
+    """Qué decir de quien ya tiene 17 años.
+
+    Cumplirlos no basta (2027-01-01, reporte del usuario): además tiene que
+    llevar 112 días en la academia. Hasta ese día Hattrick no deja subirlo, y
+    decir «listo» era invitar a algo imposible.
+    """
+    if dias_que_faltan is None:
+        return "ya tiene 17 años: podrá subir cuando cumpla 112 días en la academia"
+    if dias_que_faltan == 1:
+        return "ya tiene 17 años, pero le falta 1 día en la academia para poder subir"
+    if dias_que_faltan > 1:
+        return f"ya tiene 17 años, pero le faltan {dias_que_faltan} días en la academia para poder subir"  # noqa: E501
+    return "listo para promocionar: ya aprovechará mejor el entrenamiento senior"
+
+
 def evaluate(
     name: str,
     age_years: int,
     age_days: int,
     skills: dict[str, YouthSkill],
+    can_be_promoted_in: int | None = None,
 ) -> YouthEvaluation:
-    """Evaluación completa de un juvenil. HL-111."""
+    """Evaluación completa de un juvenil. HL-111.
+
+    `can_be_promoted_in` son los días que Hattrick dice que faltan para poder
+    subirlo (`CanBePromotedIn`); `None` si no lo mandó.
+    """
     potential, best_key, best_max, _asumido = _potential(skills)
     # Sin revelaciones un juvenil no es un fontanero, pero tampoco un crack:
     # es un desconocido. El techo asumido sigue alimentando `potential_score`
@@ -268,7 +289,7 @@ def evaluate(
         # usuario: la aplicacion no manda ejecutar algo irreversible.
         advice = f"ya sabes todo de él y su mejor techo es {best_max}: no va a dar más"
     elif age_years >= 17:
-        advice = "listo para promocionar: ya aprovechará mejor el entrenamiento senior"
+        advice = _consejo_con_diecisiete(can_be_promoted_in)
     else:
         advice = "mantenlo en la academia y sigue revelando skills"
 

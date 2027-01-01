@@ -9,6 +9,10 @@ import type {
 } from "../services/api";
 
 import { tx } from "../i18n/tx";
+import {
+  fraseDeJugadores,
+  jugadoresQueCambiaron,
+} from "../utils/jugadoresQueCambiaron";
 import { nivelOficial } from "../i18n/glosario";
 const CATEGORY_LABELS: Record<string, string> = {
   jugadores: "Jugadores",
@@ -531,13 +535,13 @@ export function SyncChangesFeed({
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-sm font-semibold">
-            {tx("Qué cambió desde la última sincronización ·")} {changes.length}
+            {tx("Qué cambió desde la última sincronización")}
           </h2>
         </div>
         <div className="flex items-center gap-2">
           {playerChanges.length > 0 && (
             <span className="rounded-full bg-[var(--accent-soft)] px-2 py-1 text-xs text-[var(--accent)]">
-              {playerChanges.length} {tx("cambios de jugadores")}
+              {fraseDeJugadores(jugadoresQueCambiaron(playerChanges))}
             </span>
           )}
           {skillPops > 0 && (

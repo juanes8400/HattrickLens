@@ -1,12 +1,15 @@
-import { useState } from "react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { ErrorState, Note, Panel } from "../components/Panels";
 import { SyncProgressPanel } from "../components/SyncProgressPanel";
-import { TEAM_ID, useDashboard, useSyncChanges } from "../hooks/useTeam";
+import { useDashboard, useSyncChanges } from "../hooks/useTeam";
+import { useSincronizacion } from "../hooks/useSincronizacion";
 import { etiquetaDeCategoria } from "../components/SyncChangesFeed";
 import { relative } from "../hooks/useFormat";
-import { api, type SyncResult } from "../services/api";
+import type { SyncResult } from "../services/api";
+import {
+  fraseDeJugadores,
+  jugadoresQueCambiaron,
+} from "../utils/jugadoresQueCambiaron";
 
 import { tx } from "../i18n/tx";
 /**
@@ -32,45 +35,16 @@ import { tx } from "../i18n/tx";
  *
  * 2026-09-13: el barrido de comisiones de reventa también dejó de tener botón.
  * El servidor revisa un lote pequeño al final de cada sincronización.
+ *
+ * 2027-01-01: esta pantalla ya no LLEVA la sincronización, sólo la enseña. Vive
+ * en `useSincronizacion`, así que se puede ir a otra pantalla o a otra ventana
+ * y al volver sigue aquí, o su resultado.
  */
 
 export function SyncPage() {
-  const qc = useQueryClient();
   const { data: dashboard } = useDashboard();
-  const [progressLog, setProgressLog] = useState<string[] | null>(null);
-  const [result, setResult] = useState<SyncResult | null>(null);
-
-  // Sync completo: es el que importa y el único que redirige. Va por streaming
-  // para que se vea qué fichero está bajando, en vez de una espera muda.
-  const fullSync = useMutation({
-    mutationFn: () =>
-      new Promise<SyncResult>((resolve, reject) => {
-        setProgressLog([]);
-        setResult(null);
-        api
-          .syncStream(TEAM_ID, (event) => {
-            if (event.type === "progress") {
-              setProgressLog((current) => [...(current ?? []), event.message]);
-            } else if (event.type === "done") {
-              resolve(event.result);
-            } else {
-              reject(new Error(event.message));
-            }
-          })
-          .catch(reject);
-      }),
-    onSuccess: async (syncResult) => {
-      setResult(syncResult);
-      qc.invalidateQueries();
-      // Las comisiones ya no tienen botón (2026-09-13, pedido del usuario):
-      // el servidor revisa un lote pequeño al final de cada sincronización y
-      // lo que encuentra llega en este mismo informe.
-      setProgressLog(null);
-    },
-    onError: () => setProgressLog(null),
-  });
-
-  const running = fullSync.isPending;
+  const { corriendo, fase, lineas, resultado, error, empezar } =
+    useSincronizacion();
 
   return (
     <div className="space-y-4">
@@ -104,15 +78,20 @@ export function SyncPage() {
             )}
           </p>
           <button
-            onClick={() => fullSync.mutate()}
-            disabled={running}
+            onClick={() => void empezar()}
+            disabled={corriendo}
             className="rounded-md bg-[var(--accent)] px-4 py-2 text-sm font-medium text-white disabled:opacity-60"
           >
-            {fullSync.isPending
-              ? tx("Sincronizando…")
-              : tx("Sincronizar ahora")}
+            {corriendo ? tx("Sincronizando…") : tx("Sincronizar ahora")}
           </button>
-          {dashboard?.stale && !fullSync.isPending && (
+          {corriendo && (
+            <p className="prosa text-sm text-[var(--muted)]">
+              {tx(
+                "Puedes ir a otra pantalla o a otra ventana: la sincronización sigue sola y el resultado te espera aquí.",
+              )}
+            </p>
+          )}
+          {dashboard?.stale && !corriendo && (
             <p className="text-xs text-[var(--warning)]">
               {tx("Tus datos tienen más de un día.")}
             </p>
@@ -120,24 +99,19 @@ export function SyncPage() {
         </div>
       </Panel>
 
-      {progressLog && <SyncProgressPanel lines={progressLog} />}
+      {corriendo && <SyncProgressPanel lines={lineas} />}
 
-      {fullSync.isError && (
-        <ErrorState
-          error={fullSync.error}
-          alReintentar={() => fullSync.mutate()}
-        />
+      {fase === "fallo" && (
+        <ErrorState error={error} alReintentar={() => void empezar()} />
       )}
 
-      {result?.status === "partial" && (
+      {resultado?.status === "partial" && (
         <Note>
-          {tx("Sincronización parcial:")} {result.errors.join(" · ")}
+          {tx("Sincronización parcial:")} {resultado.errors.join(" · ")}
         </Note>
       )}
 
-      {result && !fullSync.isPending && (
-        <ResumenDeLaSincronizacion result={result} />
-      )}
+      {resultado && <ResumenDeLaSincronizacion result={resultado} />}
     </div>
   );
 }
@@ -193,10 +167,16 @@ function ResumenDeLaSincronizacion({ result }: { result: SyncResult }) {
                   key={categoria}
                   className="rounded-full bg-[var(--surface-2)] px-3 py-1 text-xs"
                 >
-                  <b className="tabular-nums">{cuantos}</b>{" "}
-                  <span className="text-[var(--muted)]">
-                    {etiquetaDeCategoria(categoria)}
-                  </span>
+                  {categoria === "jugadores" ? (
+                    fraseDeJugadores(jugadoresQueCambiaron(cambios))
+                  ) : (
+                    <>
+                      <b className="tabular-nums">{cuantos}</b>{" "}
+                      <span className="text-[var(--muted)]">
+                        {etiquetaDeCategoria(categoria)}
+                      </span>
+                    </>
+                  )}
                 </span>
               ))}
             </div>

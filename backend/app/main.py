@@ -66,10 +66,6 @@ app.add_middleware(TraducirRespuestas)
 # de dentro hacia fuera, así que ésta queda por FUERA y comprime el texto ya
 # traducido; al revés comprimiría y la traducción recibiría un cuerpo binario.
 #
-# Lo que NO se comprime es el chorro de progreso de la sincronización: va
-# marcado con `Content-Encoding: identity` en su propio endpoint, porque un
-# flujo comprimido se queda atascado en el búfer y la barra no se movería.
-#
 # `compresslevel=6` y no el 9 de la casa. Medido con el listado de partidos,
 # que es el cuerpo más gordo que sirve la aplicación: el 9 se lleva unos 100 ms
 # de procesador por respuesta y sólo gana un puñado de kilobytes sobre el 6. El
@@ -79,7 +75,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=6)
 
 # Tras cualquier edición del equipo se olvida lo editable de la caché por
 # sync (2026-11-21). Dependencia y no middleware: un middleware de los de
-# `BaseHTTPMiddleware` puede retener el chorro de la sincronización.
+# `BaseHTTPMiddleware` puede retener una respuesta que salga por partes.
 app.include_router(api_router, prefix="/api/v1", dependencies=[Depends(olvidar_al_editar)])
 
 

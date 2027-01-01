@@ -392,6 +392,7 @@ async def _juveniles_listos(session: AsyncSession, team_id: int) -> list[Insight
                 age_years=y.age_years,
                 age_days=y.age_days,
                 dias_en_la_academia=(ahora - llego).days if llego else None,
+                puede_subir_en=y.can_be_promoted_in,
             )
         )
     return ap.juvenil_listo_para_subir(juveniles)

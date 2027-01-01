@@ -1528,7 +1528,7 @@ export const ARTICULOS: Articulo[] = [
         titulo: tx("Cómo funciona"),
         texto: [
           tx(
-            "Un botón para sincronizar, el progreso paso a paso mientras trabaja y, al terminar, «Lo que encontró»: cuántos jugadores, partidos, transferencias y lecturas nuevas se guardaron. La pantalla se queda abierta al acabar para que veas el resultado. Justo después se precalculan en segundo plano las pantallas más pesadas (liga, comparativa, economía, partidos), para que carguen al instante.",
+            "Un botón para sincronizar, el progreso paso a paso mientras trabaja y, al terminar, «Lo que encontró»: cuántos jugadores, partidos, transferencias y lecturas nuevas se guardaron. Mientras trabaja puedes ir a otra pantalla o a otra ventana: sigue sola, la cabecera avisa de que está en marcha y el resultado te espera aquí. Justo después se precalculan en segundo plano las pantallas más pesadas (liga, comparativa, economía, partidos), para que carguen al instante.",
           ),
           tx("Ver también «Conectar y sincronizar» en Empezar."),
         ],

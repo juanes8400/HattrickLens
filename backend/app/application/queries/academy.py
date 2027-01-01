@@ -667,6 +667,7 @@ class AcademyQueryService:
                     age_years=snap.age_years,
                     age_days=snap.age_days,
                     skills=skills,
+                    can_be_promoted_in=snap.can_be_promoted_in,
                 )
             )
             rows_by_name[name] = (snap, player)
