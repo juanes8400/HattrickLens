@@ -41,7 +41,7 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/privacidad` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/cookies` | [PrivacidadPage.tsx](../frontend/src/pages/PrivacidadPage.tsx) | 202 | - | - | 0 | 0 |
 | `/apoyar` | [ApoyarPage.tsx](../frontend/src/pages/ApoyarPage.tsx) | 159 | 10979 | dashboard | 10 | 46 |
-| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 414 | 11556 | auth_chpp, dashboard | 10 | 46 |
+| `/setup` | [SetupPage.tsx](../frontend/src/pages/SetupPage.tsx) | 414 | 11569 | auth_chpp, dashboard | 10 | 46 |
 | `/dashboard` | [DashboardNuevo.tsx](../frontend/src/pages/DashboardNuevo.tsx) | 925 | 44809 | alertas, alineacion, cup, economy, league, matches, cambios, dashboard, partidos | 36 | 134 |
 | `/club` | [ClubPage.tsx](../frontend/src/pages/ClubPage.tsx) | 601 | 6695 | club | 5 | 12 |
 | `/team` | [TeamPage.tsx](../frontend/src/pages/TeamPage.tsx) | 713 | 16723 | clases, plantilla | 17 | 55 |
@@ -68,8 +68,8 @@ aplicación y sus motores. Es la cuenta que conviene ver bajar.
 | `/economy` | [EconomyPage.tsx](../frontend/src/pages/EconomyPage.tsx) | 1289 | 16721 | economy, precio_comparable | 11 | 44 |
 | `/arena` | [ArenaPage.tsx](../frontend/src/pages/ArenaPage.tsx) | 513 | 3954 | arena | 3 | 12 |
 | `/insights` | [InsightsPage.tsx](../frontend/src/pages/InsightsPage.tsx) | 200 | 32503 | alertas | 30 | 113 |
-| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 199 | 20449 | cambios, dashboard | 18 | 70 |
-| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 889 | 24004 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
+| `/sync` | [SyncPage.tsx](../frontend/src/pages/SyncPage.tsx) | 199 | 20462 | cambios, dashboard | 18 | 70 |
+| `/news` | [SyncChangesPage.tsx](../frontend/src/pages/SyncChangesPage.tsx) | 889 | 24017 | clases, player_balance, cambios, partidos, plantilla | 21 | 72 |
 | `/transparency` | [TransparencyPage.tsx](../frontend/src/pages/TransparencyPage.tsx) | 948 | 19617 | entrenamiento, modelos, modelos | 15 | 42 |
 | `/wiki` | [WikiPage.tsx](../frontend/src/pages/WikiPage.tsx) | 182 | - | - | 0 | 0 |
 | `/uso` | [UsagePage.tsx](../frontend/src/pages/UsagePage.tsx) | 1633 | 4967 | uso | 1 | 6 |

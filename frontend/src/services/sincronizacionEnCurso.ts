@@ -112,6 +112,18 @@ export function creaSincronizacion(servidor: ServidorDeSincronizacion) {
     }
   }
 
+  /** Al despertar el teléfono la red tarda unos segundos: no basta con un
+   *  intento para saber si la sincronización llegó a lanzarse. */
+  async function insistir(): Promise<ParteDeSincronizacion | null> {
+    for (let intento = 0; intento < 4; intento += 1) {
+      if (intento > 0)
+        await new Promise((sigue) => setTimeout(sigue, TRAS_UN_CORTE_MS));
+      const parte = await servidor.progreso(0).catch(() => null);
+      if (parte) return parte;
+    }
+    return null;
+  }
+
   return {
     subscribe(oyente: () => void) {
       oyentes.add(oyente);
@@ -131,6 +143,7 @@ export function creaSincronizacion(servidor: ServidorDeSincronizacion) {
     async empezar(): Promise<void> {
       if (estado.fase === "corriendo") return;
       id = null;
+      const pulsado = Date.now();
       cambia({ ...REPOSO, fase: "corriendo" });
       try {
         enganchar(await servidor.iniciar());
@@ -138,8 +151,15 @@ export function creaSincronizacion(servidor: ServidorDeSincronizacion) {
         // Sin respuesta no se sabe si llegó a lanzarse: pulsar y bloquear el
         // teléfono corta justo aquí. Se mira antes de darla por fallida.
         if (!(error instanceof ApiError)) {
-          const parte = await servidor.progreso(0).catch(() => null);
-          if (parte?.estado === "corriendo") return enganchar(parte);
+          const parte = await insistir();
+          // Puede haber acabado ya, con el teléfono dormido. Es la de ahora
+          // sólo si terminó DESPUÉS de pulsar; si no, es la anterior.
+          const desdePulsar = (Date.now() - pulsado) / 1_000;
+          if (
+            parte?.estado === "corriendo" ||
+            (parte?.terminadaHaceSegundos ?? Infinity) < desdePulsar
+          )
+            return enganchar(parte!);
         }
         falla(error);
       }

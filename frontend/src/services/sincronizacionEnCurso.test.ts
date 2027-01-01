@@ -108,6 +108,37 @@ describe("la sincronización fuera de las pantallas", () => {
     expect(sync.getSnapshot().fase).toBe("corriendo");
   });
 
+  it("si acabó con el teléfono dormido, enseña el resultado", async () => {
+    const s = servidor();
+    const iniciar = async () => {
+      await s.iniciar();
+      await new Promise((sigue) => setTimeout(sigue, 60_000));
+      s.estado = "lista";
+      s.hace = 20;
+      s.sinRed = true;
+      throw new TypeError("Failed to fetch");
+    };
+    const sync = creaSincronizacion({ iniciar, progreso: s.progreso });
+    void sync.empezar();
+    await vi.advanceTimersByTimeAsync(61_000);
+    s.sinRed = false;
+    await vi.advanceTimersByTimeAsync(3_000);
+    expect(sync.getSnapshot().fase).toBe("lista");
+  });
+
+  it("no toma por nueva la que había acabado antes de pulsar", async () => {
+    const s = servidor();
+    s.id = "vieja";
+    s.estado = "lista";
+    s.hace = 300;
+    const sync = creaSincronizacion({
+      iniciar: () => Promise.reject(new TypeError("Failed to fetch")),
+      progreso: s.progreso,
+    });
+    await sync.empezar();
+    expect(sync.getSnapshot().fase).toBe("fallo");
+  });
+
   it("recargar la página la retoma desde la primera línea", async () => {
     const s = servidor();
     await s.iniciar();

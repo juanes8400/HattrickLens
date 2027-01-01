@@ -13,9 +13,22 @@ export function jugadorDelCambio(cambio: SyncChange): string {
  *  cambiaron”»). A uno solo le cambian a la vez el TSI, la forma y el sueldo,
  *  y contar cada cifra hacía parecer que se había movido media liga. */
 export function jugadoresQueCambiaron(cambios: readonly SyncChange[]): number {
-  return new Set(
-    cambios.filter((c) => c.category === "jugadores").map(jugadorDelCambio),
-  ).size;
+  const ids = new Set<number>();
+  const conId = new Set<string>();
+  const nombres = new Set<string>();
+  for (const cambio of cambios) {
+    if (cambio.category !== "jugadores") continue;
+    const nombre = jugadorDelCambio(cambio);
+    nombres.add(nombre);
+    const id = cambio.detail?.htPlayerId;
+    if (id != null) {
+      ids.add(id);
+      conId.add(nombre);
+    }
+  }
+  // Dos tocayos son dos. Y el que trae id en unas filas y en otras no, uno:
+  // por nombre sólo se cuenta al que no lo trae en ninguna.
+  return ids.size + [...nombres].filter((n) => !conId.has(n)).length;
 }
 
 /** «1 jugador cambió», «12 jugadores cambiaron». */

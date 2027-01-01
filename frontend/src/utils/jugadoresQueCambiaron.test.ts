@@ -25,6 +25,15 @@ describe("jugadoresQueCambiaron", () => {
     ).toBe(1);
   });
 
+  it("dos tocayos son dos, y una fila sin id no suma otro", () => {
+    const fila = (htPlayerId?: number) => ({
+      category: "jugadores",
+      summary: "Ana: forma 5 -> 6",
+      detail: { subject: "Ana", htPlayerId },
+    });
+    expect(jugadoresQueCambiaron([fila(1), fila(2), fila()])).toBe(2);
+  });
+
   it("lo que no es de jugadores no suma", () => {
     expect(
       jugadoresQueCambiaron([
