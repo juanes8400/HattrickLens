@@ -1,34 +1,44 @@
-import { useState, type ReactNode } from "react";
+import { Fragment, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { CruzRoja, Curita, Tarjeta } from "../components/IconosDeBaja";
 import { Empty, ErrorState, Loading, Panel } from "../components/Panels";
 import { Pildoras } from "../components/Pildoras";
 import { PlayerLink } from "../components/PlayerLink";
-import { dateTime, metric, parseUtc, percent } from "../hooks/useFormat";
+import { date, dateTime, metric, parseUtc, percent } from "../hooks/useFormat";
 import { useProximoPartido, useRivalScouting } from "../hooks/useTeam";
 import i18n from "../i18n";
 import { tx } from "../i18n/tx";
 import type {
+  AlineacionComparada,
   BajaDelOnceEnviado,
-  PitchZoneDuel,
-  PitchZoneMethod,
+  FormacionEstimada,
   ProximoPartido,
+  ResumenDePreparar,
   RivalScouting,
+  RotacionDeAlineaciones,
+  Zona,
+  Zonas,
 } from "../services/api";
 import {
-  decisiones,
-  tono,
-  type Consejo,
-  type Lado,
+  FORMACIONES_A_LA_VEZ,
+  ZONAS,
+  alternar,
+  contraataque,
+  deEnfrente,
+  gana,
+  laMasJusta,
+  porProbabilidad,
+  variedad,
+  vecesQueGanas,
+  type Carril,
 } from "../utils/prepararPartido";
 
 /**
- * Preparar partido, pestaña de Alineación (2027-01-02, pedido del usuario con
- * maqueta aprobada): tu próximo partido, qué lo decide y qué revisar antes de
- * que empiece.
+ * Preparar partido, pestaña de Alineación (2027-01-02).
  *
- * Los números son los mismos de la ficha del rival, que es donde está todo lo
- * demás: aquí sólo se lee lo que sirve para decidir la alineación.
+ * Sigue el recorrido con el que el usuario prepara un partido, contado por él:
+ * rota entre alineaciones, mira si gana el mediocampo y las otras zonas, luego
+ * los lados, si contraataca y si el rival varía por dónde ataca y defiende.
  */
 export function PrepararPartidoPage() {
   const { data, isLoading, isError, error } = useProximoPartido();
@@ -47,8 +57,6 @@ export function PrepararPartidoPage() {
 }
 
 function Partido({ partido }: { partido: ProximoPartido }) {
-  const [propio, setPropio] = useState<PitchZoneMethod>("submitted");
-  const [suyo, setSuyo] = useState<PitchZoneMethod>("average");
   // Se miran los partidos de la misma clase que el que se juega, y si el rival
   // no tiene ninguno, los de la otra: lo mismo que hace su ficha.
   const [amistosos, setAmistosos] = useState(partido.isFriendly);
@@ -58,8 +66,9 @@ function Partido({ partido }: { partido: ProximoPartido }) {
     false,
     !amistosos,
     amistosos,
-    propio,
-    suyo,
+    "submitted",
+    "average",
+    true,
   );
   const hay = data?.clasesDisponibles;
   if (hay && !isLoading) {
@@ -67,56 +76,9 @@ function Partido({ partido }: { partido: ProximoPartido }) {
     if (!amistosos && !hay.competitive && hay.friendly) setAmistosos(true);
   }
 
-  const enviada =
-    partido.lineup != null && data?.submittedLineupAvailable !== false;
-  const vistos = data?.matchesAnalysed;
-
   return (
     <div className="space-y-4">
       <Cabecera partido={partido} />
-
-      <section className="space-y-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-        <div className="space-y-1.5">
-          <div className="text-xs text-[var(--muted)]">{tx("Lo mío")}</div>
-          <Pildoras
-            etiqueta={tx("Lo mío")}
-            opciones={[
-              {
-                key: "submitted",
-                label: tx("Alineación enviada"),
-                motivoApagada: enviada
-                  ? undefined
-                  : tx("Todavía no has enviado la alineación de este partido."),
-              },
-              { key: "last", label: tx("Último partido") },
-              { key: "average", label: tx("Promedio") },
-            ]}
-            // Sin alineación enviada el servidor usa el promedio: se marca lo
-            // que de verdad se está viendo.
-            elegida={propio === "submitted" && !enviada ? "average" : propio}
-            onChange={setPropio}
-          />
-        </div>
-        <div className="space-y-1.5">
-          <div className="text-xs text-[var(--muted)]">
-            {tx("Lo del rival")}
-          </div>
-          <Pildoras
-            etiqueta={tx("Lo del rival")}
-            opciones={[
-              { key: "last", label: tx("Último partido") },
-              {
-                key: "average",
-                label: vistos
-                  ? tx("Promedio de {{v0}}", { v0: vistos })
-                  : tx("Promedio"),
-              },
-            ]}
-            elegida={suyo}
-            onChange={setSuyo}
-          />
-        </div>
-      </section>
 
       {isLoading ? (
         <div className="space-y-4" role="status" aria-busy="true">
@@ -133,7 +95,13 @@ function Partido({ partido }: { partido: ProximoPartido }) {
       ) : isError ? (
         <ErrorState error={error} />
       ) : (
-        data && <Cruce data={data} />
+        data?.lineupRotation && (
+          <Rotacion
+            rotacion={data.lineupRotation}
+            tacticas={data.tacticHistory}
+            matchId={partido.matchId}
+          />
+        )
       )}
 
       <AntesDeQueEmpiece partido={partido} marcaje={data?.manMarking ?? null} />
@@ -176,260 +144,696 @@ function Cabecera({ partido }: { partido: ProximoPartido }) {
   );
 }
 
-const ATACA: Record<Lado, string> = {
-  left: tx("Atácalo por tu izquierda"),
-  central: tx("Atácalo por el centro"),
-  right: tx("Atácalo por tu derecha"),
+type Propio = "submitted" | ResumenDePreparar;
+
+const RESUMENES: Record<Propio, string> = {
+  submitted: tx("Enviada"),
+  average: tx("Promedio"),
+  max: tx("Máximo"),
+  last: tx("Último"),
 };
-const CUIDA: Record<Lado, string> = {
-  left: tx("Cuida tu izquierda atrás"),
-  central: tx("Cuida tu centro atrás"),
-  right: tx("Cuida tu derecha atrás"),
-};
-// Ya cruzados: lo que el rival pone enfrente de cada lado tuyo.
-const SU_DEFENSA: Record<Lado, string> = {
-  left: tx("Su defensa derecha"),
-  central: tx("Su defensa central"),
-  right: tx("Su defensa izquierda"),
-};
-const SU_ATAQUE: Record<Lado, string> = {
-  left: tx("Su ataque derecho"),
-  central: tx("Su ataque central"),
-  right: tx("Su ataque izquierdo"),
-};
-const TU_LADO: Record<Lado, string> = {
-  left: tx("Izquierda"),
-  central: tx("Centro"),
-  right: tx("Derecha"),
+const DEL_RIVAL = ["average", "max", "last"] as const;
+const LO_MIO = ["submitted", ...DEL_RIVAL] as const;
+
+const NOMBRE_DE_ZONA: Record<Zona, string> = {
+  midfield: tx("Mediocampo"),
+  leftAtt: tx("Ataque izquierdo"),
+  centralAtt: tx("Ataque central"),
+  rightAtt: tx("Ataque derecho"),
+  leftDef: tx("Defensa izquierda"),
+  centralDef: tx("Defensa central"),
+  rightDef: tx("Defensa derecha"),
 };
 
-const COLOR = {
-  bien: "text-[var(--positive)]",
-  mal: "text-[var(--danger)]",
-  parejo: "",
-} as const;
+const VERDE = "text-[var(--positive)]";
+const ROJO = "text-[var(--danger)]";
+const GRIS = "text-[var(--muted)]";
 
-function Porcentaje({ duelo }: { duelo: PitchZoneDuel }) {
-  return (
-    <b className={`tabular-nums ${COLOR[tono(duelo.ownPct)]}`}>
-      {percent(duelo.ownPct * 100)}
-    </b>
-  );
-}
+const nDeN = (n: number, de: number) => `${n}/${de}`;
 
-const contra = (d: PitchZoneDuel) =>
-  tx("{{v0}} contra {{v1}}", {
-    v0: metric(d.ownValue),
-    v1: metric(d.rivalValue),
-  });
+/** Verde si le ganas casi siempre, rojo si casi nunca. */
+const colorDeVeces = (n: number, de: number) =>
+  n * 3 >= de * 2 ? VERDE : n * 3 <= de ? ROJO : "";
 
-function Cruce({ data }: { data: RivalScouting }) {
-  const d = decisiones(data);
-  const tacticas = data.tacticHistory;
-  if (!d)
-    return (
-      <Panel title={tx("Lo que decide este partido")}>
-        <Empty>
-          {tx(
-            "Falta alguno de los dos lados con partidos y datos de sector, sin eso no hay duelo honesto que mostrar.",
-          )}
-        </Empty>
-      </Panel>
+function Rotacion({
+  rotacion,
+  tacticas,
+  matchId,
+}: {
+  rotacion: RotacionDeAlineaciones;
+  tacticas: RivalScouting["tacticHistory"];
+  matchId: number;
+}) {
+  const [propio, setPropio] = useState<Propio>("submitted");
+  const [suyo, setSuyo] = useState<ResumenDePreparar>("average");
+  // Mientras no toques las formaciones, salen las que más ganan.
+  const [elegidas, setElegidas] = useState<string[] | null>(null);
+  const [tocada, setTocada] = useState<string | null>(null);
+
+  const partidos = rotacion.rivalMatches;
+  const rival = rotacion.rival[suyo];
+  // Sin alineación enviada se abre con el promedio.
+  const mia =
+    rotacion.options.find((o) => o.key === propio) ??
+    rotacion.options.find((o) => o.key === "average");
+  const ordenadas = porProbabilidad(rotacion, suyo);
+  const puestas =
+    elegidas ?? ordenadas.slice(0, FORMACIONES_A_LA_VEZ).map((f) => f.key);
+  const formaciones = ordenadas.filter((f) => puestas.includes(f.key));
+  const columnas: AlineacionComparada[] = [
+    ...(mia ? [mia] : []),
+    ...formaciones,
+  ];
+  const viendo =
+    columnas.find((c) => c.key === tocada) ??
+    columnas.reduce<AlineacionComparada | undefined>(
+      (mejor, c) =>
+        mejor && (mejor.chance[suyo] ?? -1) >= (c.chance[suyo] ?? -1)
+          ? mejor
+          : c,
+      undefined,
     );
-
-  const motivo = (c: Consejo, conVeces: (n: number, de: number) => string) =>
-    c.veces ? conVeces(c.veces.n, c.veces.de) : contra(c.duelo);
+  const formacion = formaciones.find((f) => f.key === viendo?.key);
 
   return (
     <>
-      <Panel title={tx("Lo que decide este partido")}>
-        <ul className="divide-y divide-[var(--border)]">
-          <Linea
-            titulo={ATACA[d.ataca.lado]}
-            detalle={motivo(d.ataca, (n, de) =>
-              tx("{{v0}} fue la más floja en {{v1}} de {{v2}}", {
-                v0: SU_DEFENSA[d.ataca.lado],
-                v1: n,
-                v2: de,
-              }),
-            )}
-            dato={<Porcentaje duelo={d.ataca.duelo} />}
-          />
-          <Linea
-            titulo={CUIDA[d.cuida.lado]}
-            detalle={motivo(d.cuida, (n, de) =>
-              tx("{{v0}} fue su lado fuerte en {{v1}} de {{v2}}", {
-                v0: SU_ATAQUE[d.cuida.lado],
-                v1: n,
-                v2: de,
-              }),
-            )}
-            dato={<Porcentaje duelo={d.cuida.duelo} />}
-          />
-          <Linea
-            titulo={
-              d.medio.ownValue === d.medio.rivalValue
-                ? tx("Mediocampo igualado")
-                : d.medio.ownValue < d.medio.rivalValue
-                  ? tx("Mediocampo por debajo")
-                  : tx("Mediocampo por encima")
-            }
-            detalle={contra(d.medio)}
-            dato={<Porcentaje duelo={d.medio} />}
-          />
-          <Linea
-            titulo={
-              d.contraataque
-                ? tx("Contraataque: posible")
-                : tx("Contraataque: no te sirve")
-            }
-            detalle={
-              d.contraataque
-                ? tx("Tienes menos mediocampo, que es lo que exige")
-                : tx("Sólo funciona con menos mediocampo que el rival")
-            }
-            dato={
-              <b
-                className={d.contraataque ? COLOR.bien : "text-[var(--muted)]"}
-              >
-                {d.contraataque ? tx("Sí") : tx("No")}
-              </b>
-            }
-          />
-          {tacticas && tacticas.tactics.length > 0 && (
-            <Linea
-              titulo={tx("Su táctica habitual")}
-              detalle={tacticas.tactics
-                .map((t) =>
-                  tx("{{v0}} {{v1}} de {{v2}}", {
-                    v0: t.label,
-                    v1: t.count,
-                    v2: tacticas.matchesAnalysed,
-                  }),
-                )
-                .join(" · ")}
-            />
-          )}
-        </ul>
-      </Panel>
-
-      <Panel title={tx("Zona por zona")}>
-        <div className="space-y-4 p-4">
-          <Zonas
-            titulo={tx("Tu ataque")}
-            duelos={data.pitchZoneDuels ?? []}
-            mitad="rival"
-            suyo={SU_DEFENSA}
-          />
-          <div>
-            <div className="text-xs text-[var(--muted)]">
-              {tx("Mediocampo")}
-            </div>
-            <Duelo
-              duelo={d.medio}
-              tuyo={tx("Tu mediocampo")}
-              suyo={tx("Su mediocampo")}
-            />
-          </div>
-          <Zonas
-            titulo={tx("Tu defensa")}
-            duelos={data.pitchZoneDuels ?? []}
-            mitad="own"
-            suyo={SU_ATAQUE}
+      <section className="space-y-3 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
+        <div className="space-y-1.5">
+          <div className="text-xs text-[var(--muted)]">{tx("Lo mío")}</div>
+          <Pildoras
+            etiqueta={tx("Lo mío")}
+            opciones={LO_MIO.map((key) => ({
+              key,
+              label: RESUMENES[key],
+              motivoApagada: rotacion.options.some((o) => o.key === key)
+                ? undefined
+                : key === "submitted"
+                  ? tx("Todavía no has enviado la alineación de este partido.")
+                  : tx("No hay partidos tuyos con datos de sector."),
+            }))}
+            elegida={(mia?.key as Propio | undefined) ?? propio}
+            onChange={setPropio}
           />
         </div>
-      </Panel>
+        <div className="space-y-1.5">
+          <div className="text-xs text-[var(--muted)]">
+            {tx("Lo del rival")}
+            {partidos.length > 0 &&
+              ` · ${
+                partidos.length === 1
+                  ? tx("1 partido")
+                  : tx("{{v0}} partidos", { v0: partidos.length })
+              }`}
+          </div>
+          <Pildoras
+            etiqueta={tx("Lo del rival")}
+            opciones={DEL_RIVAL.map((key) => ({ key, label: RESUMENES[key] }))}
+            elegida={suyo}
+            onChange={setSuyo}
+          />
+        </div>
+      </section>
+
+      {!rival || !viendo ? (
+        <Panel title={tx("Rota tus alineaciones")}>
+          <Empty>
+            {tx(
+              "Falta alguno de los dos lados con partidos y datos de sector, sin eso no hay duelo honesto que mostrar.",
+            )}
+          </Empty>
+        </Panel>
+      ) : (
+        <>
+          <Panel title={tx("Rota tus alineaciones")}>
+            <div className="space-y-3 p-4">
+              <p className="text-xs text-[var(--muted)]">
+                {tx(
+                  "Toca una columna para verla abajo. Verde: le ganas esa zona.",
+                )}
+              </p>
+              <Tabla
+                columnas={columnas}
+                rival={rival}
+                contra={suyo}
+                viendo={viendo.key}
+                onVer={setTocada}
+                esCopa={rotacion.isCup}
+              />
+              {ordenadas.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="text-xs text-[var(--muted)]">
+                    {tx("Formaciones en la tabla, hasta {{v0}}", {
+                      v0: FORMACIONES_A_LA_VEZ,
+                    })}
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {ordenadas.map((f) => (
+                      <button
+                        key={f.key}
+                        type="button"
+                        aria-pressed={puestas.includes(f.key)}
+                        onClick={() => {
+                          setElegidas(alternar(puestas, f.key));
+                          if (!puestas.includes(f.key)) setTocada(f.key);
+                        }}
+                        className={`min-h-7 rounded-full border px-3 py-1 text-xs tabular-nums ${
+                          puestas.includes(f.key)
+                            ? "border-[var(--accent)] font-medium text-[var(--accent)]"
+                            : "border-[var(--border)] hover:border-[var(--accent)]"
+                        }`}
+                      >
+                        {f.key}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <DeDondeSale de={rotacion.estimatedFrom} />
+            </div>
+          </Panel>
+
+          <p className="px-1 text-xs font-semibold text-[var(--muted)]">
+            {tx("Viendo: {{v0}}", { v0: nombreLargo(viendo) })}
+          </p>
+          <Recorrido
+            mias={viendo.zones}
+            rival={rival}
+            partidos={partidos}
+            tacticas={tacticas}
+          />
+          {formacion && (
+            <ComoMontarla
+              formacion={formacion}
+              entrenamiento={rotacion.training}
+              matchId={matchId}
+            />
+          )}
+        </>
+      )}
     </>
   );
 }
 
-function Linea({
-  titulo,
-  detalle,
-  dato,
-}: {
-  titulo: string;
-  detalle: string;
-  dato?: ReactNode;
-}) {
-  return (
-    <li className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm">
-      <span className="min-w-0">
-        <b>{titulo}</b>
-        <span className="block text-xs text-[var(--muted)]">{detalle}</span>
-      </span>
-      {dato}
-    </li>
-  );
-}
+const esResumen = (key: string): key is Propio => key in RESUMENES;
 
-function Zonas({
-  titulo,
-  duelos,
-  mitad,
-  suyo,
+const nombreLargo = (a: AlineacionComparada) =>
+  esResumen(a.key) ? RESUMENES[a.key] : tx("Mejor {{v0}}", { v0: a.key });
+
+function Tabla({
+  columnas,
+  rival,
+  contra,
+  viendo,
+  onVer,
+  esCopa,
 }: {
-  titulo: string;
-  duelos: PitchZoneDuel[];
-  mitad: PitchZoneDuel["half"];
-  suyo: Record<Lado, string>;
+  columnas: AlineacionComparada[];
+  rival: Zonas;
+  contra: ResumenDePreparar;
+  viendo: string;
+  onVer: (key: string) => void;
+  esCopa: boolean;
 }) {
+  const fondo = (key: string) =>
+    key === viendo
+      ? "bg-[color-mix(in_srgb,var(--accent)_10%,transparent)]"
+      : "";
+  const celda = "px-1 py-2 text-right";
   return (
-    <div>
-      <div className="text-xs text-[var(--muted)]">{titulo}</div>
-      {(["left", "central", "right"] as const).map((lado) => {
-        const duelo = duelos.find((d) => d.half === mitad && d.zone === lado);
-        return (
-          duelo && (
-            <Duelo
-              key={lado}
-              duelo={duelo}
-              tuyo={TU_LADO[lado]}
-              suyo={suyo[lado]}
-            />
-          )
-        );
-      })}
+    <div className="overflow-x-auto">
+      <table className="w-full border-collapse text-xs tabular-nums sm:text-sm">
+        <thead>
+          <tr className="align-bottom">
+            <th scope="col">
+              <span className="sr-only">{tx("Zona")}</span>
+            </th>
+            {columnas.map((c) => (
+              <th key={c.key} scope="col" className={`p-0 ${fondo(c.key)}`}>
+                <button
+                  type="button"
+                  aria-pressed={c.key === viendo}
+                  onClick={() => onVer(c.key)}
+                  className="min-h-10 w-full px-1 py-1.5 text-right font-normal text-[var(--muted)] hover:text-[var(--accent)]"
+                >
+                  {esResumen(c.key) ? (
+                    <b>{RESUMENES[c.key]}</b>
+                  ) : (
+                    <>
+                      {tx("Mejor")}
+                      <b className="block whitespace-nowrap">{c.key}</b>
+                    </>
+                  )}
+                </button>
+              </th>
+            ))}
+            <th
+              scope="col"
+              className={`${celda} font-normal text-[var(--muted)]`}
+            >
+              {tx("Rival")}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {ZONAS.map((z) => (
+            <tr key={z} className="border-t border-[var(--border)]">
+              <th scope="row" className="py-2 pr-1 text-left font-normal">
+                {NOMBRE_DE_ZONA[z]}
+              </th>
+              {columnas.map((c) => (
+                <td
+                  key={c.key}
+                  onClick={() => onVer(c.key)}
+                  className={`${celda} cursor-pointer ${fondo(c.key)} ${colorDeZona(c.zones, rival, z)}`}
+                >
+                  {metric(c.zones[z])}
+                </td>
+              ))}
+              <td className={`${celda} ${GRIS}`}>
+                {metric(deEnfrente(rival, z))}
+              </td>
+            </tr>
+          ))}
+          <tr className="border-t border-[var(--border)] font-semibold">
+            <th scope="row" className="py-2 pr-1 text-left">
+              {tx("Zonas que ganas")}
+            </th>
+            {columnas.map((c) => (
+              <td key={c.key} className={`${celda} ${fondo(c.key)}`}>
+                {nDeN(
+                  ZONAS.filter((z) => gana(c.zones, rival, z)).length,
+                  ZONAS.length,
+                )}
+              </td>
+            ))}
+            <td />
+          </tr>
+          <tr className="border-t border-[var(--border)] font-semibold">
+            <th scope="row" className="py-2 pr-1 text-left">
+              {esCopa ? tx("Pasar (estimado)") : tx("Ganar (estimado)")}
+            </th>
+            {columnas.map((c) => (
+              <td key={c.key} className={`${celda} ${fondo(c.key)}`}>
+                {c.chance[contra] == null
+                  ? "—"
+                  : percent((c.chance[contra] ?? 0) * 100)}
+              </td>
+            ))}
+            <td />
+          </tr>
+        </tbody>
+      </table>
     </div>
   );
 }
 
-function Duelo({
-  duelo,
-  tuyo,
-  suyo,
+function colorDeZona(mias: Zonas, rival: Zonas, z: Zona) {
+  if (gana(mias, rival, z)) return `font-semibold ${VERDE}`;
+  return mias[z] < deEnfrente(rival, z) ? ROJO : "";
+}
+
+function DeDondeSale({ de }: { de: RotacionDeAlineaciones["estimatedFrom"] }) {
+  const texto = !de
+    ? tx(
+        "Para comparar formaciones hace falta una alineación enviada: envía una en Hattrick y sincroniza.",
+      )
+    : de.isThisMatch
+      ? tx(
+          "Las «Mejor» son estimaciones desde tu alineación enviada, con su misma táctica. Cuantos más jugadores cambian, menos seguras.",
+        )
+      : tx(
+          "Las «Mejor» son estimaciones desde la alineación que enviaste el {{v0}}, con su misma táctica. Envía la de este partido y sincroniza para afinarlas.",
+          { v0: date(de.playedAt) },
+        );
+  return <p className="text-xs text-[var(--muted)]">{texto}</p>;
+}
+
+const CARRIL: Record<Carril, string> = {
+  left: tx("Su izquierda"),
+  central: tx("Centro"),
+  right: tx("Su derecha"),
+};
+const SIEMPRE_ATACA: Record<Carril, string> = {
+  left: tx("Su ataque: siempre más fuerte por su izquierda"),
+  central: tx("Su ataque: siempre más fuerte por el centro"),
+  right: tx("Su ataque: siempre más fuerte por su derecha"),
+};
+const SIEMPRE_FLOJA: Record<Carril, string> = {
+  left: tx("Su defensa: siempre más floja por su izquierda"),
+  central: tx("Su defensa: siempre más floja por el centro"),
+  right: tx("Su defensa: siempre más floja por su derecha"),
+};
+
+function Recorrido({
+  mias,
+  rival,
+  partidos,
+  tacticas,
 }: {
-  duelo: PitchZoneDuel;
-  tuyo: string;
-  suyo: string;
+  mias: Zonas;
+  rival: Zonas;
+  partidos: RotacionDeAlineaciones["rivalMatches"];
+  tacticas: RivalScouting["tacticHistory"];
 }) {
+  const medio = mias.midfield - rival.midfield;
+  const ganadas = ZONAS.slice(1).filter((z) => gana(mias, rival, z)).length;
+  const justa = laMasJusta(mias, rival);
+  const contra = contraataque(mias, rival);
+  const veces = (z: Zona) => vecesQueGanas(mias, partidos, z);
+  const ganasEn = (z: Zona) => (
+    <span className={colorDeVeces(veces(z), partidos.length)}>
+      {tx("Le ganas en {{v0}} de {{v1}}", {
+        v0: veces(z),
+        v1: partidos.length,
+      })}
+    </span>
+  );
+  return (
+    <>
+      <Paso
+        n={1}
+        titulo={tx("Mediocampo")}
+        veredicto={
+          medio > 0
+            ? tx("Lo ganas")
+            : medio < 0
+              ? tx("Lo pierdes")
+              : tx("Igualado")
+        }
+        color={medio > 0 ? VERDE : medio < 0 ? ROJO : ""}
+      >
+        <Fila dato={ganasEn("midfield")}>
+          {tx("Tú {{v0}} · Rival {{v1}}", {
+            v0: metric(mias.midfield),
+            v1: metric(rival.midfield),
+          })}
+        </Fila>
+      </Paso>
+
+      <Paso
+        n={2}
+        titulo={tx("Las otras zonas")}
+        veredicto={tx("Ganas {{v0}} de {{v1}}", { v0: ganadas, v1: 6 })}
+        color={ganadas >= 4 ? VERDE : ganadas <= 2 ? ROJO : ""}
+      >
+        <Fila
+          dato={
+            <span className={GRIS}>
+              {tx("{{v0}} contra {{v1}}", {
+                v0: metric(mias[justa]),
+                v1: metric(deEnfrente(rival, justa)),
+              })}
+            </span>
+          }
+        >
+          {tx("La más justa: {{v0}}", {
+            v0: NOMBRE_DE_ZONA[justa],
+          })}
+        </Fila>
+      </Paso>
+
+      <Paso n={3} titulo={tx("Los lados")}>
+        <Fila dato={ganasEn("leftAtt")}>
+          <b>{tx("Atacas por tu izquierda")}</b>
+        </Fila>
+        <Fila dato={ganasEn("rightAtt")}>
+          <b>{tx("Atacas por tu derecha")}</b>
+        </Fila>
+        <Fila dato={ganasEn("leftDef")}>{tx("Defiendes tu izquierda")}</Fila>
+        <Fila dato={ganasEn("rightDef")}>{tx("Defiendes tu derecha")}</Fila>
+      </Paso>
+
+      <Paso
+        n={4}
+        titulo={tx("¿Contraataco?")}
+        veredicto={
+          contra.veredicto === "si"
+            ? tx("Sí se puede")
+            : contra.veredicto === "no"
+              ? tx("No te sirve")
+              : tx("Arriesgado")
+        }
+        color={
+          contra.veredicto === "si"
+            ? VERDE
+            : contra.veredicto === "no"
+              ? GRIS
+              : "text-[var(--warning)]"
+        }
+      >
+        <Fila
+          dato={
+            <span className={contra.pierdesElMedio ? VERDE : ROJO}>
+              {contra.pierdesElMedio
+                ? tx("✓ Es lo que exige")
+                : tx("✗ Tienes que perderlo")}
+            </span>
+          }
+        >
+          {contra.pierdesElMedio
+            ? tx("Pierdes el mediocampo")
+            : tx("No pierdes el mediocampo")}
+        </Fila>
+        <Fila
+          dato={
+            <span className={contra.defensas === 3 ? VERDE : ROJO}>
+              {contra.defensas === 3 ? "✓" : "✗"}{" "}
+              {tx("{{v0}} de {{v1}} zonas", { v0: contra.defensas, v1: 3 })}
+            </span>
+          }
+        >
+          {tx("Tu defensa le gana a su ataque")}
+        </Fila>
+      </Paso>
+
+      <Paso n={5} titulo={tx("¿Varía el rival?")}>
+        <Variedad partidos={partidos} mitad="ataque" />
+        <Variedad partidos={partidos} mitad="defensa" />
+        {tacticas?.mostCommonFormation && (
+          <Fila
+            dato={nDeN(
+              tacticas.mostCommonFormation.count,
+              tacticas.matchesAnalysed,
+            )}
+          >
+            {tx("Formación {{v0}}", {
+              v0: tacticas.mostCommonFormation.formation,
+            })}
+          </Fila>
+        )}
+        {tacticas?.mostCommonTactic && (
+          <Fila
+            dato={nDeN(
+              tacticas.mostCommonTactic.count,
+              tacticas.matchesAnalysed,
+            )}
+          >
+            {tx("Táctica {{v0}}", { v0: tacticas.mostCommonTactic.label })}
+          </Fila>
+        )}
+      </Paso>
+    </>
+  );
+}
+
+function Paso({
+  n,
+  titulo,
+  veredicto,
+  color = "",
+  children,
+}: {
+  n: number;
+  titulo: string;
+  veredicto?: string;
+  color?: string;
+  children: ReactNode;
+}) {
+  return (
+    <section className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 pb-2 pt-3">
+      <h2 className="flex items-center gap-2 text-sm font-semibold">
+        <span
+          aria-hidden="true"
+          className="grid size-5 shrink-0 place-items-center rounded-full bg-[var(--text)] text-xs text-[var(--surface)]"
+        >
+          {n}
+        </span>
+        {titulo}
+        {veredicto && (
+          <span className={`ml-auto text-right ${color}`}>{veredicto}</span>
+        )}
+      </h2>
+      <div className="mt-2">{children}</div>
+    </section>
+  );
+}
+
+function Fila({ children, dato }: { children: ReactNode; dato?: ReactNode }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-t border-[var(--border)] py-2 text-sm">
+      <span className="min-w-0">{children}</span>
+      <span className="text-right tabular-nums">{dato}</span>
+    </div>
+  );
+}
+
+const CARRILES: Carril[] = ["left", "central", "right"];
+
+function Variedad({
+  partidos,
+  mitad,
+}: {
+  partidos: RotacionDeAlineaciones["rivalMatches"];
+  mitad: "ataque" | "defensa";
+}) {
+  // El más reciente, arriba.
+  const recientes = [...partidos].reverse();
+  const v = variedad(recientes, mitad);
+  const ataque = mitad === "ataque";
+  const titulo =
+    partidos.length === 1
+      ? ataque
+        ? tx("Su ataque")
+        : tx("Su defensa")
+      : v.siempre
+        ? (ataque ? SIEMPRE_ATACA : SIEMPRE_FLOJA)[v.siempre]
+        : ataque
+          ? tx("Su ataque: cambia de lado fuerte")
+          : tx("Su defensa: cambia de lado flojo");
+  const marca = ataque
+    ? "bg-[color-mix(in_srgb,var(--danger)_28%,transparent)] font-semibold"
+    : "bg-[color-mix(in_srgb,var(--positive)_28%,transparent)] font-semibold";
   return (
     <div className="border-t border-[var(--border)] py-2 text-sm">
-      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2">
-        <span>
-          {tuyo}
-          <span className="block text-xs tabular-nums text-[var(--muted)]">
-            {metric(duelo.ownValue)}
+      <b>{titulo}</b>
+      <div className="mt-1.5 grid grid-cols-[1fr_repeat(3,minmax(3.5rem,auto))] gap-1 text-center text-xs tabular-nums">
+        <span />
+        {CARRILES.map((c) => (
+          <span key={c} className="text-[var(--muted)]">
+            {CARRIL[c]}
           </span>
-        </span>
-        <Porcentaje duelo={duelo} />
-        <span className="text-right">
-          {suyo}
-          <span className="block text-xs tabular-nums text-[var(--muted)]">
-            {metric(duelo.rivalValue)}
-          </span>
-        </span>
-      </div>
-      <div
-        aria-hidden="true"
-        className="mt-1.5 h-2 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--danger)_35%,transparent)]"
-      >
-        <div
-          className="h-full bg-[var(--accent)]"
-          style={{ width: `${duelo.ownPct * 100}%` }}
-        />
+        ))}
+        {v.filas.map(({ partido, valores, destaca }) => (
+          <Fragment key={partido.date}>
+            <span
+              className="truncate py-1 text-left text-[var(--muted)]"
+              title={partido.label}
+            >
+              {date(partido.date)}
+            </span>
+            {CARRILES.map((c) => (
+              <span
+                key={c}
+                className={`rounded py-1 ${
+                  destaca.includes(c) ? marca : "bg-[var(--surface-2)]"
+                }`}
+              >
+                {metric(valores[c])}
+              </span>
+            ))}
+          </Fragment>
+        ))}
+        {partidos.length > 1 && (
+          <>
+            <span className="py-1 text-left text-[var(--muted)]">
+              {ataque ? tx("Su lado fuerte") : tx("Su lado flojo")}
+            </span>
+            {CARRILES.map((c) => (
+              <span key={c} className="py-1 text-[var(--muted)]">
+                {nDeN(v.veces[c], partidos.length)}
+              </span>
+            ))}
+          </>
+        )}
       </div>
     </div>
+  );
+}
+
+const conOrden = (puesto: string, orden: string) => `${puesto} · ${orden}`;
+
+/** Qué hay que tocar en Hattrick para alinear la formación que se está viendo. */
+function ComoMontarla({
+  formacion,
+  entrenamiento,
+  matchId,
+}: {
+  formacion: FormacionEstimada;
+  entrenamiento: string | null;
+  matchId: number;
+}) {
+  const c = formacion.changes;
+  const nombres = (lista: string[]) =>
+    lista.length ? lista.join(" · ") : tx("Nadie");
+  return (
+    <Panel
+      title={
+        c
+          ? tx("Para pasar de la enviada a la {{v0}}", { v0: formacion.key })
+          : tx("Para alinear la {{v0}}", { v0: formacion.key })
+      }
+    >
+      <div className="px-4 pb-4 pt-1">
+        {c && (
+          <div className="[&>*:first-child]:border-t-0">
+            <Fila dato={nombres(c.enter)}>
+              <b>{tx("Entran")}</b>
+            </Fila>
+            <Fila dato={nombres(c.leave)}>
+              <b>{tx("Salen")}</b>
+            </Fila>
+            {c.move.map((j) => (
+              <Fila
+                key={j.name}
+                dato={
+                  <>
+                    <span className="block text-xs text-[var(--muted)]">
+                      {j.before === j.after
+                        ? j.before
+                        : conOrden(j.before, j.beforeOrder)}
+                    </span>
+                    {j.before === j.after
+                      ? `${j.beforeOrder} → ${j.afterOrder}`
+                      : `→ ${conOrden(j.after, j.afterOrder)}`}
+                  </>
+                }
+              >
+                {j.name}
+              </Fila>
+            ))}
+          </div>
+        )}
+        <details
+          className="border-t border-[var(--border)] py-2 text-sm"
+          open={!c}
+        >
+          <summary className="cursor-pointer text-[var(--accent)]">
+            {tx("Ver los once")}
+          </summary>
+          {formacion.lineup.map((j) => (
+            <Fila key={j.name} dato={conOrden(j.role, j.order)}>
+              {j.name}
+            </Fila>
+          ))}
+        </details>
+        {c && entrenamiento && c.loseTraining.length > 0 && (
+          <p className="mb-3 rounded-md bg-[color-mix(in_srgb,var(--warning)_15%,transparent)] px-3 py-2 text-xs">
+            {tx("Con ésta no entrenarían {{v0}} en este partido: {{v1}}.", {
+              v0: entrenamiento,
+              v1: c.loseTraining.join(", "),
+            })}
+          </p>
+        )}
+        <a
+          href={`https://www.hattrick.org/goto.ashx?path=/Club/Matches/Match.aspx?matchID=${matchId}`}
+          target="_blank"
+          rel="noreferrer"
+          className="block rounded-md bg-[var(--accent)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
+        >
+          {tx("Abrir el partido en Hattrick ›")}
+        </a>
+      </div>
+    </Panel>
   );
 }
 

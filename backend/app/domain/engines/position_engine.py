@@ -84,6 +84,12 @@ def _effective_skill(player: dict[str, Any], key: str) -> float:
     return _skill(player, key) + _experience_bonus(player) + _loyalty_bonus(player)
 
 
+def habilidad_en_el_campo(player: dict[str, Any], key: str) -> float:
+    """La habilidad con todos los ajustes del Manual: experiencia y fidelidad
+    suman, forma y resistencia multiplican."""
+    return _effective_skill(player, key) * _form_factor(player) * _stamina_factor(player)
+
+
 def _spec_for(position: str) -> tuple[dict[str, Any], bool]:
     cfg = _config()
     if position in cfg["positions"]:

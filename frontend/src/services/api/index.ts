@@ -180,6 +180,12 @@ export type {
   PitchZoneDuel,
   PitchZoneSource,
   RivalScouting,
+  AlineacionComparada,
+  FormacionEstimada,
+  ResumenDePreparar,
+  RotacionDeAlineaciones,
+  Zona,
+  Zonas,
 } from "./rivales";
 export type {
   BackfillBatchResult,
