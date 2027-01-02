@@ -456,6 +456,23 @@ def test_submitted_orders_drive_general_comparison_and_pitch_prediction(
             "rival": round(sum(top_rival) / 11, 2),
         }
 
+    # «Preparar partido»: mis alineaciones contra los tres resúmenes del rival.
+    assert body["lineupRotation"] is None, "sólo si se pide"
+    with patch("app.api.v1.endpoints.rivals.CHPPClient", lambda *_a, **_kw: FakeCHPP()):
+        resp = client.get(f"/api/v1/teams/{team_id}/rivals/{RIVAL_HT_TEAM_ID}/scouting?rotar=true")
+    rotacion = resp.json()["lineupRotation"]
+    assert [o["key"] for o in rotacion["options"]] == ["submitted", "average", "max", "last"]
+    assert rotacion["options"][0]["zones"]["midfield"] == 18
+    assert rotacion["estimatedFrom"]["isThisMatch"] is True
+    assert rotacion["estimatedFrom"]["formation"] == "5-5-0"
+    assert set(rotacion["rival"]) == {"average", "max", "last"}
+    assert len(rotacion["rivalMatches"]) == 2
+    assert len(rotacion["formations"]) == 10
+    for alineacion in rotacion["formations"]:
+        assert len(alineacion["lineup"]) == 11
+        assert set(alineacion["zones"]) == set(rotacion["rival"]["average"])
+        assert alineacion["changes"] is not None
+
 
 def test_sin_ordenes_las_barras_tambien_son_el_top_11_por_tsi(
     seeded: tuple[TestClient, int, int, async_sessionmaker],

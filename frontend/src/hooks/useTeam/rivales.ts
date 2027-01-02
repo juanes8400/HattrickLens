@@ -17,6 +17,7 @@ export const useRivalScouting = (
   includeFriendlies = false,
   pitchZoneMethodOwn: PitchZoneMethod = "submitted",
   pitchZoneMethodRival: PitchZoneMethod = "average",
+  rotar = false,
 ) =>
   useConsulta({
     queryKey: [
@@ -29,6 +30,7 @@ export const useRivalScouting = (
       includeFriendlies,
       pitchZoneMethodOwn,
       pitchZoneMethodRival,
+      rotar,
     ],
     queryFn: () =>
       api.rivalScouting(
@@ -40,6 +42,7 @@ export const useRivalScouting = (
         includeFriendlies,
         pitchZoneMethodOwn,
         pitchZoneMethodRival,
+        rotar,
       ),
     enabled: rivalHtTeamId != null,
     // Los mandos de vista --método de zonas, TSI logarítmico, once/plantilla--

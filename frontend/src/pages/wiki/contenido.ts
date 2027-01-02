@@ -783,16 +783,22 @@ export const ARTICULOS: Articulo[] = [
         titulo: tx("Tu próximo partido"),
         puntos: [
           tx(
-            "Lo mío y Lo del rival: con qué partidos se compara. Alineación enviada usa la predicción de Hattrick para las órdenes que ya mandaste; si las cambias, sincroniza otra vez.",
+            "Lo mío: la alineación enviada (la predicción de Hattrick para tus órdenes), o el promedio, el máximo y el último de tus partidos. Lo del rival: el promedio, el máximo y el último de los suyos, hasta cinco. Máximo es su mejor partido entero.",
           ),
           tx(
-            "Atácalo por… y Cuida tu…: el lado donde mejor te sale el duelo contra su defensa y el lado donde peor te sale contra su ataque. Los lados van cruzados: tu izquierda se enfrenta a su derecha.",
+            "Rota tus alineaciones: cada columna es una alineación tuya contra el mismo rival. Verde si le ganas esa zona. Los lados van cruzados: tu izquierda se enfrenta a su derecha.",
           ),
           tx(
-            "Contraataque: según el manual de Hattrick, sólo da contraataques a quien va perdiendo el mediocampo. Por eso sale posible únicamente si tienes menos que el rival.",
+            "Las «Mejor» son tu mejor once en cada formación, el mismo de la otra pestaña. Hattrick sólo dice las zonas de la alineación enviada: las demás se estiman desde ella con los aportes por puesto del Manual no Escrito.",
           ),
           tx(
-            "Zona por zona: tu parte de la suma de las dos calificaciones, el mismo porcentaje de la ficha del rival. No es la probabilidad de ganar.",
+            "Los cinco pasos miran la columna que tengas elegida: mediocampo, las otras zonas, los lados, si puedes contraatacar y si el rival cambia de lado. «Le ganas en 3 de 5» cuenta en cuántos de sus partidos le habrías ganado esa zona.",
+          ),
+          tx(
+            "Contraataque: según el manual de Hattrick, sólo da contraataques a quien va perdiendo el mediocampo. Sale «Sí se puede» si además tu defensa le gana a su ataque en las tres zonas.",
+          ),
+          tx(
+            "Para pasar de la enviada: quién entra, quién sale, quién cambia de puesto u orden y quién dejaría de entrenar. Los cambios se hacen en Hattrick; luego sincroniza.",
           ),
           tx(
             "Antes de que empiece: los sancionados, lesionados y magullados que están en el once que enviaste.",

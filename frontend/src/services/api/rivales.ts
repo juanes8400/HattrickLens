@@ -65,7 +65,65 @@ export interface TopTsiPlayer {
   lastPosition: string | null;
 }
 
+export type Zona =
+  | "midfield"
+  | "leftAtt"
+  | "centralAtt"
+  | "rightAtt"
+  | "leftDef"
+  | "centralDef"
+  | "rightDef";
+export type Zonas = Record<Zona, number>;
+
+/** Los tres resúmenes que ofrece «Preparar partido». */
+export type ResumenDePreparar = "average" | "max" | "last";
+
+/** Una alineación tuya, con sus zonas y lo que le pasaría contra cada resumen
+ *  del rival: la probabilidad de ganar (de pasar, en copa). */
+export interface AlineacionComparada {
+  /** Un resumen, «submitted», o el nombre de la formación. */
+  key: string;
+  zones: Zonas;
+  chance: Record<ResumenDePreparar, number | null>;
+}
+
+export interface FormacionEstimada extends AlineacionComparada {
+  lineup: { role: string; order: string; name: string }[];
+  /** `null` si aún no has enviado la alineación de este partido. */
+  changes: {
+    enter: string[];
+    leave: string[];
+    loseTraining: string[];
+    move: {
+      name: string;
+      before: string;
+      beforeOrder: string;
+      after: string;
+      afterOrder: string;
+    }[];
+  } | null;
+}
+
+export interface RotacionDeAlineaciones {
+  isCup: boolean;
+  options: AlineacionComparada[];
+  formations: FormacionEstimada[];
+  /** La alineación enviada de la que salen las estimaciones. */
+  estimatedFrom: {
+    isThisMatch: boolean;
+    playedAt: string;
+    formation: string | null;
+    tactic: string | null;
+  } | null;
+  training: string | null;
+  rival: Record<ResumenDePreparar, Zonas | null>;
+  /** Del más antiguo al más reciente. */
+  rivalMatches: { label: string; date: string; zones: Zonas }[];
+}
+
 export interface RivalScouting {
+  /** Sólo si se pide (`rotar`): la pestaña «Preparar partido». */
+  lineupRotation?: RotacionDeAlineaciones | null;
   rivalHtTeamId: number;
   rivalName: string | null;
   /** El tuyo. Lo manda el servidor para que los dos paneles del mapa de
@@ -268,12 +326,14 @@ export const apiRivales = {
     includeFriendlies = false,
     pitchZoneMethodOwn: PitchZoneMethod = "submitted",
     pitchZoneMethodRival: PitchZoneMethod = "average",
+    rotar = false,
   ) =>
     request<RivalScouting>(
       `/teams/${teamId}/rivals/${rivalHtTeamId}/scouting` +
         `?log_tsi=${logTsi}&top11=${top11}` +
         `&include_competitive=${includeCompetitive}&include_friendlies=${includeFriendlies}` +
         `&pitch_zone_method_own=${pitchZoneMethodOwn}` +
-        `&pitch_zone_method_rival=${pitchZoneMethodRival}`,
+        `&pitch_zone_method_rival=${pitchZoneMethodRival}` +
+        (rotar ? "&rotar=true" : ""),
     ),
 };

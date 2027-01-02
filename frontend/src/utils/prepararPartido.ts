@@ -1,89 +1,129 @@
-/** Lo que decide el partido, sacado de los duelos por zona y de los últimos
- *  partidos del rival (2027-01-02). Puro, para poder probarlo sin dibujarlo.
+/** Las cuentas de «Preparar partido» (2027-01-02): tus alineaciones contra lo
+ *  que saca el rival, zona por zona. Puro, para poder probarlo sin dibujarlo.
  *
- *  Los lados van CRUZADOS: tu izquierda se enfrenta a su derecha. Los duelos
- *  ya vienen cruzados del servidor y nombrados por TU lado; lo que cuenta la
- *  rotación del rival («derecha» fue su defensa más floja) viene por el SUYO. */
-import type { PitchZoneDuel, RivalScouting } from "../services/api";
+ *  Los lados van CRUZADOS: tu izquierda se enfrenta a su derecha. */
+import type {
+  AlineacionComparada,
+  ResumenDePreparar,
+  RotacionDeAlineaciones,
+  Zona,
+  Zonas,
+} from "../services/api";
 
-export type Lado = "left" | "central" | "right";
+/** Tus zonas en el orden en que se miran: primero el mediocampo. */
+export const ZONAS: Zona[] = [
+  "midfield",
+  "leftAtt",
+  "centralAtt",
+  "rightAtt",
+  "leftDef",
+  "centralDef",
+  "rightDef",
+];
 
-/** Cómo llama el servidor a lo que el rival pone enfrente de cada lado tuyo. */
-const ENFRENTE: Record<Lado, string> = {
-  left: "derecha",
-  central: "centro",
-  right: "izquierda",
+/** Lo que el rival pone enfrente de cada zona tuya. */
+const ENFRENTE: Record<Zona, Zona> = {
+  midfield: "midfield",
+  leftAtt: "rightDef",
+  centralAtt: "centralDef",
+  rightAtt: "leftDef",
+  leftDef: "rightAtt",
+  centralDef: "centralAtt",
+  rightDef: "leftAtt",
 };
 
-/** Un consejo sobre un lado. `veces` sólo viene si es un motivo de verdad: si
- *  ese sitio del rival es justo el que destaca con los datos elegidos. */
-export type Consejo = {
-  lado: Lado;
-  duelo: PitchZoneDuel;
-  veces: { n: number; de: number } | null;
-};
+export const deEnfrente = (rival: Zonas, zona: Zona) => rival[ENFRENTE[zona]];
 
-export type Decisiones = {
-  ataca: Consejo;
-  cuida: Consejo;
-  medio: PitchZoneDuel;
-  /** Hattrick sólo da contraataques a quien va perdiendo el mediocampo. */
-  contraataque: boolean;
-};
+export const gana = (mias: Zonas, rival: Zonas, zona: Zona) =>
+  mias[zona] > deEnfrente(rival, zona);
 
-const extremo = (
-  duelos: PitchZoneDuel[],
-  valor: (d: PitchZoneDuel) => number,
-): PitchZoneDuel | undefined =>
-  duelos.reduce<PitchZoneDuel | undefined>(
-    (mejor, d) => (mejor && valor(mejor) >= valor(d) ? mejor : d),
-    undefined,
+/** En cuántos de sus partidos le habrías ganado esa zona. */
+export const vecesQueGanas = (
+  mias: Zonas,
+  partidos: { zones: Zonas }[],
+  zona: Zona,
+) => partidos.filter((p) => gana(mias, p.zones, zona)).length;
+
+/** De las seis que no son el mediocampo, la que está más pareja. */
+export const laMasJusta = (mias: Zonas, rival: Zonas): Zona =>
+  ZONAS.slice(1).reduce((justa, z) =>
+    Math.abs(mias[z] - deEnfrente(rival, z)) <
+    Math.abs(mias[justa] - deEnfrente(rival, justa))
+      ? z
+      : justa,
   );
 
-function consejo(
-  duelo: PitchZoneDuel,
-  destaca: PitchZoneDuel | undefined,
-  ladosPorPartido: string[],
-): Consejo {
-  const lado = duelo.zone as Lado;
-  const n = ladosPorPartido.filter((l) => l === ENFRENTE[lado]).length;
+/** Hattrick sólo da contraataques a quien va perdiendo el mediocampo, y sólo
+ *  sirven si la defensa aguanta lo que le llega. */
+export function contraataque(mias: Zonas, rival: Zonas) {
+  const pierdesElMedio = mias.midfield < rival.midfield;
+  const defensas = (["leftDef", "centralDef", "rightDef"] as const).filter(
+    (z) => gana(mias, rival, z),
+  ).length;
   return {
-    lado,
-    duelo,
-    veces:
-      destaca === duelo && n > 0 ? { n, de: ladosPorPartido.length } : null,
+    pierdesElMedio,
+    defensas,
+    veredicto: !pierdesElMedio ? "no" : defensas === 3 ? "si" : "arriesgado",
+  } as const;
+}
+
+export type Carril = "left" | "central" | "right";
+const CARRILES: Carril[] = ["left", "central", "right"];
+
+/** Por dónde ataca más, o por dónde defiende menos, en cada partido. Con dos
+ *  carriles iguales cuentan los dos: elegir uno sería inventar. */
+export function variedad<P extends { zones: Zonas }>(
+  partidos: P[],
+  mitad: "ataque" | "defensa",
+) {
+  const sufijo = mitad === "ataque" ? "Att" : "Def";
+  const filas = partidos.map((partido) => {
+    const valores: Record<Carril, number> = {
+      left: partido.zones[`left${sufijo}`],
+      central: partido.zones[`central${sufijo}`],
+      right: partido.zones[`right${sufijo}`],
+    };
+    const marca = (mitad === "ataque" ? Math.max : Math.min)(
+      ...Object.values(valores),
+    );
+    return {
+      partido,
+      valores,
+      destaca: CARRILES.filter((c) => valores[c] === marca),
+    };
+  });
+  const veces = Object.fromEntries(
+    CARRILES.map((c) => [c, filas.filter((f) => f.destaca.includes(c)).length]),
+  ) as Record<Carril, number>;
+  return {
+    filas,
+    veces,
+    /** El mismo carril en todos los partidos, si lo hay. */
+    siempre:
+      partidos.length > 1
+        ? (CARRILES.find((c) => veces[c] === partidos.length) ?? null)
+        : null,
   };
 }
 
-/** `null` si falta algún duelo: sin los siete no hay con qué decidir. */
-export function decisiones(
-  d: Pick<RivalScouting, "pitchZoneDuels" | "sideRotation" | "defenseRotation">,
-): Decisiones | null {
-  const duelos = d.pitchZoneDuels ?? [];
-  const miAtaque = duelos.filter((x) => x.half === "rival");
-  const miDefensa = duelos.filter((x) => x.half === "own");
-  const medio = duelos.find((x) => x.half === "midfield");
-  const mejor = extremo(miAtaque, (x) => x.ownPct);
-  const peor = extremo(miDefensa, (x) => -x.ownPct);
-  if (!mejor || !peor || !medio) return null;
-  return {
-    ataca: consejo(
-      mejor,
-      extremo(miAtaque, (x) => -x.rivalValue),
-      (d.defenseRotation?.defenseByMatch ?? []).map((m) => m.worst),
-    ),
-    cuida: consejo(
-      peor,
-      extremo(miDefensa, (x) => x.rivalValue),
-      (d.sideRotation?.attackByMatch ?? []).map((m) => m.best),
-    ),
-    medio,
-    contraataque: medio.ownValue < medio.rivalValue,
-  };
-}
+const probabilidad = (a: AlineacionComparada, contra: ResumenDePreparar) =>
+  a.chance[contra] ?? -1;
 
-/** Verde si vas claramente por delante, rojo si claramente por detrás. */
-export function tono(ownPct: number): "bien" | "mal" | "parejo" {
-  if (ownPct >= 0.53) return "bien";
-  return ownPct <= 0.47 ? "mal" : "parejo";
-}
+/** Las formaciones, de la que más gana a la que menos contra ese rival. */
+export const porProbabilidad = (
+  r: RotacionDeAlineaciones,
+  contra: ResumenDePreparar,
+) =>
+  [...r.formations].sort(
+    (a, b) => probabilidad(b, contra) - probabilidad(a, contra),
+  );
+
+/** Cuántas formaciones caben en la tabla en un teléfono, con la tuya y la del
+ *  rival a los lados. */
+export const FORMACIONES_A_LA_VEZ = 3;
+
+/** Pone o quita una formación de la tabla; si no cabe, sale la más antigua. */
+export const alternar = (puestas: string[], formacion: string) =>
+  puestas.includes(formacion)
+    ? puestas.filter((f) => f !== formacion)
+    : [...puestas, formacion].slice(-FORMACIONES_A_LA_VEZ);

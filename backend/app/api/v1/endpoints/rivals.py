@@ -56,7 +56,15 @@ from app.application.queries.alineacion_enviada import (
 )
 from app.application.queries.lo_dicho import guardar_lo_dicho, lo_supuesto
 from app.application.queries.prediccion_liga import partidos_de_un_equipo, reparto_de_tacticas
+from app.application.queries.proximo_partido import formacion_de
+from app.application.queries.rotar_alineaciones import (
+    entrenamiento_actual,
+    nombre_del_entrenamiento,
+    punto_de_partida,
+    rotaciones,
+)
 from app.application.queries.weekly import start_of_iso_week
+from app.domain.engines.aporte_por_zona import ZONAS, orden_de
 from app.domain.engines.economy_engine import SEASON_WEEKS
 from app.domain.engines.lineup_optimizer import best_formation
 from app.domain.engines.next_match_analysis import probable_starters
@@ -101,7 +109,9 @@ from app.domain.value_objects.ht_constants import (
     MATCH_TYPE_TOURNAMENT_LEAGUE,
     MATCH_TYPE_TOURNAMENT_PLAYOFF,
     match_position_name,
+    match_role_name,
     match_type_name,
+    tactic_type_name,
 )
 from app.domain.value_objects.ht_time import ht_to_utc
 from app.infrastructure.chpp.client import (
@@ -918,6 +928,156 @@ def _prediccion_del_rival(
     }
 
 
+#: Los tres resúmenes que ofrece «Preparar partido», los que eligió el usuario
+#: el 2027-01-02: ni máximo por carril ni partidos sueltos.
+RESUMENES_DE_PREPARAR = (PitchZoneMethod.AVERAGE, PitchZoneMethod.MAX, PitchZoneMethod.LAST)
+
+
+async def _rotacion_de_alineaciones(
+    session: AsyncSession,
+    team: m.Team,
+    partido: m.Match | None,
+    plantilla: list[dict[str, Any]],
+    *,
+    enviada: dict[str, int] | None,
+    historial: list[dict[str, int]],
+    lecturas_rival: list[dict[str, Any]],
+    en_casa: bool | None,
+    factor_suyo: float,
+) -> dict[str, Any]:
+    """Lo que compara «Preparar partido»: cada alineación tuya --la enviada, lo
+    que vienes sacando y la mejor en cada formación-- contra cada resumen del
+    rival. Van los tres resúmenes de una vez: cambiar de uno a otro no pide
+    nada."""
+    es_copa = partido is not None and partido.match_type in TIPOS_DE_COPA
+    casa_del_rival = None if en_casa is None else not en_casa
+    suyas = {
+        metodo.value: _ratings_para_el_motor(
+            lecturas_rival, lecturas_rival, metodo, en_casa=casa_del_rival
+        )[0]
+        for metodo in RESUMENES_DE_PREPARAR
+    }
+
+    def probabilidad(mias: dict[str, float], factor: float) -> dict[str, float | None]:
+        motor = probabilidades_de_copa if es_copa else probabilidades_del_motor
+        return {
+            metodo: round(motor(mias, rival, factor, factor_suyo).victoria, 4)
+            if mias and rival
+            else None
+            for metodo, rival in suyas.items()
+        }
+
+    def con_sus_zonas(zonas: dict[str, float], tactica: int | None) -> dict[str, float | None]:
+        # Las indirectas no dependen de quién juegue según Hattrick, que no las
+        # prevé: van prestadas de lo ya jugado, como en la alineación enviada.
+        mias, _ = _ratings_para_el_motor(
+            [cast(dict[str, int], zonas)], historial, PitchZoneMethod.LAST
+        )
+        return probabilidad(
+            mias,
+            factor_de_tactica(exacta=tactica)
+            if tactica is not None
+            else factor_de_tactica(reparto_de_tacticas(historial)),
+        )
+
+    opciones: list[dict[str, Any]] = []
+    if enviada is not None:
+        zonas = {z: float(enviada[z]) for z in ZONAS}
+        opciones.append(
+            {
+                "key": PitchZoneMethod.SUBMITTED.value,
+                "zones": zonas,
+                "chance": con_sus_zonas(
+                    zonas, None if partido is None else partido.submitted_tactic_type
+                ),
+            }
+        )
+    for metodo in RESUMENES_DE_PREPARAR:
+        resumen = pitch_zone_values(historial, metodo)
+        if resumen is None:
+            continue
+        mias, _ = _ratings_para_el_motor(historial, historial, metodo, en_casa=en_casa)
+        opciones.append(
+            {
+                "key": metodo.value,
+                "zones": {z: float(getattr(resumen, z)) for z in ZONAS},
+                "chance": probabilidad(mias, factor_de_tactica(reparto_de_tacticas(historial))),
+            }
+        )
+
+    jugadores = {int(p["ht_player_id"]): p for p in plantilla}
+    punto = await punto_de_partida(session, team, partido, jugadores)
+    entrenamiento = await entrenamiento_actual(session, team.id)
+    estimadas = (
+        []
+        if punto is None
+        else [
+            {
+                "key": r.formation,
+                "zones": r.zonas,
+                "chance": con_sus_zonas(r.zonas, punto.tactica),
+                "lineup": [
+                    {
+                        "role": match_role_name(casilla),
+                        "order": orden_de(puesto),
+                        "name": jugadores[quien]["name"],
+                    }
+                    for casilla, (quien, puesto) in sorted(r.once.items())
+                ],
+                "changes": None
+                if r.cambios is None
+                else {
+                    "enter": r.cambios.enter,
+                    "leave": r.cambios.leave,
+                    "lose_training": r.cambios.lose_training,
+                    "move": [
+                        {
+                            "name": c.name,
+                            "before": c.before,
+                            "before_order": c.before_order,
+                            "after": c.after,
+                            "after_order": c.after_order,
+                        }
+                        for c in r.cambios.move
+                    ],
+                },
+            }
+            for r in rotaciones(punto, partido, jugadores, entrenamiento)
+        ]
+    )
+    resumenes = {
+        metodo.value: pitch_zone_values(lecturas_rival, metodo) for metodo in RESUMENES_DE_PREPARAR
+    }
+    return {
+        "is_cup": es_copa,
+        "options": opciones,
+        "formations": estimadas,
+        # De qué alineación salen las estimaciones, para poder decirlo.
+        "estimated_from": None
+        if punto is None
+        else {
+            "is_this_match": partido is not None
+            and punto.partido.ht_match_id == partido.ht_match_id,
+            "played_at": punto.partido.played_at.isoformat(),
+            "formation": formacion_de(list(punto.once)),
+            "tactic": None if punto.tactica is None else tactic_type_name(punto.tactica),
+        },
+        "training": nombre_del_entrenamiento(entrenamiento),
+        "rival": {
+            metodo: None if r is None else {z: float(getattr(r, z)) for z in ZONAS}
+            for metodo, r in resumenes.items()
+        },
+        "rival_matches": [
+            {
+                "label": r["opponent"],
+                "date": r["match_date"],
+                "zones": {z: float(r[z]) for z in ZONAS},
+            }
+            for r in lecturas_completas(lecturas_rival, ZONAS)
+        ],
+    }
+
+
 #: Los oficiales cuyo pronóstico guarda la ficha de rival. Liga queda fuera:
 #: lo guarda su propia pantalla, con su propio motor.
 OFICIALES_QUE_PRONOSTICA_LA_FICHA: frozenset[int] = frozenset(
@@ -992,6 +1152,8 @@ async def rival_scouting(
     # alineación ya enviada, que del rival nunca se puede ver.
     pitch_zone_method_own: str = PitchZoneMethod.SUBMITTED,
     pitch_zone_method_rival: str = PitchZoneMethod.AVERAGE,
+    # «Preparar partido»: añade tus alineaciones comparadas contra el rival.
+    rotar: bool = False,
     session: AsyncSession = Depends(get_session),
     user: m.User = Depends(get_current_user),
 ) -> dict[str, Any]:
@@ -1520,6 +1682,22 @@ async def rival_scouting(
     # pantalla; los demás oficiales se pronostican aquí --Copa pinta esta misma
     # ficha desde el 2026-11-09-- y se tiraban sin guardar, así que después
     # del partido no había con qué comparar.
+    rotacion = (
+        await _rotacion_de_alineaciones(
+            session,
+            team,
+            submitted_match,
+            own_players,
+            enviada=submitted_prediction,
+            historial=historical_pitch_own_sector_ratings,
+            lecturas_rival=pitch_rival_ratings,
+            en_casa=propio_en_casa,
+            factor_suyo=factor_suyo,
+        )
+        if rotar
+        else None
+    )
+
     local = _local_para_guardar(cruce_pendiente, team.ht_team_id)
     if prediccion is not None and cruce_pendiente is not None and local is not None:
         await guardar_lo_dicho(
@@ -1746,6 +1924,7 @@ async def rival_scouting(
                     ],
                 },
                 "prediction": prediccion,
+                "lineup_rotation": rotacion,
                 "side_rotation": None
                 if rotation is None
                 else {
