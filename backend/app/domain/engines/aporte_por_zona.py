@@ -58,6 +58,10 @@ PUESTO_DE_CASILLA: dict[int, str] = {
     for casillas in repartos.values()
     for casilla in casillas
 }
+#: La otra banda de un lateral o un extremo cuando sólo juega uno: Hattrick deja
+#: ponerlo en cualquiera de las dos. Un central, un medio o un delantero solos
+#: van al centro.
+_BANDA_CONTRARIA = {105: 101, 110: 106}
 IZQUIERDAS = frozenset({104, 105, 109, 110, 113})
 DERECHAS = frozenset({101, 102, 106, 107, 111})
 
@@ -95,27 +99,41 @@ def once_del_optimizador(asignados: Sequence[Assignment], conocido: Once) -> Onc
 
     El optimizador no distingue izquierda de derecha. Entre las dos maneras de
     repartir los lados de una línea se queda con la que mueve a menos gente del
-    once conocido: cambiar de banda a alguien por nada sería ruido."""
+    once conocido: cambiar de banda a alguien por nada sería ruido. Si la línea
+    la forman otros, manda la banda que ya ocupaba alguien."""
     once: Once = {}
     for puesto, repartos in CASILLAS.items():
         linea = [a for a in asignados if a.base_position == puesto]
         if not linea:
             continue
         casillas = repartos[len(linea)]
-        normal = {
-            c: (int(a.player["ht_player_id"]), a.position)
-            for c, a in zip(casillas, linea, strict=True)
-        }
-        vuelta = dict(normal)
-        vuelta[casillas[0]], vuelta[casillas[-1]] = normal[casillas[-1]], normal[casillas[0]]
-
-        def siguen(reparto: Once) -> int:
-            return sum(
-                c in conocido and conocido[c][0] == quien for c, (quien, _) in reparto.items()
-            )
-
-        once |= vuelta if siguen(vuelta) > siguen(normal) else normal
+        repartidas: list[Once]
+        quienes = [(int(a.player["ht_player_id"]), a.position) for a in linea]
+        if len(linea) == 1:
+            sola = casillas[0]
+            repartidas = [{c: quienes[0]} for c in (sola, _BANDA_CONTRARIA.get(sola, sola))]
+        else:
+            vuelta = (casillas[-1], *casillas[1:-1], casillas[0])
+            repartidas = [dict(zip(c, quienes, strict=True)) for c in (casillas, vuelta)]
+        # A igualdad, `max` se queda con la primera: la de siempre.
+        elegida: Once = max(repartidas, key=lambda reparto: _parecido(reparto, conocido))
+        once |= elegida
     return once
+
+
+def _parecido(reparto: Once, conocido: Once) -> tuple[int, int, int]:
+    """Cuánto respeta un reparto los lados del once conocido: gente en su misma
+    casilla, gente en su misma banda y casillas que ya estaban ocupadas."""
+    casilla_de = {quien: c for c, (quien, _) in conocido.items()}
+    antes = [(c, casilla_de.get(quien)) for c, (quien, _) in reparto.items()]
+    return (
+        sum(c == era for c, era in antes),
+        sum(
+            (c in IZQUIERDAS and era in IZQUIERDAS) or (c in DERECHAS and era in DERECHAS)
+            for c, era in antes
+        ),
+        sum(c in conocido for c, _ in antes),
+    )
 
 
 def aporte_del_once(once: Once, jugadores: Mapping[int, dict[str, Any]]) -> dict[str, float]:

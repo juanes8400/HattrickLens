@@ -16,7 +16,7 @@ from app.domain.engines.aporte_por_zona import (
     once_de_hattrick,
     once_del_optimizador,
 )
-from app.domain.engines.lineup_optimizer import best_lineup
+from app.domain.engines.lineup_optimizer import Assignment, best_lineup
 from app.infrastructure.db import models as m
 from tests.conftest import HT_TEAM_ID, seeded_session
 
@@ -95,6 +95,26 @@ def test_nadie_cambia_de_banda_por_nada() -> None:
     espejo |= {107: 109, 109: 107, 111: 113, 113: 111}
     al_reves = {espejo.get(c, c): v for c, v in una.items()}
     assert once_del_optimizador(asignados, al_reves) == al_reves
+
+
+@pytest.mark.parametrize(
+    ("puesto", "izquierda", "derecha"), [("wingback", 105, 101), ("winger", 110, 106)]
+)
+def test_un_solo_lateral_o_extremo_se_queda_en_su_banda(
+    puesto: str, izquierda: int, derecha: int
+) -> None:
+    solo = [Assignment(0, puesto, "", JUGADORES[1], 7.0, "", puesto)]
+
+    def casilla(conocido: dict) -> int:
+        return next(iter(once_del_optimizador(solo, conocido)))
+
+    for banda in (izquierda, derecha):
+        assert casilla({banda: (1, puesto)}) == banda
+        # Entra otro: ocupa la banda que ya se usaba.
+        assert casilla({banda: (2, puesto)}) == banda
+    # Venía jugando por la derecha en otro puesto.
+    assert casilla({107: (1, "inner_midfield")}) == derecha
+    assert casilla({}) == izquierda
 
 
 def test_los_cambios_dicen_quien_entra_sale_se_mueve_y_deja_de_entrenar() -> None:
